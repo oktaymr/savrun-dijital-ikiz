@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veri Hazırlama</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .vh h2 { margin-top: 0; }
+  .vh .step { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: var(--card); font-weight: 700; margin-right: 8px; }
+  .chk { list-style: none; padding: 0; margin: 0; }
+  .chk li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .94rem; }
+  .chk .ok { color: #2f6f55; font-weight: 700; } .chk .warn { color: #b8860b; font-weight: 700; } .chk .bad { color: #b30000; font-weight: 700; }
+  .chk small { display: block; color: var(--mute); margin-top: 2px; }
+  textarea { width: 100%; min-height: 150px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--card); color: var(--ink); }
+  .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .form-grid label, .full label { font-size: .84rem; color: var(--mute); display: block; }
+  input[type=text], input[type=number], input[type=url] { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: .92rem; }
+  .full { margin-top: 10px; }
+  table.edit input { width: 82px; padding: 5px 6px; text-align: right; }
+  table.edit td, table.edit th { padding: 5px 6px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn-dark { background: var(--primary); color: var(--card); }
+  .msg { font-size: .9rem; margin-top: 8px; }
+  .filled { background: rgba(128, 222, 234, .25); }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-in"><a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span><span>Savrun Dijital İkiz · Veri hazırlama</span></a><nav class="nav" style="display:flex"><a href="index.html">← Siteye dön</a></nav></div></header>
+<main class="band vh"><div class="wrap">
+  <p class="section-lead">Bu sayfa yalnızca sizin içindir: verileri siteye bağlamadan önce dosyaları hazırlar ve denetler. Hiçbir veri bir sunucuya gönderilmez; her şey tarayıcınızda çalışır.</p>
+
+  <div class="card">
+    <h2><span class="step">1</span>Veri denetimi</h2>
+    <p class="small">Sayfa açıldığında <code>data/</code> klasöründeki dosyaları okur. Dosyayı ekledikten sonra sayfayı yenileyin.</p>
+    <ul class="chk" id="checks"><li>Denetleniyor…</li></ul>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2><span class="step">2</span>GEE rapor metnini yapıştırın (isteğe bağlı, zaman kazandırır)</h2>
+    <p class="small">GEE uygulamasında <b>Rapor</b> sekmesi → “Rapor metnini üret” → metnin tamamını seçip kopyalayın ve buraya yapıştırın. Senaryo değerleri, belirsizlik bandı, Faz 1 alanı ve ağırlıklar formda otomatik doldurulur (doldurulan kutular mavi görünür). Önce “Senaryo tablosu”, “Belirsizlik” ve “Bütünleşik NbS öncelik” analizlerini çalıştırmış olmanız gerekir.</p>
+    <textarea id="rapor" placeholder="CEYHAN HAVZASI – DİJİTAL İKİZ ÖZET RAPORU (…)&#10;— Senaryo tablosu (alt havza ortalaması):&#10;   S0: NDVI 0.41 | C 0.27 | göreli kayıp 100,0 | FSI 0.52&#10;   …"></textarea>
+    <div class="btnrow"><button class="btn btn-dark" id="parseBtn">Metinden formu doldur</button></div>
+    <p class="msg" id="parseMsg"></p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2><span class="step">3</span>Özet sonuçlar (ozet.json)</h2>
+    <h3>Çalıştırma bilgisi</h3>
+    <div class="form-grid">
+      <div><label>Çalıştırma tarihi<input type="text" id="tarih" placeholder="ör. 15.12.2026"></label></div>
+      <div><label>Dönem (gün)<input type="number" id="donem" value="30"></label></div>
+      <div><label>Birim boyutu (m)<input type="number" id="birim" value="500"></label></div>
+      <div><label>Asgari aday alan (ha)<input type="number" step="0.1" id="minha" value="0.5"></label></div>
+    </div>
+    <div class="full"><label>Senaryo uygulama kapsamı (Karşılaştırma sekmesindeki seçim)<input type="text" id="kapsamAd" value="NbS portföyü: Faz 1–2"></label></div>
+    <h3 style="margin-top:16px">Öne çıkan sayılar</h3>
+    <div class="form-grid">
+      <div><label>Alt havza alanı (km²) – Tanı kartı<input type="number" step="any" id="alan"></label></div>
+      <div><label>Akarsu uzunluğu (km) – “Akarsu verisini denetle”<input type="number" step="any" id="akarsu"></label></div>
+      <div><label>Portföy Faz 1 alanı (ha) – Tablo P1<input type="number" step="any" id="faz1"></label></div>
+      <div><label>S3 azalımı (%) – otomatik: 100 − S3 göreli kayıp<input type="number" step="any" id="s3az"></label></div>
+    </div>
+    <h3 style="margin-top:16px">Senaryo tablosu (Tablo ve grafikler → Tablo 1)</h3>
+    <div class="table-wrap"><table class="edit" id="scTable"></table></div>
+    <h3 style="margin-top:16px">Belirsizlik bandı (Öncelik & belirsizlik)</h3>
+    <div class="form-grid">
+      <div><label>Temkinli<input type="number" step="any" id="b_tem"></label></div>
+      <div><label>Baz<input type="number" step="any" id="b_baz"></label></div>
+      <div><label>İyimser<input type="number" step="any" id="b_iyi"></label></div>
+    </div>
+    <h3 style="margin-top:16px">Kapsam karşılaştırması (Çizelge 4.13 – her kapsam için ayrı çalıştırma)</h3>
+    <div class="table-wrap"><table class="edit" id="kapTable"></table></div>
+    <h3 style="margin-top:16px">Kullanılan ağırlıklar (Çizelge 3.8)</h3>
+    <div class="table-wrap"><table class="edit" id="wTable"></table></div>
+    <div class="btnrow">
+      <button class="btn btn-dark" id="dlOzet">ozet.json dosyasını indir</button>
+      <button class="btn btn-small" id="loadEx">Mevcut ozet.json’u forma yükle</button>
+    </div>
+    <p class="msg" id="ozetMsg"></p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2><span class="step">4</span>Site ayarları (ayarlar.json)</h2>
+    <div class="full"><label>Yayımlanmış GEE uygulamasının adresi (Apps → Publish sonrası)<input type="url" id="geeUrl" placeholder="https://KULLANICI.projects.earthengine.app/view/savrun-dijital-ikiz"></label></div>
+    <div class="full"><label>Atıf metni (site altında görünür)<input type="text" id="atif"></label></div>
+    <div class="btnrow"><button class="btn btn-dark" id="dlAyar">ayarlar.json dosyasını indir</button></div>
+    <p class="msg" id="ayarMsg"></p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2><span class="step">5</span>Son adım</h2>
+    <p>İndirdiğiniz <code>ozet.json</code> ve <code>ayarlar.json</code> dosyalarını, GEE’den aldığınız <code>nbs_birimleri.geojson</code>, <code>savrun_sinir.geojson</code> ve <code>akarsu.geojson</code> dosyalarıyla birlikte sitenin <code>data/</code> klasörüne koyun (aynı adlı dosyaların üzerine yazın). Sonra bu sayfayı yenileyip 1. adımdaki denetimin hepsinin ✓ olduğunu görün.</p>
+  </div>
+</div></main>
+
+<script>
+'use strict';
+const SCN = ['S0', 'S1', 'S2', 'S4', 'S5', 'S3'];
+const SCN_AD = { S0: 'S0 mevcut durum', S1: 'S1 riparyan', S2: 'S2 yamaç', S4: 'S4 agroforestry', S5: 'S5 sulak alan', S3: 'S3 bütünleşik' };
+const FIELDS = [['ndvi', 'NDVI'], ['c', 'C'], ['goreli_kayip', 'Göreli kayıp'], ['fsi', 'FSI'], ['alan_ha', 'Alan (ha)']];
+const KAPSAM = ['Yalnızca Faz 1', 'Faz 1–2', 'Faz 1–3', 'Faz 1–4', 'Tüm fazlar (1–5)', 'Genel çekirdek seçimi', 'Tüm aday alan (üst sınır)'];
+const TYPES = [
+  { id: 1, ad: 'Riparyan', crit: [['Örtü açığı', 'ortu_acigi', .2], ['Zayıf örtü', 'ndvi_eksigi', .1], ['Erozyon', 'erozyon', .2], ['Akış gücü', 'spi', .15], ['Hidroloji', 'hidroloji', .15], ['Maruziyet', 'nufus', .1], ['Ölçek', 'aday_ha', .1]] },
+  { id: 2, ad: 'Yamaç', crit: [['Erozyon', 'erozyon', .3], ['Eğim', 'egim', .15], ['Zayıf örtü', 'ndvi_eksigi', .15], ['Bağlantı', 'baglanti', .2], ['Maruziyet', 'nufus', .1], ['Ölçek', 'aday_ha', .1]] },
+  { id: 3, ad: 'Agroforestry', crit: [['Erozyon', 'erozyon', .35], ['Eğim', 'egim', .15], ['Bağlantı', 'baglanti', .2], ['Zayıf örtü', 'ndvi_eksigi', .1], ['Maruziyet', 'nufus', .1], ['Ölçek', 'aday_ha', .1]] },
+  { id: 4, ad: 'Sulak alan', crit: [['Hidroloji', 'hidroloji', .3], ['Alçaklık', 'hand', .15], ['Bağlantı', 'baglanti', .15], ['Maruziyet', 'nufus', .2], ['Ölçek', 'aday_ha', .2]] }
+];
+const $ = (s) => document.querySelector(s);
+const num = (s) => { if (s === null || s === undefined) return null; const t = String(s).trim().replace(/\s/g, ''); if (!t || t === '—') return null; const v = Number(t.replace(',', '.')); return Number.isFinite(v) ? v : null; };
+
+/* ---------- formu kur */
+$('#scTable').innerHTML = '<thead><tr><th>Senaryo</th>' + FIELDS.map((f) => `<th>${f[1]}</th>`).join('') + '</tr></thead><tbody>' +
+  SCN.map((c) => `<tr><td>${SCN_AD[c]}</td>` + FIELDS.map((f) => `<td><input type="text" inputmode="decimal" id="sc_${c}_${f[0]}" ${c === 'S0' && f[0] === 'goreli_kayip' ? 'value="100"' : ''} ${c === 'S0' && f[0] === 'alan_ha' ? 'disabled placeholder="—"' : ''}></td>`).join('') + '</tr>').join('') + '</tbody>';
+$('#kapTable').innerHTML = '<thead><tr><th>Kapsam</th><th>S3 uygulanan alan (ha)</th><th>S1</th><th>S2</th><th>S4</th><th>S5</th><th>S3 göreli kayıp</th><th>S3 FSI</th></tr></thead><tbody>' +
+  KAPSAM.map((k, i) => `<tr><td>${k}</td>` + ['alan_ha', 's1', 's2', 's4', 's5', 's3', 'fsi'].map((f) => `<td><input type="text" inputmode="decimal" id="kp_${i}_${f}"></td>`).join('') + '</tr>').join('') + '</tbody>';
+$('#wTable').innerHTML = '<thead><tr><th>Tür</th><th>Ölçüt</th><th>Ağırlık</th></tr></thead><tbody>' +
+  TYPES.map((T) => T.crit.map((c, j) => `<tr><td>${j === 0 ? T.ad : ''}</td><td>${c[0]}</td><td><input type="text" inputmode="decimal" id="w_${T.id}_${c[1]}" value="${c[2]}"></td></tr>`).join('')).join('') + '</tbody>';
+document.querySelectorAll('input').forEach((i) => i.addEventListener('input', () => i.classList.remove('filled')));
+function setVal(id, v) { const el = document.getElementById(id); if (el && v !== null && v !== undefined) { el.value = String(v); el.classList.add('filled'); return 1; } return 0; }
+
+/* ---------- 1) veri denetimi */
+async function tryJSON(p) {
+  try { const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) return { status: 'yok' }; try { return { status: 'ok', data: await r.json() }; } catch (e) { return { status: 'bozuk', err: e.message }; } }
+  catch (e) { return { status: 'erişilemiyor', err: e.message }; }
+}
+function line(cls, icon, title, detail) { return `<li><span class="${cls}">${icon}</span> ${title}${detail ? `<small>${detail}</small>` : ''}</li>`; }
+function inSavrun(c) { return c && c[0] > 35 && c[0] < 37 && c[1] > 36.8 && c[1] < 38.3; }
+async function runChecks() {
+  if (location.protocol === 'file:') {
+    $('#checks').innerHTML = line('bad', '✖', 'Sayfa dosya olarak açılmış (file://).', 'Tarayıcı bu durumda veri dosyalarını okuyamaz. Sitenin klasöründe <code>python -m http.server 8000</code> çalıştırıp <code>http://localhost:8000/veri-hazirlama.html</code> adresini açın ya da siteyi GitHub Pages’e yükleyip oradan açın.');
+    return;
+  }
+  const out = [];
+  const ay = await tryJSON('data/ayarlar.json');
+  if (ay.status === 'ok') {
+    out.push(ay.data.gee_app_url ? line('ok', '✓', 'ayarlar.json okundu; GEE uygulama adresi var.', ay.data.gee_app_url) : line('warn', '⚠', 'ayarlar.json okundu ama GEE uygulama adresi boş.', 'Sitedeki “Canlı uygulama” bölümü talimat gösterir. 4. adımdan doldurabilirsiniz.'));
+    fillAyar(ay.data);
+  } else out.push(line('bad', '✖', 'ayarlar.json ' + ay.status + '.', ay.err || 'data/ klasöründe olmalı.'));
+
+  let br = await tryJSON('data/nbs_birimleri.geojson'), legacy = false;
+  if (br.status === 'yok') { const r2 = await tryJSON('data/riparyan_kesimleri.geojson'); if (r2.status === 'ok') { br = r2; legacy = true; } }
+  if (br.status === 'ok' && br.data && Array.isArray(br.data.features)) {
+    const fs = br.data.features, n = fs.length, by = { 1: 0, 2: 0, 3: 0, 4: 0 }, f1 = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    let ranked = 0, badGeom = 0, outside = 0;
+    fs.forEach((f) => {
+      const p = f.properties || {}, t = Number(p.tur) || 1; by[t] = (by[t] || 0) + 1;
+      if (Number(p.sira) > 0) ranked++;
+      if (Number(p.faz) === 1) f1[t] += Number(p.aday_ha) || 0;
+      const g = f.geometry; if (!g || g.type !== 'Polygon') badGeom++; else if (!inSavrun(g.coordinates[0][0])) outside++;
+    });
+    const need = ['sira', 'faz', 'puan', 'aday_ha', 'nufus'].concat(legacy ? [] : ['tur']);
+    const miss = need.filter((k) => !(k in (fs[0] && fs[0].properties || {})));
+    const f1tot = Object.values(f1).reduce((a, b) => a + b, 0);
+    if (miss.length || badGeom || n === 0) out.push(line('bad', '✖', `${legacy ? 'riparyan_kesimleri' : 'nbs_birimleri'}.geojson okundu ama sorunlu.`, (n === 0 ? 'Hiç birim yok. ' : '') + (miss.length ? 'Eksik sütun: ' + miss.join(', ') + '. GEE’deki “Birim tablosu ve poligonları için indirme bağlantıları üret” → GeoJSON çıktısını kullandığınızdan emin olun. ' : '') + (badGeom ? badGeom + ' öğenin geometrisi poligon değil.' : '')));
+    else out.push(line(outside ? 'warn' : 'ok', outside ? '⚠' : '✓', `${legacy ? 'riparyan_kesimleri.geojson (v17, yalnızca riparyan)' : 'nbs_birimleri.geojson'}: ${n} birim, ${ranked} sıralı.`,
+      `Riparyan ${by[1]}, yamaç ${by[2]}, agroforestry ${by[3]}, sulak alan ${by[4]} birim. Faz 1 toplamı ≈ ${f1tot.toFixed(0)} ha.` + (outside ? ` ${outside} birim Savrun dışında görünüyor; koordinat sistemi WGS84 (enlem/boylam) olmalı.` : '')));
+    if (!$('#faz1').value && f1tot) setVal('faz1', Math.round(f1tot));
+  } else out.push(line('bad', '✖', 'nbs_birimleri.geojson ' + (br.status === 'yok' ? 'bulunamadı' : br.status) + '.', 'Site şimdilik ÖRNEK veriyi gösteriyor. GEE’den indirdiğiniz GeoJSON’u bu adla <code>data/</code> klasörüne koyun.'));
+
+  const oz = await tryJSON('data/ozet.json');
+  if (oz.status === 'ok') {
+    const s = oz.data.senaryo || {}, eks = SCN.filter((c) => !s[c] || s[c].goreli_kayip == null);
+    if (oz.data.ornek) out.push(line('bad', '✖', 'ozet.json içinde "ornek": true duruyor.', 'Site bu dosyayı ÖRNEK sayar. 3. adımdaki formdan yeni ozet.json indirin.'));
+    else out.push(line(eks.length ? 'warn' : 'ok', eks.length ? '⚠' : '✓', 'ozet.json okundu.', eks.length ? 'Göreli kaybı boş senaryolar: ' + eks.join(', ') + '.' : 'Beş senaryonun değerleri dolu.'));
+  } else out.push(line(oz.status === 'bozuk' ? 'bad' : 'warn', oz.status === 'bozuk' ? '✖' : '⚠', 'ozet.json ' + oz.status + '.', oz.status === 'bozuk' ? 'Dosyada yazım (JSON) hatası var: ' + oz.err + '. 3. adımdaki formdan yeniden üretin.' : 'Site şimdilik ÖRNEK özet sayıları gösteriyor. 3. adımdan oluşturun.'));
+
+  for (const [f, ad] of [['savrun_sinir', 'Alt havza sınırı'], ['akarsu', 'Akarsu ağı']]) {
+    const r = await tryJSON('data/' + f + '.geojson');
+    if (r.status === 'ok' && r.data.features && r.data.features.length) out.push(line('ok', '✓', `${f}.geojson okundu (${r.data.features.length} öğe).`, ad));
+    else out.push(line('warn', '⚠', `${f}.geojson ${r.status === 'ok' ? 'boş' : r.status}.`, ad + ' için örnek çizgi gösteriliyor. README’deki kısa GEE koduyla indirebilirsiniz.'));
+  }
+  $('#checks').innerHTML = out.join('');
+}
+
+/* ---------- 2) rapor metnini ayrıştır */
+$('#parseBtn').addEventListener('click', () => {
+  const t = $('#rapor').value; let n = 0;
+  if (!t.trim()) { $('#parseMsg').textContent = 'Önce rapor metnini yapıştırın.'; return; }
+  const re = /^\s*(S[0-5]):\s*NDVI\s*([\d.,-]+)\s*\|\s*C\s*([\d.,-]+)\s*\|\s*göreli kayıp\s*([\d.,-]+)\s*\|\s*FSI\s*([\d.,-]+)(?:\s*\|\s*alan\s*([\d.,-]+)\s*ha)?/gmi;
+  let m;
+  while ((m = re.exec(t))) {
+    const c = m[1].toUpperCase();
+    n += setVal(`sc_${c}_ndvi`, num(m[2])) + setVal(`sc_${c}_c`, num(m[3])) + setVal(`sc_${c}_goreli_kayip`, num(m[4])) + setVal(`sc_${c}_fsi`, num(m[5]));
+    if (m[6]) n += setVal(`sc_${c}_alan_ha`, num(m[6]));
+  }
+  const u = /baz\s*([\d.,]+)\s*,\s*iyimser\s*([\d.,]+)\s*,\s*temkinli\s*([\d.,]+)/i.exec(t);
+  if (u) n += setVal('b_baz', num(u[1])) + setVal('b_iyi', num(u[2])) + setVal('b_tem', num(u[3]));
+  const f1 = /^\s*1 Çok yüksek\s*\|[^\n]*\|\s*([\d.,]+)\s*\(%/m.exec(t);
+  if (f1) n += setVal('faz1', num(f1[1]));
+  const s3 = num(document.getElementById('sc_S3_goreli_kayip').value);
+  if (s3 !== null) n += setVal('s3az', Math.round((100 - s3) * 10) / 10);
+  const wl = /Ağırlıklar\s*–\s*([^:]+):\s*([^\n]+)/g; let w;
+  while ((w = wl.exec(t))) {
+    const T = TYPES.find((x) => x.ad.toLowerCase() === w[1].trim().toLowerCase()); if (!T) continue;
+    w[2].split(',').forEach((part) => {
+      const mm = /^\s*(.+?)\s+([\d.]+)\s*$/.exec(part); if (!mm) return;
+      const c = T.crit.find((x) => x[0].toLowerCase() === mm[1].trim().toLowerCase()); if (c) n += setVal(`w_${T.id}_${c[1]}`, num(mm[2]));
+    });
+  }
+  const mUnit = /\((\d+) m birim/.exec(t); if (mUnit) n += setVal('birim', num(mUnit[1]));
+  const mGun = /Karşılaştırma \([^,]+,\s*(\d+) gün\)/.exec(t); if (mGun) n += setVal('donem', num(mGun[1]));
+  const mTar = /ÖZET RAPORU \(([^)]+)\)/.exec(t); if (mTar) n += setVal('tarih', mTar[1]);
+  const mKap = /kapsam:\s*([^\n]+?)\s*$/m.exec(t); if (mKap) n += setVal('kapsamAd', mKap[1].replace(/\s*\(.*$/, ''));
+  $('#parseMsg').textContent = n ? `✓ ${n} kutu dolduruldu (mavi). Kalanları elle girin; kapsam tablosu için her kapsamı ayrı çalıştırmanız gerekir.` : '⚠ Tanınan satır bulunamadı. Rapor sekmesindeki metnin tamamını kopyaladığınızdan emin olun.';
+});
+
+/* ---------- 3) ozet.json üret */
+function buildOzet() {
+  const g = (id) => num(document.getElementById(id).value);
+  const sen = {};
+  SCN.forEach((c) => { sen[c] = {}; FIELDS.forEach((f) => { sen[c][f[0]] = g(`sc_${c}_${f[0]}`); }); });
+  sen.S0.alan_ha = null; if (sen.S0.goreli_kayip === null) sen.S0.goreli_kayip = 100;
+  const kap = []; KAPSAM.forEach((k, i) => {
+    const r = { kapsam: k }; let any = false;
+    ['alan_ha', 's1', 's2', 's4', 's5', 's3', 'fsi'].forEach((f) => { r[f] = g(`kp_${i}_${f}`); if (r[f] !== null) any = true; });
+    if (any) kap.push(r);
+  });
+  const W = {}; TYPES.forEach((T) => { W[String(T.id)] = {}; T.crit.forEach((c) => { W[String(T.id)][c[1]] = g(`w_${T.id}_${c[1]}`) ?? c[2]; }); });
+  let s3az = g('s3az'); if (s3az === null && sen.S3.goreli_kayip !== null) s3az = Math.round((100 - sen.S3.goreli_kayip) * 10) / 10;
+  const bel = { temkinli: g('b_tem'), baz: g('b_baz'), iyimser: g('b_iyi') };
+  return {
+    calistirma: { tarih: $('#tarih').value || '—', donem_gun: g('donem'), birim_boyutu_m: g('birim'), asgari_aday_ha: g('minha'), faz_yontemi: 'kumulatif_alan', kapsam: $('#kapsamAd').value, agirliklar: W },
+    kpi: { alan_km2: g('alan'), akarsu_km: g('akarsu'), faz1_ha: g('faz1'), s3_azalim_yuzde: s3az },
+    senaryo: sen,
+    belirsizlik: (bel.baz === null && bel.temkinli === null && bel.iyimser === null) ? null : bel,
+    kapsam: kap
+  };
+}
+function download(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('#dlOzet').addEventListener('click', () => {
+  const o = buildOzet(), bos = SCN.filter((c) => o.senaryo[c].goreli_kayip === null);
+  window.__lastOzet = o;
+  download('ozet.json', o);
+  $('#ozetMsg').textContent = '✓ ozet.json indirildi. ' + (bos.length ? `Uyarı: ${bos.join(', ')} için göreli kayıp boş; sitede “—” görünür.` : 'Beş senaryonun değerleri dolu.');
+});
+$('#loadEx').addEventListener('click', async () => {
+  const r = await tryJSON('data/ozet.json');
+  if (r.status !== 'ok') { $('#ozetMsg').textContent = 'data/ozet.json bulunamadı (' + r.status + ').'; return; }
+  fillOzet(r.data); $('#ozetMsg').textContent = '✓ Mevcut ozet.json forma yüklendi.';
+});
+function fillOzet(o) {
+  const c = o.calistirma || {}, k = o.kpi || {};
+  setVal('tarih', c.tarih); setVal('donem', c.donem_gun); setVal('birim', c.birim_boyutu_m || c.kesim_boyutu_m); setVal('minha', c.asgari_aday_ha); setVal('kapsamAd', c.kapsam || c.riparyan_kapsam);
+  setVal('alan', k.alan_km2); setVal('akarsu', k.akarsu_km); setVal('faz1', k.faz1_ha); setVal('s3az', k.s3_azalim_yuzde);
+  SCN.forEach((s) => FIELDS.forEach((f) => { const v = o.senaryo && o.senaryo[s] ? o.senaryo[s][f[0]] : null; setVal(`sc_${s}_${f[0]}`, v); }));
+  const b = o.belirsizlik || {}; setVal('b_tem', b.temkinli); setVal('b_baz', b.baz); setVal('b_iyi', b.iyimser);
+  (o.kapsam || []).forEach((r) => { const i = KAPSAM.findIndex((x) => x === r.kapsam || r.kapsam.indexOf(x) >= 0); if (i >= 0) ['alan_ha', 's1', 's2', 's4', 's5', 's3', 'fsi'].forEach((f) => setVal(`kp_${i}_${f}`, r[f])); });
+  const W = c.agirliklar || {}; TYPES.forEach((T) => T.crit.forEach((cc) => { const v = W[String(T.id)] && W[String(T.id)][cc[1]]; setVal(`w_${T.id}_${cc[1]}`, v); }));
+}
+
+/* ---------- 4) ayarlar.json */
+function fillAyar(a) { if (a.gee_app_url) $('#geeUrl').value = a.gee_app_url; if (a.atif) $('#atif').value = a.atif; window.__ayar = a; }
+$('#dlAyar').addEventListener('click', () => {
+  const url = $('#geeUrl').value.trim();
+  if (url && !/^https:\/\/[^ ]+\.earthengine\.app\/view\//.test(url)) { $('#ayarMsg').textContent = '⚠ Adres “https://….earthengine.app/view/…” biçiminde olmalı. Yine de indirildi; kontrol edin.'; }
+  else $('#ayarMsg').textContent = '✓ ayarlar.json indirildi.';
+  download('ayarlar.json', Object.assign({}, window.__ayar || {}, { gee_app_url: url, atif: $('#atif').value.trim() }));
+});
+
+runChecks();
+</script>
+</body>
+</html>
