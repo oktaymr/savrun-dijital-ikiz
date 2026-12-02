@@ -4,190 +4,210 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Savrun Dijital İkiz</title>
-<meta name="description" content="Ceyhan Havzası – Savrun Çayı Alt Havzası için Google Earth Engine destekli dijital ikiz, doğa tabanlı çözümler ve riparyan restorasyon öncelik sıralaması.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3d3a'/%3E%3Cpath d='M10 44c10-14 18 6 28-8s14-6 16-4' stroke='%2380deea' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="Savrun Çayı Alt Havzası için Google Earth Engine destekli canlı izleme, doğa tabanlı çözüm senaryoları ve bütünleşik öncelik planı.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233e8e7e'/%3E%3Cpath d='M10 44c10-14 18 6 28-8s14-6 16-4' stroke='%23d9f2f7' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="topbar">
+<header class="topbar" id="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="#ust"><span class="logo" aria-hidden="true"></span><span>Savrun Dijital İkiz</span></a>
     <button class="menu-btn" aria-label="Menü" aria-expanded="false">☰</button>
     <nav class="nav">
-      <a href="#proje">Proje</a><a href="#yontem">Yöntem</a><a href="#oncelik">NbS öncelik</a>
-      <a href="#senaryolar">Senaryolar</a><a href="#uygulama">Uygulama</a><a href="#veriler">Veriler</a>
+      <a href="#canli">Canlı izleme</a><a href="#proje">Proje</a><a href="#yontem">Yöntem</a>
+      <a href="#oncelik">NbS planı</a><a href="#senaryolar">Senaryolar</a><a href="#veriler">Veriler</a>
     </nav>
   </div>
 </header>
 
-<div id="ornekBant" class="ornek-bant" hidden>
-  <div class="wrap"><strong>ÖRNEK VERİ</strong> — Bu sayfada gösterilen harita ve sayılar yalnızca tasarımı önizlemek için üretilmiş sentetik verilerdir; Savrun Çayı’na ait gerçek sonuç değildir. Gerçek GEE çıktılarını <code>data/</code> klasörüne koyduğunuzda bu uyarı kendiliğinden kalkar.</div>
-</div>
 
 <main id="ust">
-<section class="hero">
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-in">
-    <p class="eyebrow">Ceyhan Havzası · Savrun Çayı Alt Havzası</p>
-    <h1>Erozyon ve taşkın riskine karşı dijital ikiz tabanlı peyzaj onarımı</h1>
-    <p class="lead">Google Earth Engine üzerinde çalışan çok ölçekli bir karar destek kurgusu: alt havza taraması, beş doğa tabanlı çözüm senaryosu ve dört müdahale için <strong>bütünleşik öncelik ve faz planı</strong> — riparyan restorasyon, yamaçta doğal gençleştirme, agroforestry ve taşkın ovası/sulak alan.</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#oncelik">Öncelik haritasını keşfet</a>
-      <a class="btn btn-ghost" href="#uygulama">Canlı uygulamayı aç</a>
+    <div class="hero-card glass">
+      <div class="live-pill" id="livePill"><span class="dot"></span><span id="livePillTxt">Canlı veri bağlanıyor…</span></div>
+      <h1>Savrun Çayı’nı uydudan <span class="grad">canlı</span> izliyoruz</h1>
+      <p class="lead">Ceyhan Havzası’nda erozyon ve taşkın riskini Google Earth Engine ile her gün güncel uydu verisinden hesaplıyor; doğa tabanlı çözümlerin nerede ve hangi sırayla uygulanacağını gösteriyoruz.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#canli">Canlı haritayı aç</a>
+        <a class="btn btn-soft" href="#oncelik">Doğa tabanlı çözüm planı</a>
+      </div>
     </div>
+    <div class="hero-stats" id="canliKpi" aria-live="polite"></div>
+  </div>
+  <a class="scroll-hint" href="#canli" aria-label="Aşağı kaydır">↓</a>
+</section>
+
+<section id="canli" class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Canlı izleme</p>
+        <h2>Alt havzanın bugünkü durumu</h2>
+        <p class="section-lead">Haritalar Google Earth Engine’de “son N gün” penceresiyle yeniden hesaplanır: bitki örtüsü, yağış, radarla görülen geçici su alanları ve 72 saatlik yağış tahminine dayalı taşkın baskısı.</p>
+      </div>
+      <div class="sec-tools">
+        <label class="pill-select">Dönem
+          <select id="canliGun"><option value="15">Son 15 gün</option><option value="30" selected>Son 30 gün</option><option value="60">Son 60 gün</option></select>
+        </label>
+        <button class="btn btn-soft btn-small" id="canliYenile">↻ Yenile</button>
+      </div>
+    </div>
+    <div class="live-layout">
+      <div class="map-card">
+        <div class="layer-pills" id="canliKatmanlar"></div>
+        <div id="canliMap" class="map" role="region" aria-label="Canlı harita"></div>
+        <div class="map-foot">
+          <div id="canliLejant" class="legend-bar"></div>
+          <label class="opacity">Saydamlık <input type="range" id="canliOpak" min="0.2" max="1" step="0.05" value="0.85"></label>
+        </div>
+      </div>
+      <aside class="live-side">
+        <div class="card warn-card" id="uyariKart"><p class="muted">Erken uyarı hesaplanıyor…</p></div>
+        <div class="card"><h3>Veri tazeliği</h3><ul class="fresh" id="tazelik"><li class="muted">Bekleniyor…</li></ul></div>
+      </aside>
+    </div>
+    <div id="canliDurum" class="status-note"></div>
+  </div>
+</section>
+
+<section id="proje" class="band band-mint">
+  <div class="wrap">
+    <p class="eyebrow">Proje</p>
+    <h2>Sorunu kaynağında çözmek</h2>
+    <p class="section-lead">Kırsal havzalarda toprak kaybı ve ani taşkınlar aynı sürecin iki yüzüdür. Çalışma, doğa tabanlı çözümlerin etkisini uydu verisiyle sınar ve sınırlı kaynağın en çok fayda sağlayacağı yerleri sıralar.</p>
+    <div class="cards3">
+      <article class="card feat">
+        <div class="icon i-sky"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 3-4 6 6" /><circle cx="17" cy="6" r="2" /></svg></div>
+        <h3>Makro tarama</h3>
+        <p>Tüm Ceyhan Havzası’nda erozyon, taşkın duyarlılığı ve maruziyetli risk hesaplanır; odak alt havza nesnel olarak seçilir.</p>
+      </article>
+      <article class="card feat">
+        <div class="icon i-mint"><svg viewBox="0 0 24 24"><path d="M12 21c-5-3-8-7-8-11a8 8 0 0116 0c0 4-3 8-8 11z" /><path d="M12 7v8M9 12h6" /></svg></div>
+        <h3>Dijital ikiz senaryoları</h3>
+        <p>Riparyan restorasyon, yamaçta gençleştirme, agroforestry ve sulak alan tek tek ve birlikte simüle edilir (S1–S5).</p>
+      </article>
+      <article class="card feat">
+        <div class="icon i-peach"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9M11 16V5M16 16v-4M20 16v-7" /></svg></div>
+        <h3>Fazlı uygulama planı</h3>
+        <p>Her müdahale kendi ölçütleriyle sıralanır ve beş faza ayrılır; her faz dört türün en öncelikli dilimini birlikte içerir.</p>
+      </article>
+    </div>
+    <h3 class="sub">Tez bulgularından öne çıkanlar</h3>
     <div class="kpis" id="kpis"></div>
   </div>
 </section>
 
-<section id="proje" class="band">
+<section id="yontem" class="band">
   <div class="wrap">
-    <h2>Proje</h2>
-    <p class="section-lead">Kırsal havzalarda toprak kaybı ve ani taşkınlar aynı süreçlerin iki yüzüdür. Çalışma, sorunu kaynağında ele alan doğa tabanlı çözümlerin nerede ve hangi sırayla uygulanacağını uydu verisiyle sınar.</p>
-    <div class="cards3">
-      <article class="card">
-        <div class="card-num">1</div>
-        <h3>Makro tarama</h3>
-        <p>Tüm Ceyhan Havzası’nda RUSLE-türü toprak kaybı, taşkın duyarlılık indeksi (FSI) ve maruziyetli risk ile alt havzalar sıralanır; odak alan nesnel olarak seçilir.</p>
-      </article>
-      <article class="card">
-        <div class="card-num">2</div>
-        <h3>Dijital ikiz senaryoları</h3>
-        <p>Savrun’da mevcut durum (S0) ile riparyan restorasyon (S1), yamaçta doğal gençleştirme (S2), agroforestry (S4), sulak alan (S5) ve dördünün birlikte uygulandığı bütünleşik senaryo (S3) NDVI, C, P ve CN kurallarıyla simüle edilir.</p>
-      </article>
-      <article class="card">
-        <div class="card-num">3</div>
-        <h3>Bütünleşik öncelik planı</h3>
-        <p>Müdahaleler alt havzanın tamamına aynı anda uygulanamaz. Her tür kendi ölçütleriyle en yüksekten en düşüğe sıralanır ve beş faza ayrılır; her faz dört türün en öncelikli dilimini birlikte içerir.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="yontem" class="band band-alt">
-  <div class="wrap">
-    <h2>Yöntem</h2>
+    <p class="eyebrow">Yöntem</p>
+    <h2>Nasıl çalışıyor?</h2>
     <div class="tabs" role="tablist">
       <button class="tab is-on" data-tab="t1" role="tab">İş akışı</button>
       <button class="tab" data-tab="t2" role="tab">Öncelik sıralaması</button>
       <button class="tab" data-tab="t3" role="tab">Senaryo zonları</button>
       <button class="tab" data-tab="t4" role="tab">Uygulama mimarisi</button>
     </div>
-    <div class="tabpane is-on" id="t1">
-      <figure class="fig"><img src="img/is_akisi.png" alt="Kademeli karar destek iş akışı" loading="lazy"><figcaption>Makro ölçekte alt havza taraması, mikro ölçekte uygulanabilir alan, NbS ön eleme, riparyan öncelik ve senaryolar.</figcaption></figure>
-    </div>
+    <div class="tabpane is-on" id="t1"><figure class="fig"><img src="img/is_akisi.png" alt="Kademeli karar destek iş akışı" loading="lazy"><figcaption>Makro ölçekte alt havza taraması; mikro ölçekte uygulanabilir alan, NbS ön eleme, öncelik planı ve senaryolar.</figcaption></figure></div>
     <div class="tabpane" id="t2">
       <div class="split">
         <figure class="fig"><img src="img/nbs_oncelik_akis.png" alt="Bütünleşik NbS öncelik sıralaması iş akışı" loading="lazy"></figure>
         <div class="prose">
-          <h3>Nasıl sıralanıyor?</h3>
+          <h3>Sıralama adımları</h3>
           <ol>
-            <li><strong>Ortak aday tanımı:</strong> senaryolar ve sıralama aynı dört maskeyi kullanır. Yerleşim, kalıcı su ve mevcut sulak alanlar dışarıda.</li>
-            <li><strong>Ayrık atama:</strong> akarsu koridorundaki tarım ve çıplak alan riparyana; doğal örtülü eğimli yamaçlar gençleştirmeye; eğimli tarım agroforestry’ye; akarsuya yakın, düz ve alçak alanlar sulak alana.</li>
-            <li><strong>Uygulama birimleri:</strong> alt havza 500 m’lik UTM ızgarasıyla bölünür; birim = bir hücredeki bir türün aday alanı.</li>
-            <li><strong>Tür-özgü puan:</strong> her türün kendi ölçütleri birimler arasında 0–1 yüzdelik sıraya çevrilir ve ağırlıklı toplanır.</li>
-            <li><strong>Fazlar:</strong> her türün aday alanının en öncelikli %20’si Faz 1 … Faz 5. Portföyde Faz K, dört türün K. dilimidir.</li>
-            <li><strong>Kararlılık:</strong> alternatif ağırlık setleriyle her birimin fazının sağlamlığı sınanır.</li>
+            <li><b>Ortak aday tanımı:</b> senaryolar ve sıralama aynı dört maskeyi kullanır; yerleşim, kalıcı su ve mevcut sulak alanlar dışarıda.</li>
+            <li><b>Ayrık atama:</b> akarsu koridorundaki tarım ve çıplak alan riparyana; doğal örtülü eğimli yamaçlar gençleştirmeye; eğimli tarım agroforestry’ye; akarsuya yakın, düz ve alçak alanlar sulak alana.</li>
+            <li><b>Uygulama birimleri:</b> 500 m’lik UTM ızgarası; birim = bir hücredeki bir türün aday alanı.</li>
+            <li><b>Tür-özgü puan:</b> ölçütler 0–1 yüzdelik sıraya çevrilip ağırlıklı toplanır.</li>
+            <li><b>Fazlar:</b> her türün aday alanının en öncelikli %20’si Faz 1 … Faz 5.</li>
+            <li><b>Kararlılık:</b> alternatif ağırlık setleriyle sıralamanın sağlamlığı sınanır.</li>
           </ol>
         </div>
       </div>
     </div>
-    <div class="tabpane" id="t3">
-      <figure class="fig"><img src="img/enkesit.png" alt="Senaryo zonları kavramsal enkesit" loading="lazy"><figcaption>S1–S3 senaryolarının uygulandığı peyzaj zonları (şematik).</figcaption></figure>
-    </div>
-    <div class="tabpane" id="t4">
-      <figure class="fig"><img src="img/mimari.png" alt="Uygulama mimarisi" loading="lazy"><figcaption>Veri → hesaplama (GEE sunucusu) → arayüz → çıktılar.</figcaption></figure>
-    </div>
+    <div class="tabpane" id="t3"><figure class="fig"><img src="img/enkesit.png" alt="Senaryo zonları kavramsal enkesit" loading="lazy"><figcaption>S1–S5 senaryolarının uygulandığı peyzaj zonları (şematik).</figcaption></figure></div>
+    <div class="tabpane" id="t4"><figure class="fig"><img src="img/mimari.png" alt="Uygulama mimarisi" loading="lazy"><figcaption>Veri → hesaplama (GEE sunucusu) → arayüz → çıktılar.</figcaption></figure></div>
   </div>
 </section>
 
-<section id="oncelik" class="band">
+<section id="oncelik" class="band band-sand">
   <div class="wrap">
-    <h2>Bütünleşik NbS öncelik haritası</h2>
-    <p class="section-lead">Her 500 m hücre dört çeyreğe bölünmüştür: <b>sol üst riparyan</b>, <b>sağ üst yamaç gençleştirme</b>, <b>sol alt agroforestry</b>, <b>sağ alt sulak alan</b>. Renk uygulama fazını (Faz 1 en öncelikli) veya müdahale türünü gösterir. Ağırlıkları değiştirerek sıralamanın nasıl değiştiğini görün; bir birime tıklayarak ölçüt değerlerini inceleyin.</p>
+    <p class="eyebrow">Doğa tabanlı çözüm planı</p>
+    <h2>Nereden başlamalı?</h2>
+    <p class="section-lead">Her 500 m hücre dört çeyreğe bölünmüştür: <b>sol üst riparyan</b>, <b>sağ üst yamaç gençleştirme</b>, <b>sol alt agroforestry</b>, <b>sağ alt sulak alan</b>. Renk uygulama fazını (Faz 1 en öncelikli) ya da müdahale türünü gösterir. Ağırlıkları değiştirerek sıralamanın nasıl değiştiğini görebilirsiniz.</p>
+    <div id="ornekBant" class="ornek-bant" hidden>
+      <div class="wrap"><b>Örnek veri gösteriliyor.</b> Bu bölümdeki ve senaryolardaki sayılar tasarımı önizlemek içindir; gerçek GEE çıktıları <code>data/</code> klasörüne konunca bu uyarı kalkar.</div>
+    </div>
     <div class="map-layout">
-      <div class="map-col">
+      <div class="map-card">
         <div class="map-tools">
           <div class="chips" id="typeChips"></div>
           <div class="seg" role="group" aria-label="Renklendirme">
             <button class="seg-btn is-on" data-color="faz">Faza göre</button><button class="seg-btn" data-color="tur">Türe göre</button>
           </div>
         </div>
-        <div id="map" role="region" aria-label="NbS öncelik haritası"></div>
+        <div id="map" class="map" role="region" aria-label="NbS öncelik haritası"></div>
         <div class="legend" id="legend"></div>
         <p class="map-status" id="rankStatus"></p>
       </div>
-      <aside class="panel">
-        <div class="panel-head">
-          <h3>Ölçüt ağırlıkları</h3>
-          <button class="btn btn-small" id="resetW">Tezdeki ağırlıklar</button>
-        </div>
-        <label class="field">Tür
-          <select id="wType"></select>
-        </label>
+      <aside class="card panel">
+        <div class="panel-head"><h3>Ölçüt ağırlıkları</h3><button class="btn btn-small btn-soft" id="resetW">Tezdeki ağırlıklar</button></div>
+        <label class="field">Tür<select id="wType"></select></label>
         <div id="sliders"></div>
         <label class="field">Faz ataması
-          <select id="fazMode">
-            <option value="0">Kümülatif aday alan (%20’lik dilimler)</option>
-            <option value="1">Birim sayısı (beşte birlikler)</option>
-          </select>
+          <select id="fazMode"><option value="0">Kümülatif aday alan (%20’lik dilimler)</option><option value="1">Birim sayısı (beşte birlikler)</option></select>
         </label>
-        <label class="field">Asgari aday alan: <output id="minHaOut">0,5</output> ha
-          <input type="range" id="minHa" min="0.1" max="5" step="0.1" value="0.5">
-        </label>
+        <label class="field">Asgari aday alan: <output id="minHaOut">0,5</output> ha<input type="range" id="minHa" min="0.1" max="5" step="0.1" value="0.5"></label>
       </aside>
     </div>
     <div class="grid2">
-      <div class="card">
-        <h3>Portföy fazlarına göre alan (ha)</h3>
-        <div class="table-wrap"><table id="fazTable"></table></div>
-        <div id="fazBars" class="bars"></div>
-      </div>
-      <div class="card">
-        <div class="panel-head"><h3>En öncelikli 10 birim</h3><select id="topType" aria-label="Tür seçimi"></select></div>
-        <div class="table-wrap"><table id="topTable"></table></div>
-        <p class="note">Satıra tıklayınca harita o birime gider.</p>
-      </div>
+      <div class="card"><h3>Portföy fazlarına göre alan (ha)</h3><div class="table-wrap"><table id="fazTable"></table></div><div id="fazBars" class="bars"></div></div>
+      <div class="card"><div class="panel-head"><h3>En öncelikli 10 birim</h3><select id="topType" aria-label="Tür seçimi"></select></div><div class="table-wrap"><table id="topTable"></table></div><p class="note">Satıra tıklayınca harita o birime gider.</p></div>
     </div>
   </div>
 </section>
 
-<section id="senaryolar" class="band band-alt">
+<section id="senaryolar" class="band">
   <div class="wrap">
-    <h2>Senaryo sonuçları</h2>
-    <p class="section-lead">Alt havza ortalamasında göreli potansiyel toprak kaybı (S0 = 100; R, K ve LS sabit) ve taşkın duyarlılığı (FSI). Dört tek türlü senaryo ile bütünleşik S3 karşılaştırılır. Küçük bir alanda yapılan müdahale havza ortalamasında küçük görünür; müdahale alanının içinde etki çok daha büyüktür.</p>
+    <p class="eyebrow">Senaryolar</p>
+    <h2>Hangi müdahale ne kazandırır?</h2>
+    <p class="section-lead">Alt havza ortalamasında göreli potansiyel toprak kaybı (S0 = 100) ve taşkın duyarlılığı (FSI). Küçük bir alanda yapılan müdahale havza ortalamasında küçük görünür; müdahale alanının içinde etki çok daha büyüktür.</p>
     <div class="grid2">
       <div class="card"><h3>Göreli toprak kaybı (S0 = 100)</h3><div id="chartLoss" class="chart"></div></div>
       <div class="card"><h3>Taşkın duyarlılığı (FSI)</h3><div id="chartFsi" class="chart"></div></div>
     </div>
     <div class="grid2">
-      <div class="card"><h3>Portföy fazları genişledikçe (S3 göreli kayıp)</h3><div id="chartScope" class="chart"></div><p class="note" id="belirsizNote"></p></div>
+      <div class="card"><h3>Portföy fazları genişledikçe (S3)</h3><div id="chartScope" class="chart"></div><p class="note" id="belirsizNote"></p></div>
       <div class="card"><h3>Uygulanan alan (ha)</h3><div id="chartArea" class="chart"></div></div>
     </div>
     <div class="card"><h3>Senaryo tablosu</h3><div class="table-wrap"><table id="scenTable"></table></div></div>
   </div>
 </section>
 
-<section id="uygulama" class="band">
+<section id="uygulama" class="band band-sky">
   <div class="wrap">
-    <h2>Canlı uygulama</h2>
-    <p class="section-lead">Tüm analizler Google Earth Engine uygulamasında canlı çalışır: çift ekran karşılaştırma, erken uyarı, maruziyet, eğilim, NbS ön eleme ve dışa aktarma.</p>
+    <p class="eyebrow">Ayrıntılı analiz</p>
+    <h2>Google Earth Engine uygulaması</h2>
+    <p class="section-lead">Çift ekran karşılaştırma, maruziyet, eğilim, NbS ön eleme ve dışa aktarma gibi tüm araçlar uygulamanın kendisinde.</p>
     <div id="appFrame" class="app-frame"></div>
   </div>
 </section>
 
-<section id="veriler" class="band band-alt">
+<section id="veriler" class="band">
   <div class="wrap">
+    <p class="eyebrow">Veriler</p>
     <h2>Veriler ve kaynaklar</h2>
     <div class="grid2">
-      <div class="card">
-        <h3>İndir</h3>
-        <ul class="dl" id="dlList"></ul>
-        <p class="note" id="runInfo"></p>
-      </div>
+      <div class="card"><h3>İndir</h3><ul class="dl" id="dlList"></ul><p class="note" id="runInfo"></p></div>
       <div class="card">
         <h3>Kullanılan veri setleri</h3>
-        <p class="small">Sentinel-1/2 (Copernicus), CHIRPS, MERIT Hydro, SRTM, ESA WorldCover (CC BY 4.0), OpenLandMap, MODIS, WorldPop (CC BY 4.0), JRC Global Surface Water, NOAA GFS, NASA SMAP, AlphaEarth Satellite Embedding, HydroSHEDS. Altlık harita © OpenStreetMap katkıcıları; uydu altlığı © Esri.</p>
-        <p class="small"><strong>Uyarı:</strong> Araştırma amaçlıdır; resmî erken uyarı değildir. Katsayılar ve eşikler çalışma varsayımıdır; öncelik sıralaması saha doğrulamasının yerine geçmez.</p>
+        <p class="small">Sentinel-1/2 (Copernicus), CHIRPS, MERIT Hydro, SRTM, ESA WorldCover (CC BY 4.0), OpenLandMap, MODIS, WorldPop (CC BY 4.0), JRC Global Surface Water, NOAA GFS, NASA SMAP, HydroSHEDS. Altlık haritalar © OpenStreetMap katkıcıları, © CARTO, © Esri.</p>
+        <p class="small"><b>Uyarı:</b> Araştırma amaçlıdır; resmî erken uyarı değildir. Resmî uyarılar için MGM ve AFAD’ı izleyin. Katsayılar ve eşikler çalışma varsayımıdır; öncelik sıralaması saha doğrulamasının yerine geçmez.</p>
       </div>
     </div>
   </div>
@@ -196,12 +216,13 @@
 
 <footer class="footer">
   <div class="wrap footer-in">
-    <div><strong>Savrun Dijital İkiz</strong><br><span class="small">Çukurova Üniversitesi · Fen Bilimleri Enstitüsü · Peyzaj Mimarlığı Anabilim Dalı</span></div>
-    <div class="small" id="citation">Atıf: Adı Soyadı (2026). Kırsal havzalarda erozyon ve taşkın risklerinin azaltılmasında dijital ikiz tabanlı peyzaj onarımı: Ceyhan Havzası örneği. Yüksek lisans tezi.</div>
+    <div><b>Savrun Dijital İkiz</b><br><span class="small">Çukurova Üniversitesi · Fen Bilimleri Enstitüsü · Peyzaj Mimarlığı Anabilim Dalı</span></div>
+    <div class="small"><span id="citation">Atıf: Adı Soyadı (2026). Kırsal havzalarda erozyon ve taşkın risklerinin azaltılmasında dijital ikiz tabanlı peyzaj onarımı: Ceyhan Havzası örneği. Yüksek lisans tezi.</span><br><span id="fotoKredi"></span></div>
   </div>
 </footer>
 
 <script src="assets/vendor/leaflet.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/canli.js"></script>
 </body>
 </html>

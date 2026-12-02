@@ -4,10 +4,10 @@
 'use strict';
 
 const TYPES = [
-  { id: 1, k: 'rip',  name: 'Riparyan restorasyon',        short: 'Riparyan',     color: '#2f6f55', q: [0, 1] },
-  { id: 2, k: 'upl',  name: 'Yamaçta doğal gençleştirme',  short: 'Yamaç',        color: '#e08a2c', q: [1, 1] },
-  { id: 3, k: 'agro', name: 'Agroforestry / kontur tarımı', short: 'Agroforestry', color: '#c9b03a', q: [0, 0] },
-  { id: 4, k: 'wet',  name: 'Taşkın ovası / sulak alan',    short: 'Sulak alan',   color: '#2c7fb8', q: [1, 0] }
+  { id: 1, k: 'rip',  name: 'Riparyan restorasyon',        short: 'Riparyan',     color: '#4f9d84', q: [0, 1] },
+  { id: 2, k: 'upl',  name: 'Yamaçta doğal gençleştirme',  short: 'Yamaç',        color: '#e9a15b', q: [1, 1] },
+  { id: 3, k: 'agro', name: 'Agroforestry / kontur tarımı', short: 'Agroforestry', color: '#cdb44e', q: [0, 0] },
+  { id: 4, k: 'wet',  name: 'Taşkın ovası / sulak alan',    short: 'Sulak alan',   color: '#5ba3cf', q: [1, 0] }
 ];
 const PCRIT = {
   rip: [{ k: 'gap', w: .20, short: 'Örtü açığı', name: 'Örtü açığı (tarım + çıplak payı)', col: 'ortu_acigi' },
@@ -35,11 +35,11 @@ const PCRIT = {
         { k: 'pop', w: .20, short: 'Maruziyet', name: 'Nüfus maruziyeti', col: 'nufus', log: true },
         { k: 'size', w: .20, short: 'Ölçek', name: 'Depolama ölçeği (ha)', col: 'aday_ha' }]
 };
-const FAZ_COL = ['#7fd3e6', '#7f0000', '#d7301f', '#fc8d59', '#fdcc8a', '#fef0d9'];
+const FAZ_COL = ['#cfe8ee', '#c8553d', '#e5835c', '#f0ad7d', '#f6d2a4', '#fbecd6'];
 const FAZ_AD = ['Eşik altı / koruma', 'Çok yüksek', 'Yüksek', 'Orta', 'Düşük', 'Çok düşük'];
 const SCN = ['S0', 'S1', 'S2', 'S4', 'S5', 'S3'];
 const SCN_AD = { S0: 'S0 mevcut durum', S1: 'S1 riparyan', S2: 'S2 yamaç', S4: 'S4 agroforestry', S5: 'S5 sulak alan', S3: 'S3 bütünleşik' };
-const SCN_COL = { S0: '#9e9e9e', S1: '#2f6f55', S2: '#e08a2c', S4: '#c9b03a', S5: '#2c7fb8', S3: '#7b2d26' };
+const SCN_COL = { S0: '#b8c4c0', S1: '#4f9d84', S2: '#e9a15b', S4: '#cdb44e', S5: '#5ba3cf', S3: '#9b6fb0' };
 const nf = (x, d = 1) => (x === null || x === undefined || Number.isNaN(Number(x))) ? '—' :
   Number(x).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const $ = (s) => document.querySelector(s);
@@ -66,9 +66,14 @@ async function init() {
   ]);
   S.ornek = [birim, ozet].some((x) => x.path && x.path.includes('/ornek/'));
   $('#ornekBant').hidden = !S.ornek;
+  if (S.ornek) $('#ornekBant').querySelector('.wrap').insertAdjacentHTML('beforeend', ' <button class="bant-kapat" aria-label="Kapat">×</button>');
+  const kapat = $('.bant-kapat'); if (kapat) kapat.addEventListener('click', () => { $('#ornekBant').hidden = true; });
   S.ayar = ayar.data || {};
   S.ozet = ozet.data || {};
   if (S.ayar.atif) $('#citation').textContent = 'Atıf: ' + S.ayar.atif;
+  if (S.ayar.kapak_fotograf_kredisi) $('#fotoKredi').textContent = 'Kapak fotoğrafı: ' + S.ayar.kapak_fotograf_kredisi;
+  window.SAVRUN_AYAR = S.ayar;
+  document.dispatchEvent(new CustomEvent('savrun:ayar', { detail: S.ayar }));
   renderKPIs();
   renderScenarios();
   renderApp();
@@ -78,6 +83,9 @@ async function init() {
 
 /* ---------- Menü ve sekmeler */
 function setupNav() {
+  const bar = $('#topbar');
+  const onScroll = () => bar.classList.toggle('solid', window.scrollY > 40);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const btn = $('.menu-btn'), nav = $('.nav');
   btn.addEventListener('click', () => { nav.classList.toggle('open'); btn.setAttribute('aria-expanded', nav.classList.contains('open')); });
   nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => nav.classList.remove('open')));
@@ -165,10 +173,11 @@ function initMap(fc, sinir, akarsu) {
   const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap katkıcıları' });
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri, Maxar, Earthstar Geographics' });
   const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenTopoMap (CC-BY-SA), © OpenStreetMap' });
-  sat.addTo(map);
+  const acik = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap katkıcıları © CARTO' });
+  acik.addTo(map);
   const overlays = {};
-  if (sinir) overlays['Alt havza sınırı'] = L.geoJSON(sinir, { style: { color: '#ffd400', weight: 2.5, fill: false } }).addTo(map);
-  if (akarsu) overlays['Akarsu ağı'] = L.geoJSON(akarsu, { style: { color: '#00bfff', weight: 2 } }).addTo(map);
+  if (sinir) overlays['Alt havza sınırı'] = L.geoJSON(sinir, { style: { color: '#3e8e7e', weight: 2.5, dashArray: '6 4', fill: false } }).addTo(map);
+  if (akarsu) overlays['Akarsu ağı'] = L.geoJSON(akarsu, { style: { color: '#4aa3c7', weight: 1.8, opacity: .9 } }).addTo(map);
   if (!fc || !fc.features) { $('#rankStatus').textContent = 'Birim verisi bulunamadı (data/nbs_birimleri.geojson).'; map.setView([37.55, 36.15], 10); return; }
   S.units = fc.features.map((f, i) => {
     const p = Object.assign({}, f.properties);
@@ -186,7 +195,7 @@ function initMap(fc, sinir, akarsu) {
     onEachFeature: (f, lyr) => { lyr.on('click', () => lyr.bindPopup(popupFor(S.byId[f.properties.id])).openPopup()); }
   }).addTo(map);
   overlays['NbS uygulama birimleri'] = S.layer;
-  L.control.layers({ 'Uydu': sat, 'Sokak': osm, 'Topoğrafya': topo }, overlays, { collapsed: true }).addTo(map);
+  L.control.layers({ 'Açık altlık': acik, 'Uydu': sat, 'Sokak': osm, 'Topoğrafya': topo }, overlays, { collapsed: true }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
   map.fitBounds((sinir ? L.geoJSON(sinir) : S.layer).getBounds(), { padding: [10, 10] });
   map.on('focus', () => map.scrollWheelZoom.enable());
@@ -203,7 +212,7 @@ function styleFor(u) {
   if (!u || !S.show[u.tur]) return { opacity: 0, fillOpacity: 0, weight: 0 };
   const c = cur(u), T = typeById[u.tur];
   if (S.colorBy === 'tur') return { color: T.color, weight: 0.4, fillColor: T.color, fillOpacity: c.faz ? 0.35 + 0.5 * (6 - c.faz) / 5 : 0.15 };
-  return { color: c.faz === 1 ? T.color : 'rgba(0,0,0,.3)', weight: c.faz === 1 ? 1.4 : 0.4, fillColor: FAZ_COL[c.faz || 0], fillOpacity: c.faz ? 0.85 : 0.4 };
+  return { color: c.faz === 1 ? T.color : 'rgba(31,58,52,.25)', weight: c.faz === 1 ? 1.4 : 0.4, fillColor: FAZ_COL[c.faz || 0], fillOpacity: c.faz ? 0.85 : 0.4 };
 }
 function popupFor(u) {
   const c = cur(u), T = typeById[u.tur], crit = PCRIT[T.k];
@@ -278,7 +287,7 @@ function renderFazTable() {
   TYPES.forEach((T) => { tot[T.id] = [1, 2, 3, 4, 5].reduce((s, f) => s + cell(f, T), 0); grand += tot[T.id]; });
   const rows = [1, 2, 3, 4, 5].map((f) => {
     const v = TYPES.map((T) => cell(f, T)), s = v.reduce((a, b) => a + b, 0); cum += s;
-    return `<tr><td title="${FAZ_AD[f]}"><span class="faz-pill" style="background:${FAZ_COL[f]};color:${f <= 2 ? '#fff' : '#3a2a12'}">${f}</span></td>${v.map((x) => `<td>${nf(x, 0)}</td>`).join('')}<td><b>${nf(s, 0)}</b></td><td>${grand ? nf(100 * cum / grand, 0) : '—'}</td></tr>`;
+    return `<tr><td title="${FAZ_AD[f]}"><span class="faz-pill" style="background:${FAZ_COL[f]};color:${f && f <= 2 ? '#fff' : '#5a3d1c'}">${f}</span></td>${v.map((x) => `<td>${nf(x, 0)}</td>`).join('')}<td><b>${nf(s, 0)}</b></td><td>${grand ? nf(100 * cum / grand, 0) : '—'}</td></tr>`;
   }).join('');
   $('#fazTable').innerHTML = `<thead><tr><th>Faz</th>${TYPES.map((T) => `<th style="color:${T.color}">${T.k === 'agro' ? 'Agrof.' : T.short}</th>`).join('')}<th>Toplam</th><th>Küm.%</th></tr></thead><tbody>${rows}` +
     `<tr><td>Top.</td>${TYPES.map((T) => `<td>${nf(tot[T.id], 0)}</td>`).join('')}<td><b>${nf(grand, 0)}</b></td><td>100</td></tr></tbody>`;
@@ -288,7 +297,7 @@ function renderTop() {
   const T = typeByK[$('#topType').value];
   const top = S.units.filter((u) => u.tur === T.id && cur(u).sira > 0).sort((a, b) => cur(a).sira - cur(b).sira).slice(0, 10);
   $('#topTable').innerHTML = '<thead><tr><th>Sıra</th><th>Faz</th><th>Puan</th><th>Aday ha</th><th>Ana etken</th><th>Kararlı %</th></tr></thead><tbody>' +
-    (top.map((u) => { const c = cur(u); return `<tr data-id="${u.id}"><td>${c.sira}</td><td><span class="faz-pill" style="background:${FAZ_COL[c.faz]};color:${c.faz <= 2 ? '#fff' : '#3a2a12'}">${c.faz}</span></td><td>${nf(c.puan, 3)}</td><td>${nf(u.aday_ha, 1)}</td><td>${c.driver || '—'}</td><td>${nf(c.stab, 0)}</td></tr>`; }).join('') || '<tr><td colspan="6">Bu tür için birim yok.</td></tr>') + '</tbody>';
+    (top.map((u) => { const c = cur(u); return `<tr data-id="${u.id}"><td>${c.sira}</td><td><span class="faz-pill" style="background:${FAZ_COL[c.faz]};color:${c.faz && c.faz <= 2 ? '#fff' : '#5a3d1c'}">${c.faz}</span></td><td>${nf(c.puan, 3)}</td><td>${nf(u.aday_ha, 1)}</td><td>${c.driver || '—'}</td><td>${nf(c.stab, 0)}</td></tr>`; }).join('') || '<tr><td colspan="6">Bu tür için birim yok.</td></tr>') + '</tbody>';
   document.querySelectorAll('#topTable tbody tr[data-id]').forEach((tr) => tr.addEventListener('click', () => {
     const u = S.byId[tr.dataset.id]; let target = null;
     if (!S.show[u.tur]) { S.show[u.tur] = true; document.querySelector(`#typeChips .chip[data-t="${u.tur}"]`).classList.remove('off'); restyle(); }
@@ -305,7 +314,7 @@ function barSVG(items, o = {}) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img">` + items.map((it, k) => {
     const y = 6 + k * rowH, w = Math.max(0, (W - padL - padR) * (((it.v ?? min) - min) / (max - min)));
     return `<text x="${padL - 8}" y="${y + 17}" text-anchor="end">${it.label}</text>
-      <rect x="${padL}" y="${y + 4}" width="${w}" height="${rowH - 10}" rx="4" fill="${it.color || '#2f6f55'}" stroke="rgba(0,0,0,.15)"></rect>
+      <rect x="${padL}" y="${y + 4}" width="${w}" height="${rowH - 10}" rx="4" fill="${it.color || '#4f9d84'}" stroke="none"></rect>
       <text x="${padL + w + 6}" y="${y + 17}">${it.v == null ? '—' : nf(it.v, o.dec ?? 1) + (o.unit || '')}</text>`;
   }).join('') + '</svg>';
 }
@@ -318,7 +327,7 @@ function renderScenarios() {
     (fs.length ? `<p class="note">Eksen ${nf(fmin, 2)}’den başlar; farklar küçük olduğu için yakınlaştırılmıştır.</p>` : '');
   $('#chartArea').innerHTML = barSVG(SCN.filter((c) => c !== 'S0').map((c) => ({ label: SCN_AD[c], v: s[c] ? s[c].alan_ha : null, color: SCN_COL[c] })), { unit: ' ha', dec: 0 });
   const kap = S.ozet.kapsam || [];
-  $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: k.kapsam, v: k.s3, color: '#7b2d26' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
+  $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: k.kapsam, v: k.s3, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
   const b = S.ozet.belirsizlik;
   $('#belirsizNote').textContent = b ? `S3 belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · baz ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
   $('#scenTable').innerHTML = '<thead><tr><th>Senaryo</th><th>NDVI</th><th>C</th><th>Göreli kayıp</th><th>FSI</th><th>Uygulanan alan (ha)</th></tr></thead><tbody>' +

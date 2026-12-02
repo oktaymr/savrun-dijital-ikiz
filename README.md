@@ -2,7 +2,7 @@
 
 Sunucu gerektirmeyen (statik) bir sitedir: `index.html` + `assets/` + `img/` + `data/`.
 Gerçek veriler `data/` klasörüne konana kadar site `data/ornek/` içindeki **sentetik ÖRNEK veriyi** gösterir
-ve sayfanın üstünde kırmızı "ÖRNEK VERİ" bandı çıkar. Gerçek dosyaları koyduğunuzda bant kendiliğinden kalkar.
+ve “NbS planı” bölümünde sarı bir “Örnek veri gösteriliyor” notu çıkar. Gerçek dosyaları koyduğunuzda bant kendiliğinden kalkar.
 
 ## 1. Bilgisayarda önizleme
 Tarayıcı `file://` ile açılan sayfada veri dosyalarını okuyamaz; küçük bir yerel sunucu açın:
@@ -41,7 +41,21 @@ Haritada her 500 m hücre dört çeyreğe bölünür (sol üst riparyan, sağ ü
 Sitedeki ağırlık kaydırıcıları sıralamayı tarayıcıda, GEE uygulamasındaki (v18) algoritmanın aynısıyla yeniden hesaplar;
 “Tezdeki ağırlıklar” düğmesi GEE’den gelen resmî sıralamaya döner.
 
-## 3. Ücretsiz yayınlama (GitHub Pages)
+## 3. Canlı izleme (Google Earth Engine servisi)
+“Canlı izleme” bölümü ve kapaktaki dört kutu, Google Cloud Run’a kurulan **savrun-canli-servis**ten beslenir.
+Kurulum adımları o klasörün `README.md` dosyasındadır. Kurulumdan sonra servis adresini
+`data/ayarlar.json` → `"canli_servis_url"` alanına yazın. Servis bağlanmadan önce bölüm, kurulum notu gösterir.
+Siteyi bozmaz.
+
+Yerel deneme: servisi `DEMO=1 npm start` ile açıp siteyi `http://localhost:8000/?servis=http://localhost:8080` adresiyle açın.
+
+## 4. Kapak fotoğrafı
+Kapağın arka planı `img/hero.jpg` dosyasıdır. Kendi fotoğrafınızı bu adla koyun (yatay, en az 1920 px genişlikte, 500 KB altı önerilir).
+Savrun vadisi, Ceyhan kıyısı ya da arazi çalışmasından açık tonlu bir kare iyi durur.
+Dosya yoksa yumuşak tonlu çizim (`img/hero-manzara.svg`) görünür. Fotoğraf başkasınınsa
+`ayarlar.json` → `"kapak_fotograf_kredisi"` alanına “Fotoğraf: Ad Soyad” yazın; site altında görünür.
+
+## 5. Ücretsiz yayınlama (GitHub Pages)
 1. github.com’da yeni bir **public** depo açın (ör. `savrun-dijital-ikiz`).
 2. Bu klasörün içeriğini depoya yükleyin (“Add file → Upload files” ile sürükle-bırak yeterli).
 3. Settings → Pages → Source: “Deploy from a branch”, Branch: `main` / `(root)` → Save.
@@ -51,6 +65,6 @@ Sitedeki ağırlık kaydırıcıları sıralamayı tarayıcıda, GEE uygulaması
 Alternatif: Netlify (app.netlify.com → “Deploy manually” → klasörü sürükleyin).
 
 ## Notlar
-- Altlık haritalar OpenStreetMap, Esri ve OpenTopoMap’ten gelir; atıflar haritada görünür.
+- Altlık haritalar CARTO, OpenStreetMap, Esri ve OpenTopoMap’ten gelir; atıflar haritada görünür.
 - Kullanılan veri setlerinin lisans/atıf satırları “Veriler ve kaynaklar” bölümündedir.
 - `data/ornek/` klasörü gerçek veriler eklendikten sonra silinebilir.

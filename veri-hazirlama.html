@@ -11,7 +11,7 @@
   .vh .step { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: var(--card); font-weight: 700; margin-right: 8px; }
   .chk { list-style: none; padding: 0; margin: 0; }
   .chk li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .94rem; }
-  .chk .ok { color: #2f6f55; font-weight: 700; } .chk .warn { color: #b8860b; font-weight: 700; } .chk .bad { color: #b30000; font-weight: 700; }
+  .chk .ok { color: #2f8f5b; font-weight: 700; } .chk .warn { color: #b07d12; font-weight: 700; } .chk .bad { color: #c0563f; font-weight: 700; }
   .chk small { display: block; color: var(--mute); margin-top: 2px; }
   textarea { width: 100%; min-height: 150px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--card); color: var(--ink); }
   .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -24,11 +24,11 @@
   .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .btn-dark { background: var(--primary); color: var(--card); }
   .msg { font-size: .9rem; margin-top: 8px; }
-  .filled { background: rgba(128, 222, 234, .25); }
+  .filled { background: var(--mint); }
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap topbar-in"><a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span><span>Savrun Dijital İkiz · Veri hazırlama</span></a><nav class="nav" style="display:flex"><a href="index.html">← Siteye dön</a></nav></div></header>
+<header class="topbar static solid"><div class="wrap topbar-in"><a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span><span>Savrun Dijital İkiz · Veri hazırlama</span></a><nav class="nav" style="display:flex"><a href="index.html">← Siteye dön</a></nav></div></header>
 <main class="band vh"><div class="wrap">
   <p class="section-lead">Bu sayfa yalnızca sizin içindir: verileri siteye bağlamadan önce dosyaları hazırlar ve denetler. Hiçbir veri bir sunucuya gönderilmez; her şey tarayıcınızda çalışır.</p>
 
@@ -85,7 +85,11 @@
   <div class="card" style="margin-top:16px">
     <h2><span class="step">4</span>Site ayarları (ayarlar.json)</h2>
     <div class="full"><label>Yayımlanmış GEE uygulamasının adresi (Apps → Publish sonrası)<input type="url" id="geeUrl" placeholder="https://KULLANICI.projects.earthengine.app/view/savrun-dijital-ikiz"></label></div>
+    <div class="full"><label>Canlı servis adresi (Cloud Run “Service URL”)<input type="url" id="servisUrl" placeholder="https://savrun-canli-xxxxxxxx-ew.a.run.app"></label></div>
+    <div class="btnrow"><button class="btn btn-soft" id="servisSina">Servisi sına (/saglik)</button></div>
+    <p class="msg" id="servisMsg"></p>
     <div class="full"><label>Atıf metni (site altında görünür)<input type="text" id="atif"></label></div>
+    <div class="full"><label>Kapak fotoğrafı kredisi (ör. “Fotoğraf: Ad Soyad”; boş bırakılabilir)<input type="text" id="fotoKredi"></label></div>
     <div class="btnrow"><button class="btn btn-dark" id="dlAyar">ayarlar.json dosyasını indir</button></div>
     <p class="msg" id="ayarMsg"></p>
   </div>
@@ -137,6 +141,7 @@ async function runChecks() {
   const ay = await tryJSON('data/ayarlar.json');
   if (ay.status === 'ok') {
     out.push(ay.data.gee_app_url ? line('ok', '✓', 'ayarlar.json okundu; GEE uygulama adresi var.', ay.data.gee_app_url) : line('warn', '⚠', 'ayarlar.json okundu ama GEE uygulama adresi boş.', 'Sitedeki “Canlı uygulama” bölümü talimat gösterir. 4. adımdan doldurabilirsiniz.'));
+    out.push(ay.data.canli_servis_url ? line('ok', '✓', 'Canlı servis adresi var.', ay.data.canli_servis_url + ' — çalışıp çalışmadığını 4. adımdaki “Servisi sına” ile görün.') : line('warn', '⚠', 'Canlı servis adresi boş.', 'Canlı izleme bölümü kurulum notu gösterir. Cloud Run kurulumundan sonra 4. adımdan ekleyin.'));
     fillAyar(ay.data);
   } else out.push(line('bad', '✖', 'ayarlar.json ' + ay.status + '.', ay.err || 'data/ klasöründe olmalı.'));
 
@@ -256,12 +261,27 @@ function fillOzet(o) {
 }
 
 /* ---------- 4) ayarlar.json */
-function fillAyar(a) { if (a.gee_app_url) $('#geeUrl').value = a.gee_app_url; if (a.atif) $('#atif').value = a.atif; window.__ayar = a; }
+function fillAyar(a) {
+  if (a.gee_app_url) $('#geeUrl').value = a.gee_app_url; if (a.atif) $('#atif').value = a.atif;
+  if (a.canli_servis_url) $('#servisUrl').value = a.canli_servis_url; if (a.kapak_fotograf_kredisi) $('#fotoKredi').value = a.kapak_fotograf_kredisi;
+  window.__ayar = a;
+}
+$('#servisSina').addEventListener('click', async () => {
+  const u = $('#servisUrl').value.trim().replace(/\/+$/, ''), m = $('#servisMsg');
+  if (!/^https?:\/\//.test(u)) { m.textContent = '⚠ Önce “https://…run.app” biçiminde bir adres yazın.'; return; }
+  m.textContent = 'Sınanıyor…';
+  try {
+    const r = await fetch(u + '/saglik', { cache: 'no-store' }); const j = await r.json();
+    if (j.ee === 'hazır') m.textContent = '✓ Servis çalışıyor ve Earth Engine’e bağlı (proje: ' + (j.proje || '—') + ').';
+    else if (j.ee === 'demo') m.textContent = '⚠ Servis DEMO modunda çalışıyor (Earth Engine bağlı değil).';
+    else m.textContent = '✖ Servis açık ama Earth Engine hazır değil: ' + (j.ee || '') + (j.hata ? ' — ' + j.hata : '') + '. README’deki “Sorun giderme” bölümüne bakın.';
+  } catch (e) { m.textContent = '✖ Servise ulaşılamadı. Adresi ve IZINLI_SITELER ayarını kontrol edin (bu sayfanın adresi izinli listede olmalı). Ayrıntı: ' + e.message; }
+});
 $('#dlAyar').addEventListener('click', () => {
   const url = $('#geeUrl').value.trim();
   if (url && !/^https:\/\/[^ ]+\.earthengine\.app\/view\//.test(url)) { $('#ayarMsg').textContent = '⚠ Adres “https://….earthengine.app/view/…” biçiminde olmalı. Yine de indirildi; kontrol edin.'; }
   else $('#ayarMsg').textContent = '✓ ayarlar.json indirildi.';
-  download('ayarlar.json', Object.assign({}, window.__ayar || {}, { gee_app_url: url, atif: $('#atif').value.trim() }));
+  download('ayarlar.json', Object.assign({}, window.__ayar || {}, { canli_servis_url: $('#servisUrl').value.trim().replace(/\/+$/, ''), gee_app_url: url, atif: $('#atif').value.trim(), kapak_fotograf_kredisi: $('#fotoKredi').value.trim() }));
 });
 
 runChecks();
