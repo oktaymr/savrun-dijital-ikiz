@@ -65,6 +65,6 @@ Dosya yoksa yumuşak tonlu çizim (`img/hero-manzara.svg`) görünür. Fotoğraf
 Alternatif: Netlify (app.netlify.com → “Deploy manually” → klasörü sürükleyin).
 
 ## Notlar
-- Altlık haritalar CARTO, OpenStreetMap, Esri ve OpenTopoMap’ten gelir; atıflar haritada görünür.
+- Altlık haritalar Esri (açık gri ve uydu), OpenStreetMap ve OpenTopoMap’ten gelir; atıflar haritada görünür.
 - Kullanılan veri setlerinin lisans/atıf satırları “Veriler ve kaynaklar” bölümündedir.
 - `data/ornek/` klasörü gerçek veriler eklendikten sonra silinebilir.

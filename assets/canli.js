@@ -22,7 +22,7 @@
 
   function haritaKur() {
     const map = L.map('canliMap', { scrollWheelZoom: false, zoomControl: true });
-    const acik = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap katkıcıları © CARTO' }).addTo(map);
+    const acik = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri, HERE, Garmin, © OpenStreetMap katkıcıları' }).addTo(map);
     const uydu = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri, Maxar' });
     L.control.layers({ 'Açık altlık': acik, 'Uydu altlık': uydu }, null, { collapsed: true, position: 'topright' }).addTo(map);
     L.control.scale({ imperial: false }).addTo(map);

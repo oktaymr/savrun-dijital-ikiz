@@ -218,3 +218,10 @@ tbody tr:hover { background: var(--mint); }
 .ornek-bant .wrap { position: relative; padding-right: 44px; max-width: none; }
 .bant-kapat { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: inherit; font-size: 1.3rem; cursor: pointer; line-height: 1; }
 .stat-v small { font-size: .5em; font-weight: 600; color: var(--mute); }
+
+/* Kaydırıcılar: tüm tarayıcılarda aynı yumuşak görünüm */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #dde9e4; outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); box-shadow: 0 2px 6px rgba(31, 58, 52, .2); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); box-shadow: 0 2px 6px rgba(31, 58, 52, .2); cursor: pointer; }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: #dde9e4; }
+input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(62, 142, 126, .25); }
