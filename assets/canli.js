@@ -49,19 +49,42 @@
   }
 
   function servisYok() {
-    pill('off', 'Canlı servis henüz bağlanmadı');
+    pill('off', 'Canlı katmanlar henüz hazır değil');
     kpiCiz(null);
-    $('#uyariKart').innerHTML = '<h3>Erken uyarı</h3><p class="muted">Canlı servis bağlanınca 72 saatlik yağış tahmini, toprak nemi ve taşkın duyarlılığından hesaplanan uyarı düzeyi burada görünür.</p>';
-    $('#tazelik').innerHTML = '<li class="muted">Servis bağlı değil.</li>';
+    $('#uyariKart').innerHTML = '<h3>Erken uyarı</h3><p class="muted">Katmanlar üretilince 72 saatlik yağış tahmini, toprak nemi ve taşkın duyarlılığından hesaplanan uyarı düzeyi burada görünür.</p>';
+    $('#tazelik').innerHTML = '<li class="muted">Henüz güncelleme yok.</li>';
     $('#canliKatmanlar').innerHTML = SIRA.map((id) => `<button class="lp" disabled>${KISA[id]}</button>`).join('');
-    durumNotu(`<b>Canlı harita için servis adresi bekleniyor.</b> Google Cloud Run’a kurulan <code>savrun-canli-servis</code> adresini
-      <code>data/ayarlar.json</code> → <code>canli_servis_url</code> alanına yazın (örnek: <code>https://savrun-canli-xxxxx-ew.a.run.app</code>).
-      Kurulum adımları servis klasöründeki <code>README.md</code> dosyasında.`, true);
+    durumNotu(`<b>Canlı katmanlar henüz üretilmedi.</b> Katmanlar her gün GitHub Actions ile Google Earth Engine’de hesaplanıp
+      buraya hazır olarak konur. Kurulum için depodaki <code>canli-servis/README.md</code> dosyasının “Hızlı katmanlar” bölümüne bakın.`, true);
   }
 
   /* ---------- Veri alma */
+  // Servis adresi yoksa GitHub Actions'ın her gün ürettiği hazır (statik) katmanlar okunur: anında açılır.
+  function statikGetir() {
+    const btn = $('#canliYenile');
+    btn.disabled = true;
+    fetch(`canli/veri_${C.gun}.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error('yok'); return r.json(); })
+      .then(isle)
+      .catch(() => { if (!C.veri) servisYok(); })
+      .finally(() => { btn.disabled = false; });
+  }
+  function karoAyar(ek) {
+    const v = C.veri || {}, o = Object.assign({ maxZoom: 18, attribution: 'Google Earth Engine' }, ek);
+    if (v.statik) {
+      if (v.bbox) o.bounds = L.latLngBounds([[v.bbox[1], v.bbox[0]], [v.bbox[3], v.bbox[2]]]);
+      if (v.maxNativeZoom) o.maxNativeZoom = v.maxNativeZoom;
+      if (v.minZoom) o.minNativeZoom = v.minZoom;
+      o.errorTileUrl = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+    }
+    return o;
+  }
+  function karoUrl(k) {
+    return C.veri && C.veri.statik ? k.url + '?v=' + encodeURIComponent(C.veri.hesaplandi || '') : k.url;
+  }
+
   function getir(yenile) {
-    if (!C.url) return servisYok();
+    if (!C.url) return statikGetir();
     const btn = $('#canliYenile');
     btn.disabled = true;
     pill('', C.veri ? 'Güncelleniyor…' : 'Canlı veri hesaplanıyor…');
@@ -85,6 +108,7 @@
     const zaman = new Date(v.hesaplandi);
     const saat = isNaN(zaman) ? '' : zaman.toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     if (v.demo) pill('demo', 'Deneme modu · örnek sayılar');
+    else if (v.statik) pill('on', 'Güncel · ' + saat + ' itibarıyla');
     else pill('on', 'Canlı · ' + saat + ' itibarıyla');
     katmanlariCiz(v.katmanlar || []);
     kpiCiz(v.sayilar, v.gun);
@@ -92,6 +116,10 @@
     tazelikCiz(v, saat);
     const notlar = [];
     if (v.demo) notlar.push('<b>Deneme modu:</b> servis Earth Engine’e bağlanmadan çalışıyor; sayılar rastgele örnektir ve harita katmanı üretilmez.');
+    if (v.statik && !v.demo) {
+      const yas = (Date.now() - new Date(v.hesaplandi)) / 36e5;
+      if (yas > 48) notlar.push('Katmanlar ' + Math.round(yas / 24) + ' gündür güncellenmedi; otomatik güncelleme çalışmıyor olabilir.');
+    }
     if (v.sayi_hatasi) notlar.push('Özet sayılar bu kez hesaplanamadı (' + esc(v.sayi_hatasi) + '); haritalar yine de günceldir.');
     durumNotu(notlar.join('<br>'), !!notlar.length);
   }
@@ -102,7 +130,7 @@
     liste.forEach((k) => { byId[k.id] = k; });
     C.byId = byId;
     C.ust.forEach((l) => C.map.removeLayer(l));
-    C.ust = liste.filter((k) => k.ust && k.url).map((k) => L.tileLayer(k.url, { maxZoom: 18, opacity: 1, zIndex: 650, attribution: 'Google Earth Engine' }).addTo(C.map));
+    C.ust = liste.filter((k) => k.ust && k.url).map((k) => L.tileLayer(karoUrl(k), karoAyar({ opacity: 1, zIndex: 650 })).addTo(C.map));
     const ids = SIRA.filter((id) => byId[id]).concat(liste.filter((k) => !k.ust && SIRA.indexOf(k.id) < 0).map((k) => k.id));
     if (!C.aktif || !byId[C.aktif]) {
       const lvl = C.veri.uyari ? C.veri.uyari.seviye : 0;
@@ -119,9 +147,9 @@
     lejantCiz(k);
     if (!k || !k.url) return;
     C.hataKaro = 0;
-    C.katman = L.tileLayer(k.url, { maxZoom: 18, opacity: C.opak, zIndex: 400, attribution: 'Google Earth Engine' })
+    C.katman = L.tileLayer(karoUrl(k), karoAyar({ opacity: C.opak, zIndex: 400 }))
       .on('tileerror', () => {
-        if (++C.hataKaro === 6) durumNotu('Harita karoları yüklenemedi; karo bağlantısının süresi dolmuş olabilir. “Yenile”ye basın.', true);
+        if (!(C.veri && C.veri.statik) && ++C.hataKaro === 6) durumNotu('Harita karoları yüklenemedi; karo bağlantısının süresi dolmuş olabilir. “Yenile”ye basın.', true);
       })
       .addTo(C.map);
   }
@@ -204,7 +232,7 @@
     $('#canliYenile').addEventListener('click', () => getir(true));
     $('#canliOpak').addEventListener('input', (e) => { C.opak = Number(e.target.value); if (C.katman) C.katman.setOpacity(C.opak); });
     getir(false);
-    if (C.url) C.zamanlayici = setInterval(() => { if (!document.hidden) getir(false); }, YENILE_DK * 60000);
+    C.zamanlayici = setInterval(() => { if (!document.hidden) getir(false); }, YENILE_DK * 60000);
   }
   document.addEventListener('savrun:ayar', (e) => baslat(e.detail));
   // app.js ayarları yükleyemezse (ör. dosya yok) yine de başla

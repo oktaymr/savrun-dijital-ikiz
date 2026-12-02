@@ -1,0 +1,96 @@
+# Siteyi yayınlar ve canlı katmanları her gün önceden üretir.
+# - main dalına her yüklemede: site hemen yayınlanır (son üretilen katmanlar korunur).
+# - Her gün 03:17 (TSİ) ve elle "Run workflow" ile: GEE'de son durum hesaplanır, harita karoları indirilir.
+# Gerekenler: Settings → Pages → Source: "GitHub Actions"; Settings → Secrets → Actions → EE_ANAHTAR (servis hesabı JSON).
+name: Site ve canlı katmanlar
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Son üretilen katmanları al (karolar dalı)
+        id: eski
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: karolar
+          path: _karolar
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Canlı katmanları üret (Google Earth Engine)
+        id: uret
+        continue-on-error: true
+        if: github.event_name != 'push' || steps.eski.outcome != 'success'
+        env:
+          EE_ANAHTAR: ${{ secrets.EE_ANAHTAR }}
+          EE_PROJE: ${{ vars.EE_PROJE || 'ee-oktaymeric3' }}
+        run: |
+          if [ -z "$EE_ANAHTAR" ]; then
+            echo "::warning::EE_ANAHTAR gizli anahtarı tanımlı değil; canlı katmanlar üretilmedi (site yine yayınlanır)."
+            exit 0
+          fi
+          printf '%s' "$EE_ANAHTAR" > "$RUNNER_TEMP/anahtar.json"
+          cd canli-servis
+          npm ci --omit=dev --no-audit --no-fund
+          EE_ANAHTAR_DOSYASI="$RUNNER_TEMP/anahtar.json" CIKTI="$GITHUB_WORKSPACE/_yeni" node karo-uret.js || DURUM=$?
+          rm -f "$RUNNER_TEMP/anahtar.json"
+          exit ${DURUM:-0}
+
+      - name: Yeni katmanları sakla (karolar dalı, yalnızca son sürüm)
+        if: hashFiles('_yeni/canli/veri_*.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd _yeni
+          git init -q -b karolar
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Canlı katmanlar $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" karolar
+
+      - name: Siteyi topla
+        run: |
+          mkdir -p _site
+          cp -r index.html veri-hazirlama.html assets img data _site/
+          if ls _yeni/canli/veri_*.json >/dev/null 2>&1; then cp -r _yeni/canli _site/
+          elif [ -d _karolar/canli ]; then cp -r _karolar/canli _site/
+          fi
+          touch _site/.nojekyll
+          echo "Sitedeki canlı dosyalar: $(find _site/canli -type f 2>/dev/null | wc -l)"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  yayinla:
+    needs: derle
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dagit.outputs.page_url }}
+    steps:
+      - id: dagit
+        uses: actions/deploy-pages@v4

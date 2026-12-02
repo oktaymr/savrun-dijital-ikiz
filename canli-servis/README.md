@@ -1,4 +1,31 @@
-# Savrun Dijital İkiz – Canlı Analiz Servisi
+# Savrun Dijital İkiz – Canlı Analiz
+
+## Hızlı katmanlar (önerilen, ücretsiz): her gün önceden üretilir
+Katmanlar ziyaretçi açtığında değil, **her gece 03:17'de** GitHub Actions tarafından GEE'de hesaplanır.
+Harita karoları PNG olarak siteye konur. Site bunları hazır okuduğu için katmanlar **anında** açılır.
+Cloud Run ve faturalandırma gerekmez. İş akışı `.github/workflows/site.yml`, üretici betik `karo-uret.js` dosyasındadır.
+Hesaplama `analiz.js` ile birebir aynıdır.
+
+**Bir kez yapılacak kurulum:**
+1. **Servis hesabı:** Google Cloud Console → IAM ve Yönetici → Hizmet Hesapları → **Hizmet hesabı oluştur**.
+   - Ad: `savrun-ee`.
+   - Roller: **Earth Engine Resource Writer** ve **Service Usage Consumer**.
+2. **Anahtar:** Oluşan hesaba tıklayın → **Anahtarlar** → **Anahtar ekle** → **JSON**. Bir dosya iner.
+3. **GitHub gizli anahtarı:** Depoda **Settings → Secrets and variables → Actions → New repository secret**.
+   - Ad: `EE_ANAHTAR`.
+   - Değer: indirilen JSON dosyasının **tüm içeriği**.
+   - Kaydedin, sonra dosyayı bilgisayardan silin.
+4. **Pages kaynağı:** **Settings → Pages → Source: GitHub Actions**.
+5. **İlk çalıştırma:** **Actions → Site ve canlı katmanlar → Run workflow**. Yaklaşık 10–20 dakika sürer.
+
+Proje kimliği varsayılan olarak `ee-oktaymeric3`'tür. Değiştirmek için Settings → Secrets and variables → Actions → **Variables** bölümüne `EE_PROJE` ekleyin.
+Katmanlar son üretilen hâliyle `karolar` dalında saklanır. Bu dalda yalnızca son sürüm tutulur, böylece depo şişmez.
+
+Not: GitHub, 60 gün boyunca hiç etkinlik olmayan depolarda zamanlanmış görevleri durdurabilir. Böyle olursa Actions sayfasından yeniden etkinleştirin.
+
+---
+
+## Canlı servis (isteğe bağlı, Cloud Run)
 
 Bu küçük Node.js servisi Google Earth Engine'de (GEE) Savrun alt havzası için **son N günü** yeniden hesaplar ve sitenin “Canlı izleme” bölümüne şunları verir:
 
