@@ -329,7 +329,7 @@ function renderScenarios() {
   const kap = S.ozet.kapsam || [];
   $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: k.kapsam, v: k.s3, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
   const b = S.ozet.belirsizlik;
-  $('#belirsizNote').textContent = b ? `S3 belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · baz ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
+  $('#belirsizNote').textContent = b ? `S3 belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · beklenen ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
   $('#scenTable').innerHTML = '<thead><tr><th>Senaryo</th><th>NDVI</th><th>C</th><th>Göreli kayıp</th><th>FSI</th><th>Uygulanan alan (ha)</th></tr></thead><tbody>' +
     SCN.map((c) => { const r = s[c] || {}; return `<tr><td><i class="sw" style="background:${SCN_COL[c]};margin-right:6px"></i>${SCN_AD[c]}</td><td>${nf(r.ndvi, 2)}</td><td>${nf(r.c, 2)}</td><td>${nf(r.goreli_kayip, 1)}</td><td>${nf(r.fsi, 3)}</td><td>${nf(r.alan_ha, 0)}</td></tr>`; }).join('') + '</tbody>';
 }

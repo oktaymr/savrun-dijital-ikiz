@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Veri Hazırlama</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/style.css?v=20261202c">
+<link rel="stylesheet" href="assets/style.css?v=20261203a">
 <style>
   .vh h2 { margin-top: 0; }
   .vh .step { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: var(--card); font-weight: 700; margin-right: 8px; }
@@ -65,10 +65,10 @@
     </div>
     <h3 style="margin-top:16px">Senaryo tablosu (Tablo ve grafikler → Tablo 1)</h3>
     <div class="table-wrap"><table class="edit" id="scTable"></table></div>
-    <h3 style="margin-top:16px">Belirsizlik bandı (Öncelik & belirsizlik)</h3>
+    <h3 style="margin-top:16px">Belirsizlik bandı (Belirsizlik sekmesi)</h3>
     <div class="form-grid">
       <div><label>Temkinli<input type="number" step="any" id="b_tem"></label></div>
-      <div><label>Baz<input type="number" step="any" id="b_baz"></label></div>
+      <div><label>Beklenen<input type="number" step="any" id="b_baz"></label></div>
       <div><label>İyimser<input type="number" step="any" id="b_iyi"></label></div>
     </div>
     <h3 style="margin-top:16px">Kapsam karşılaştırması (Çizelge 4.13 – her kapsam için ayrı çalıştırma)</h3>
@@ -105,7 +105,7 @@
 const SCN = ['S0', 'S1', 'S2', 'S4', 'S5', 'S3'];
 const SCN_AD = { S0: 'S0 mevcut durum', S1: 'S1 riparyan', S2: 'S2 yamaç', S4: 'S4 agroforestry', S5: 'S5 sulak alan', S3: 'S3 bütünleşik' };
 const FIELDS = [['ndvi', 'NDVI'], ['c', 'C'], ['goreli_kayip', 'Göreli kayıp'], ['fsi', 'FSI'], ['alan_ha', 'Alan (ha)']];
-const KAPSAM = ['Yalnızca Faz 1', 'Faz 1–2', 'Faz 1–3', 'Faz 1–4', 'Tüm fazlar (1–5)', 'Genel çekirdek seçimi', 'Tüm aday alan (üst sınır)'];
+const KAPSAM = ['Yalnızca Faz 1', 'Faz 1–2', 'Faz 1–3', 'Faz 1–4', 'Tüm fazlar (1–5)', 'Tüm aday alan (üst sınır)'];
 const TYPES = [
   { id: 1, ad: 'Riparyan', crit: [['Örtü açığı', 'ortu_acigi', .2], ['Zayıf örtü', 'ndvi_eksigi', .1], ['Erozyon', 'erozyon', .2], ['Akış gücü', 'spi', .15], ['Hidroloji', 'hidroloji', .15], ['Maruziyet', 'nufus', .1], ['Ölçek', 'aday_ha', .1]] },
   { id: 2, ad: 'Yamaç', crit: [['Erozyon', 'erozyon', .3], ['Eğim', 'egim', .15], ['Zayıf örtü', 'ndvi_eksigi', .15], ['Bağlantı', 'baglanti', .2], ['Maruziyet', 'nufus', .1], ['Ölçek', 'aday_ha', .1]] },
@@ -191,7 +191,7 @@ $('#parseBtn').addEventListener('click', () => {
     n += setVal(`sc_${c}_ndvi`, num(m[2])) + setVal(`sc_${c}_c`, num(m[3])) + setVal(`sc_${c}_goreli_kayip`, num(m[4])) + setVal(`sc_${c}_fsi`, num(m[5]));
     if (m[6]) n += setVal(`sc_${c}_alan_ha`, num(m[6]));
   }
-  const u = /baz\s*([\d.,]+)\s*,\s*iyimser\s*([\d.,]+)\s*,\s*temkinli\s*([\d.,]+)/i.exec(t);
+  const u = /(?:baz|beklenen)\s*([\d.,]+)\s*,\s*iyimser\s*([\d.,]+)\s*,\s*temkinli\s*([\d.,]+)/i.exec(t);
   if (u) n += setVal('b_baz', num(u[1])) + setVal('b_iyi', num(u[2])) + setVal('b_tem', num(u[3]));
   const f1 = /^\s*1 Çok yüksek\s*\|[^\n]*\|\s*([\d.,]+)\s*\(%/m.exec(t);
   if (f1) n += setVal('faz1', num(f1[1]));
