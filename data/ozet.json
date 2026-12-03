@@ -1,0 +1,55 @@
+{
+  "_aciklama": "Savrun Dijital İkiz – GEE v18.1 çıktılarından üretilmiştir. senaryo / belirsizlik / kapsam alanları GEE Rapor metni eklenince doldurulur (veri-hazirlama.html).",
+  "calistirma": {
+    "tarih": "2026-12-03",
+    "donem_gun": 30,
+    "birim_boyutu_m": 500,
+    "asgari_aday_ha": 0.5,
+    "faz_yontemi": "kumulatif_alan",
+    "kapsam": "NbS portföyü: Faz 1–2",
+    "kaynak": "GEE v18.1",
+    "agirliklar": {
+      "1": {
+        "ortu_acigi": 0.2,
+        "ndvi_eksigi": 0.1,
+        "erozyon": 0.2,
+        "spi": 0.15,
+        "hidroloji": 0.15,
+        "nufus": 0.1,
+        "aday_ha": 0.1
+      },
+      "2": {
+        "erozyon": 0.3,
+        "egim": 0.15,
+        "ndvi_eksigi": 0.15,
+        "baglanti": 0.2,
+        "nufus": 0.1,
+        "aday_ha": 0.1
+      },
+      "3": {
+        "erozyon": 0.35,
+        "egim": 0.15,
+        "baglanti": 0.2,
+        "ndvi_eksigi": 0.1,
+        "nufus": 0.1,
+        "aday_ha": 0.1
+      },
+      "4": {
+        "hidroloji": 0.3,
+        "hand": 0.15,
+        "baglanti": 0.15,
+        "nufus": 0.2,
+        "aday_ha": 0.2
+      }
+    }
+  },
+  "kpi": {
+    "alan_km2": 600.8,
+    "akarsu_km": 178,
+    "faz1_ha": 2301,
+    "s3_azalim_yuzde": null
+  },
+  "senaryo": null,
+  "belirsizlik": null,
+  "kapsam": []
+}

@@ -319,6 +319,13 @@ function barSVG(items, o = {}) {
   }).join('') + '</svg>';
 }
 function renderScenarios() {
+  if (!S.ozet.senaryo) {                                        // gerçek veride senaryo sonuçları henüz eklenmemiş olabilir
+    const bekle = '<p class="note">Senaryo sonuçları henüz eklenmedi. GEE uygulamasındaki Rapor metni <code>veri-hazirlama.html</code> ile <code>data/ozet.json</code> dosyasına aktarılınca burada görünecek.</p>';
+    ['#chartLoss', '#chartFsi', '#chartArea', '#chartScope'].forEach((id) => { $(id).innerHTML = bekle; });
+    $('#scenTable').innerHTML = '';
+    $('#belirsizNote').textContent = '';
+    return;
+  }
   const s = S.ozet.senaryo || {};
   $('#chartLoss').innerHTML = barSVG(SCN.map((c) => ({ label: SCN_AD[c], v: s[c] ? s[c].goreli_kayip : null, color: SCN_COL[c] })), { max: 100, dec: 1 });
   const fs = SCN.map((c) => (s[c] ? s[c].fsi : null)).filter((x) => x != null);
