@@ -1,4 +1,5 @@
 {
+  "numaralama": "v18.1",
   "_aciklama": "Savrun Dijital İkiz – GEE v18.1 çıktılarından üretilmiştir. senaryo / belirsizlik / kapsam alanları GEE Rapor metni eklenince doldurulur (veri-hazirlama.html).",
   "calistirma": {
     "tarih": "2026-12-03",
@@ -47,7 +48,7 @@
     "alan_km2": 600.8,
     "akarsu_km": 178,
     "faz1_ha": 2301,
-    "s3_azalim_yuzde": null
+    "butunlesik_azalim_yuzde": null
   },
   "senaryo": null,
   "belirsizlik": null,

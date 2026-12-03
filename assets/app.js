@@ -37,9 +37,20 @@ const PCRIT = {
 };
 const FAZ_COL = ['#cfe8ee', '#c8553d', '#e5835c', '#f0ad7d', '#f6d2a4', '#fbecd6'];
 const FAZ_AD = ['Eşik altı / koruma', 'Çok yüksek', 'Yüksek', 'Orta', 'Düşük', 'Çok düşük'];
-const SCN = ['S0', 'S1', 'S2', 'S4', 'S5', 'S3'];
-const SCN_AD = { S0: 'S0 mevcut durum', S1: 'S1 riparyan', S2: 'S2 yamaç', S4: 'S4 agroforestry', S5: 'S5 sulak alan', S3: 'S3 bütünleşik' };
-const SCN_COL = { S0: '#b8c4c0', S1: '#4f9d84', S2: '#e9a15b', S4: '#cdb44e', S5: '#5ba3cf', S3: '#9b6fb0' };
+// Senaryo numaraları (GEE v18.1): S0 mevcut, S1 riparyan, S2 yamaç, S3 agroforestry, S4 sulak alan, S5 bütünleşik (dördü birlikte)
+const SCN = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5'];
+const SCN_AD = { S0: 'S0 mevcut durum', S1: 'S1 riparyan', S2: 'S2 yamaç', S3: 'S3 agroforestry', S4: 'S4 sulak alan', S5: 'S5 bütünleşik' };
+const SCN_COL = { S0: '#b8c4c0', S1: '#4f9d84', S2: '#e9a15b', S3: '#cdb44e', S4: '#5ba3cf', S5: '#9b6fb0' };
+// v18.0 numaralamasıyla (S3 bütünleşik, S4 agroforestry, S5 sulak alan) hazırlanmış ozet.json dosyalarını yeni numaralara çevirir
+function ozetNormalize(o) {
+  if (!o || o.numaralama === 'v18.1') return o || {};
+  const m = { S3: 'S5', S4: 'S3', S5: 'S4' }, km = { s3: 's5', s4: 's3', s5: 's4' };
+  if (o.senaryo) { const y = {}; Object.keys(o.senaryo).forEach((k) => { y[m[k] || k] = o.senaryo[k]; }); o.senaryo = y; }
+  (o.kapsam || []).forEach((r, i) => { const y = {}; Object.keys(r).forEach((k) => { y[km[k] || k] = r[k]; }); o.kapsam[i] = y; });
+  if (o.kpi && o.kpi.butunlesik_azalim_yuzde === undefined) o.kpi.butunlesik_azalim_yuzde = o.kpi.s3_azalim_yuzde;
+  o.numaralama = 'v18.1';
+  return o;
+}
 const nf = (x, d = 1) => (x === null || x === undefined || Number.isNaN(Number(x))) ? '—' :
   Number(x).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const $ = (s) => document.querySelector(s);
@@ -69,7 +80,7 @@ async function init() {
   if (S.ornek) $('#ornekBant').querySelector('.wrap').insertAdjacentHTML('beforeend', ' <button class="bant-kapat" aria-label="Kapat">×</button>');
   const kapat = $('.bant-kapat'); if (kapat) kapat.addEventListener('click', () => { $('#ornekBant').hidden = true; });
   S.ayar = ayar.data || {};
-  S.ozet = ozet.data || {};
+  S.ozet = ozetNormalize(ozet.data || {});
   if (S.ayar.atif) $('#citation').textContent = 'Atıf: ' + S.ayar.atif;
   if (S.ayar.kapak_fotograf_kredisi) $('#fotoKredi').textContent = 'Kapak fotoğrafı: ' + S.ayar.kapak_fotograf_kredisi;
   window.SAVRUN_AYAR = S.ayar;
@@ -102,7 +113,7 @@ function renderKPIs() {
     [nf(k.alan_km2, 0) + ' km²', 'Savrun alt havza alanı'],
     [nf(k.akarsu_km, 0) + ' km', 'Değerlendirilen akarsu ağı'],
     [nf(k.faz1_ha, 0) + ' ha', 'Portföy Faz 1 alanı (dört tür)'],
-    [k.s3_azalim_yuzde == null ? '—' : '%' + nf(k.s3_azalim_yuzde, 1), 'S3 ile toprak kaybı azalımı (havza ort.)']
+    [k.butunlesik_azalim_yuzde == null ? '—' : '%' + nf(k.butunlesik_azalim_yuzde, 1), 'Bütünleşik senaryo (S5) ile toprak kaybı azalımı (havza ort.)']
   ];
   $('#kpis').innerHTML = items.map(([v, l]) => `<div class="kpi"><div class="kpi-v">${v}</div><div class="kpi-l">${l}</div></div>`).join('');
 }
@@ -334,9 +345,9 @@ function renderScenarios() {
     (fs.length ? `<p class="note">Eksen ${nf(fmin, 2)}’den başlar; farklar küçük olduğu için yakınlaştırılmıştır.</p>` : '');
   $('#chartArea').innerHTML = barSVG(SCN.filter((c) => c !== 'S0').map((c) => ({ label: SCN_AD[c], v: s[c] ? s[c].alan_ha : null, color: SCN_COL[c] })), { unit: ' ha', dec: 0 });
   const kap = S.ozet.kapsam || [];
-  $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: k.kapsam, v: k.s3, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
+  $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: k.kapsam, v: k.s5, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
   const b = S.ozet.belirsizlik;
-  $('#belirsizNote').textContent = b ? `S3 belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · beklenen ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
+  $('#belirsizNote').textContent = b ? `Bütünleşik senaryo (S5) belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · beklenen ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
   $('#scenTable').innerHTML = '<thead><tr><th>Senaryo</th><th>NDVI</th><th>C</th><th>Göreli kayıp</th><th>FSI</th><th>Uygulanan alan (ha)</th></tr></thead><tbody>' +
     SCN.map((c) => { const r = s[c] || {}; return `<tr><td><i class="sw" style="background:${SCN_COL[c]};margin-right:6px"></i>${SCN_AD[c]}</td><td>${nf(r.ndvi, 2)}</td><td>${nf(r.c, 2)}</td><td>${nf(r.goreli_kayip, 1)}</td><td>${nf(r.fsi, 3)}</td><td>${nf(r.alan_ha, 0)}</td></tr>`; }).join('') + '</tbody>';
 }

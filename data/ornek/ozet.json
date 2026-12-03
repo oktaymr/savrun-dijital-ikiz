@@ -1,4 +1,5 @@
 {
+  "numaralama": "v18.1",
   "_aciklama": "ÖRNEK veri – gerçek sonuç değildir. Gerçek değerleri data/ozet.json dosyasına yazın.",
   "ornek": true,
   "calistirma": {
@@ -47,7 +48,7 @@
     "alan_km2": 742,
     "akarsu_km": 168,
     "faz1_ha": 5361,
-    "s3_azalim_yuzde": 14.2
+    "butunlesik_azalim_yuzde": 14.2
   },
   "senaryo": {
     "S0": {
@@ -71,21 +72,21 @@
       "fsi": 0.513,
       "alan_ha": 900
     },
-    "S4": {
+    "S3": {
       "ndvi": 0.41,
       "c": 0.27,
       "goreli_kayip": 95,
       "fsi": 0.515,
       "alan_ha": 760
     },
-    "S5": {
+    "S4": {
       "ndvi": 0.415,
       "c": 0.268,
       "goreli_kayip": 99.6,
       "fsi": 0.506,
       "alan_ha": 300
     },
-    "S3": {
+    "S5": {
       "ndvi": 0.435,
       "c": 0.24,
       "goreli_kayip": 85.8,
@@ -102,25 +103,25 @@
     {
       "kapsam": "Yalnızca Faz 1",
       "alan_ha": 416,
-      "s3": 96.4,
+      "s5": 96.4,
       "fsi": 0.514
     },
     {
       "kapsam": "Faz 1–2",
       "alan_ha": 832,
-      "s3": 93.5,
+      "s5": 93.5,
       "fsi": 0.509
     },
     {
       "kapsam": "Faz 1–3",
       "alan_ha": 1248,
-      "s3": 91,
+      "s5": 91,
       "fsi": 0.504
     },
     {
       "kapsam": "Tüm fazlar (1–5)",
       "alan_ha": 2080,
-      "s3": 85.8,
+      "s5": 85.8,
       "fsi": 0.495
     }
   ],
