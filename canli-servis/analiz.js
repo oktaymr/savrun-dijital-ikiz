@@ -63,7 +63,9 @@ function kur(ee) {
     const ndvi = comp.normalizedDifference(['B8', 'B4']).rename('NDVI');
     const rgb = comp.select(['B4', 'B3', 'B2']);
     const fsi = fsiOf(ndvi).clip(geom);
-    const rEnd = ee.Date(ee.Algorithms.If(lastC.millis().lt(wEnd.millis()), lastC.advance(1, 'day'), wEnd));
+    // CHIRPS gecikmesi kadar iki pencere birlikte kaydırılır (güncel ve önceki dönem ayrı günleri kapsar; GEE v18.1 ile aynı)
+    const rainLag = ee.Number(Date.now()).subtract(lastC.advance(1, 'day').millis()).max(0);
+    const rEnd = ee.Date(wEnd.millis().subtract(rainLag));
     const rStart = rEnd.advance(-days, 'day');
     const rWin = chirps.filterDate(rStart, rEnd);
     const rain = rWin.sum().clip(geom).rename('RAIN');

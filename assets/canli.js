@@ -180,6 +180,8 @@
     const iyi = tersYon ? fark < 0 : fark > 0;
     return `<span class="${iyi ? 'up' : 'down'}">${fark > 0 ? '▲' : '▼'} ${num(Math.abs(fark), d)}${birim} önceki döneme göre</span>`;
   }
+  // CHIRPS yağışı GEE'ye gecikmeli gelir; kartta gerçek tarih aralığı yazılır (ör. “1 Eyl – 30 Eyl”)
+  function kisaTarih(t) { const d = new Date(String(t) + 'T00:00:00'); return isNaN(d) ? esc(t) : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); }
   function kpiCiz(s, gun) {
     const kart = (l, v, d) => `<div class="stat glass"><div class="stat-l">${l}</div><div class="stat-v">${v}</div><div class="stat-d">${d}</div></div>`;
     if (!s) {
@@ -189,7 +191,7 @@
     }
     $('#canliKpi').innerHTML = [
       kart('Bitki örtüsü (NDVI, ort.)', num(s.ndvi, 2), degisim(s.ndvi, s.ndvi_once, 2, '', false)),
-      kart(`Yağış (son ${gun || C.gun} gün)`, num(s.yagis, 0) + ' <small>mm</small>',
+      kart(s.yagis_bas ? `Yağış (${kisaTarih(s.yagis_bas)} – ${kisaTarih(s.yagis_son)})` : `Yağış (son ${gun || C.gun} gün)`, num(s.yagis, 0) + ' <small>mm</small>',
         s.anomali == null ? degisim(s.yagis, s.yagis_once, 0, ' mm', false) : `<span class="${s.anomali >= 0 ? 'up' : 'down'}">normalin ${s.anomali >= 0 ? '%' + num(s.anomali, 0) + ' üstünde' : '%' + num(-s.anomali, 0) + ' altında'}</span>`),
       kart('Olası geçici su alanı', num(s.su_km2, 2) + ' <small>km²</small>', '<span class="flat">Sentinel-1 radar, son ' + (gun || C.gun) + ' gün</span>'),
       kart('72 saatlik yağış tahmini', num(s.f72, 0) + ' <small>mm</small>', `<span class="flat">24 s: ${num(s.f24, 0)} · 48 s: ${num(s.f48, 0)} mm</span>`)
