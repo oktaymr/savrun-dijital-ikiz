@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Veri Hazırlama</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/style.css?v=20261204b">
+<link rel="stylesheet" href="assets/style.css?v=20261204c">
 <style>
   .vh h2 { margin-top: 0; }
   .vh .step { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: var(--card); font-weight: 700; margin-right: 8px; }
@@ -210,11 +210,18 @@ $('#parseBtn').addEventListener('click', () => {
       const c = T.crit.find((x) => x[0].toLowerCase() === mm[1].trim().toLowerCase()); if (c) n += setVal(`w_${T.id}_${c[1]}`, num(mm[2]));
     });
   }
+  // Kapsam karşılaştırması (GEE v18.1 “Kapsam karşılaştırmasını hesapla”): “   Faz 1–2 | alan 4665 | S1 99.7 | … | S5 88.4 | FSI 0.387”
+  const kre = /^\s*(Yalnızca Faz 1|Faz 1–2|Faz 1–3|Faz 1–4|Tüm fazlar \(1–5\)|Tüm aday alan \(üst sınır\))\s*\|\s*alan\s*([\d.,—-]+)\s*\|\s*S1\s*([\d.,—-]+)\s*\|\s*S2\s*([\d.,—-]+)\s*\|\s*S3\s*([\d.,—-]+)\s*\|\s*S4\s*([\d.,—-]+)\s*\|\s*S5\s*([\d.,—-]+)\s*\|\s*FSI\s*([\d.,—-]+)/gm;
+  let km;
+  while ((km = kre.exec(t))) {
+    const i = KAPSAM.indexOf(km[1]); if (i < 0) continue;
+    KP_F.forEach((f, j) => { n += setVal(`kp_${i}_${f}`, num(km[j + 2])); });
+  }
   const mUnit = /\((\d+) m birim/.exec(t); if (mUnit) n += setVal('birim', num(mUnit[1]));
   const mGun = /Karşılaştırma \([^,]+,\s*(\d+) gün\)/.exec(t); if (mGun) n += setVal('donem', num(mGun[1]));
   const mTar = /ÖZET RAPORU \(([^)]+)\)/.exec(t); if (mTar) n += setVal('tarih', mTar[1]);
   const mKap = /kapsam:\s*([^\n]+?)\s*$/m.exec(t); if (mKap) n += setVal('kapsamAd', mKap[1].replace(/\s*\(.*$/, ''));
-  $('#parseMsg').textContent = n ? `✓ ${n} kutu dolduruldu (mavi). Kalanları elle girin; kapsam tablosu için her kapsamı ayrı çalıştırmanız gerekir.` : '⚠ Tanınan satır bulunamadı. Rapor sekmesindeki metnin tamamını kopyaladığınızdan emin olun.';
+  $('#parseMsg').textContent = n ? `✓ ${n} kutu dolduruldu (mavi). Kalanları elle girin. Kapsam tablosu için GEE’de “Tablo ve grafikler → C) Kapsam karşılaştırmasını hesapla”yı çalıştırıp raporu yeniden üretin.` : '⚠ Tanınan satır bulunamadı. Rapor sekmesindeki metnin tamamını kopyaladığınızdan emin olun.';
 });
 
 /* ---------- 3) ozet.json üret */

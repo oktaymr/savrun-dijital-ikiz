@@ -345,7 +345,7 @@ function renderScenarios() {
     (fs.length ? `<p class="note">Eksen ${nf(fmin, 2)}’den başlar; farklar küçük olduğu için yakınlaştırılmıştır.</p>` : '');
   $('#chartArea').innerHTML = barSVG(SCN.filter((c) => c !== 'S0').map((c) => ({ label: SCN_AD[c], v: s[c] ? s[c].alan_ha : null, color: SCN_COL[c] })), { unit: ' ha', dec: 0 });
   const kap = S.ozet.kapsam || [];
-  $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: k.kapsam, v: k.s5, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
+  $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: String(k.kapsam).replace('Yalnızca ', '').replace(' (üst sınır)', ''), v: k.s5, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
   const b = S.ozet.belirsizlik;
   $('#belirsizNote').textContent = b ? `Bütünleşik senaryo (S5) belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · beklenen ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
   $('#scenTable').innerHTML = '<thead><tr><th>Senaryo</th><th>NDVI</th><th>C</th><th>Göreli kayıp</th><th>FSI</th><th>Uygulanan alan (ha)</th></tr></thead><tbody>' +
