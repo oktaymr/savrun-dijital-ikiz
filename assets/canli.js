@@ -66,7 +66,12 @@
     fetch(`canli/veri_${C.gun}.json?t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => { if (!r.ok) throw new Error('yok'); return r.json(); })
       .then(isle)
-      .catch(() => { if (!C.veri) servisYok(); })
+      .catch(() => {
+        if (!C.veri) return servisYok();
+        // bu dönem henüz üretilmemiş (ör. süre sınırı): son gösterilen döneme geri dön
+        durumNotu(`Son ${C.gun} gün için hazır katman henüz yok; son ${C.veri.gun} gün gösteriliyor. Katmanlar her gece yenilenir.`, true);
+        C.gun = C.veri.gun; $('#canliGun').value = String(C.gun);
+      })
       .finally(() => { btn.disabled = false; });
   }
   function karoAyar(ek) {

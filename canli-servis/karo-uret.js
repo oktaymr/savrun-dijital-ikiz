@@ -9,7 +9,8 @@
 //   canli/sinir/<z>/<x>/<y>.png                       → alt havza sınırı (dönemden bağımsız)
 //
 // Ortam değişkenleri: EE_PROJE, EE_ANAHTAR_DOSYASI (servis hesabı JSON), CIKTI (varsayılan ./cikti),
-//                     GUNLER (varsayılan 15,30,60), Z_MIN (8), Z_MAX (13), ESZAMANLI (12)
+//                     GUNLER (varsayılan 30,15,60 – önce 30 gün), Z_MIN (8), Z_MAX (12), ESZAMANLI (24),
+//                     SURE_DK (50: bu süre aşılırsa yeni katmana başlanmaz, bitenler kaydedilir)
 const fs = require('fs');
 const path = require('path');
 const ee = require('@google/earthengine');
@@ -17,10 +18,14 @@ const { kur, seviye } = require('./analiz');
 
 const PROJE = process.env.EE_PROJE || '';
 const CIKTI = path.resolve(process.env.CIKTI || 'cikti');
-const GUNLER = (process.env.GUNLER || '15,30,60').split(',').map(Number).filter((g) => [15, 30, 60].includes(g));
+const GUNLER = (process.env.GUNLER || '30,15,60').split(',').map(Number).filter((g) => [15, 30, 60].includes(g));
 const Z_MIN = Number(process.env.Z_MIN || 8);
-const Z_MAX = Number(process.env.Z_MAX || 13);
-const ESZAMANLI = Number(process.env.ESZAMANLI || 12);
+const Z_MAX = Number(process.env.Z_MAX || 12);              // z12 ≈ 30 m/piksel; daha yakında Leaflet karoyu büyütür
+const ESZAMANLI = Number(process.env.ESZAMANLI || 24);
+const SURE_MS = Number(process.env.SURE_DK || 50) * 60000;
+const ORTAK = { tahmin: true };                             // döneme bağlı olmayan katmanlar: bir kez üretilir (GFS 72 s tahmini)
+const T0 = Date.now();
+const sureDoldu = () => Date.now() - T0 > SURE_MS;
 
 const harita = (img, vis) => new Promise((res, rej) => img.getMapId(vis, (m, e) => (e ? rej(new Error(e)) : res(m.urlFormat))));
 const hesapla = (obj) => new Promise((res, rej) => obj.evaluate((v, e) => (e ? rej(new Error(e)) : res(v))));
@@ -74,7 +79,6 @@ async function katmanUret(k, klasor, liste) {
 }
 
 async function main() {
-  const t0 = Date.now();
   await require('./kimlik').baslat(ee, PROJE);
   const A = kur(ee);
   const b = await hesapla(A.geom.bounds(1000));
@@ -85,18 +89,20 @@ async function main() {
   console.log(`Alan kutusu ${bbox.map((v) => v.toFixed(3)).join(', ')} · yakınlaştırma ${Z_MIN}-${Z_MAX} · katman başına ${liste.length} karo`);
   fs.mkdirSync(path.join(CIKTI, 'canli'), { recursive: true });
 
-  let sinirTamam = false, uretilen = 0;
+  const bitti = {}; let uretilen = 0;
   for (const gun of GUNLER) {
+    if (sureDoldu()) { console.log(`Süre sınırı (${SURE_MS / 60000} dk) doldu; ${gun} gün atlandı.`); break; }
     console.log(`Son ${gun} gün hesaplanıyor…`);
     const { katmanlar, sayilar } = A.canli(gun);
     const meta = [];
     for (const k of katmanlar) {
-      const klasor = k.ust ? 'sinir' : gun + '/' + k.id;
+      const klasor = k.ust ? 'sinir' : (ORTAK[k.id] ? 'ortak/' + k.id : gun + '/' + k.id);
       try {
-        if (!(k.ust && sinirTamam)) {
+        if (!bitti[klasor]) {
+          if (sureDoldu()) { console.log(`  ${klasor}: süre sınırı nedeniyle atlandı`); continue; }
           const s = await katmanUret(k, klasor, liste);
-          if (k.ust && s.basari) sinirTamam = true;
           if (!s.basari) throw new Error('hiç karo indirilemedi');
+          if (k.ust || ORTAK[k.id]) bitti[klasor] = true;
         }
         meta.push({ id: k.id, ad: k.ad, grup: k.grup, url: 'canli/' + klasor + '/{z}/{x}/{y}.png', lejant: k.lejant, ust: !!k.ust });
       } catch (e) {
@@ -111,7 +117,7 @@ async function main() {
     fs.writeFileSync(path.join(CIKTI, 'canli', `veri_${gun}.json`), JSON.stringify(veri));
     uretilen++;
   }
-  console.log(`Bitti: ${uretilen} dönem, ${Math.round((Date.now() - t0) / 1000)} sn.`);
+  console.log(`Bitti: ${uretilen} dönem, ${Math.round((Date.now() - T0) / 1000)} sn.`);
   if (!uretilen) process.exit(1);
 }
 
