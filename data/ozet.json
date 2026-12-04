@@ -1,8 +1,8 @@
 {
   "numaralama": "v18.1",
-  "_aciklama": "Savrun Dijital İkiz – GEE v18.1 çıktılarından üretilmiştir. senaryo / belirsizlik / kapsam alanları GEE Rapor metni eklenince doldurulur (veri-hazirlama.html).",
+  "_aciklama": "Savrun Dijital İkiz – GEE v18.1 çıktıları (Rapor 4.12.2026, kapsam Faz 1–2). Kapsam karşılaştırması (Çizelge 4.13) için her kapsam ayrı çalıştırılmalıdır.",
   "calistirma": {
-    "tarih": "2026-12-03",
+    "tarih": "2026-12-04",
     "donem_gun": 30,
     "birim_boyutu_m": 500,
     "asgari_aday_ha": 0.5,
@@ -48,9 +48,62 @@
     "alan_km2": 600.8,
     "akarsu_km": 178,
     "faz1_ha": 2301,
-    "butunlesik_azalim_yuzde": null
+    "butunlesik_azalim_yuzde": 11.6
   },
-  "senaryo": null,
-  "belirsizlik": null,
-  "kapsam": []
+  "senaryo": {
+    "S0": {
+      "ndvi": 0.56,
+      "c": 0.18,
+      "goreli_kayip": 100.0,
+      "fsi": 0.39,
+      "alan_ha": null
+    },
+    "S1": {
+      "ndvi": 0.56,
+      "c": 0.17,
+      "goreli_kayip": 99.7,
+      "fsi": 0.39,
+      "alan_ha": 60
+    },
+    "S2": {
+      "ndvi": 0.56,
+      "c": 0.17,
+      "goreli_kayip": 94.9,
+      "fsi": 0.389,
+      "alan_ha": 1015
+    },
+    "S3": {
+      "ndvi": 0.56,
+      "c": 0.18,
+      "goreli_kayip": 94.4,
+      "fsi": 0.389,
+      "alan_ha": 3095
+    },
+    "S4": {
+      "ndvi": 0.56,
+      "c": 0.17,
+      "goreli_kayip": 99.5,
+      "fsi": 0.39,
+      "alan_ha": 495
+    },
+    "S5": {
+      "ndvi": 0.56,
+      "c": 0.17,
+      "goreli_kayip": 88.4,
+      "fsi": 0.387,
+      "alan_ha": 4665
+    }
+  },
+  "belirsizlik": {
+    "temkinli": 90.8,
+    "baz": 88.4,
+    "iyimser": 86.6
+  },
+  "kapsam": [],
+  "kararlilik_faz1": {
+    "1": 83,
+    "2": 82,
+    "3": 79,
+    "4": 70
+  }
 }
