@@ -6,8 +6,8 @@
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d) => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const SIRA = ['baski', 'tahmin', 'ndvi', 'dndvi', 'yagis', 'anomali', 'su', 'fsi', 'uydu'];
-  const KISA = { baski: 'Taşkın baskısı (72 s)', tahmin: 'Yağış tahmini (72 s)', ndvi: 'Bitki örtüsü', dndvi: 'Bitki örtüsü değişimi',
+  const SIRA = ['baski', 'tahmin', 'ndvi', 'dndvi', 'erozyon', 'yagis', 'anomali', 'su', 'fsi', 'uydu'];
+  const KISA = { baski: 'Taşkın baskısı (72 s)', tahmin: 'Yağış tahmini (72 s)', ndvi: 'Bitki örtüsü', dndvi: 'Bitki örtüsü değişimi', erozyon: 'Toprak kaybı (erozyon)',
     yagis: 'Yağış toplamı', anomali: 'Yağış anomalisi', su: 'Geçici su (radar)', fsi: 'Taşkın duyarlılığı', uydu: 'Uydu görüntüsü' };
   const YENILE_DK = 60;                                       // sayfa açık kalırsa saatte bir yeniden sorar (servis önbelleği ucuzdur)
 
@@ -118,6 +118,7 @@
     katmanlariCiz(v.katmanlar || []);
     kpiCiz(v.sayilar, v.gun);
     uyariCiz(v.uyari, v.sayilar);
+    erozyonCiz(v.sayilar);
     tazelikCiz(v, saat);
     const notlar = [];
     if (v.demo) notlar.push('<b>Deneme modu:</b> servis Earth Engine’e bağlanmadan çalışıyor; sayılar rastgele örnektir ve harita katmanı üretilmez.');
@@ -166,6 +167,8 @@
     if (l && l.palette) {
       const ramp = 'linear-gradient(90deg,' + l.palette.map((c) => '#' + c).join(',') + ')';
       h += ` <span>${num(l.min, l.max <= 1 ? 1 : 0)}${esc(l.birim || '')}</span><span class="ramp" style="background:${ramp}"></span><span>${num(l.max, l.max <= 1 ? 1 : 0)}${esc(l.birim || '')}</span>`;
+    } else if (l && l.siniflar) {
+      h += l.siniflar.map((c) => `<span style="display:inline-flex;align-items:center;gap:4px"><span class="sw" style="background:#${esc(c.renk)}"></span>${esc(c.etiket)}</span>`).join('') + `<span>${esc(l.birim || '')}</span>`;
     } else if (l && l.renk) {
       h += ` <span class="sw" style="background:#${esc(l.renk)}"></span><span>${esc(l.etiket || '')}</span>`;
     }
@@ -214,6 +217,19 @@
       </div>
       ${u.neden && u.neden.length ? `<p class="note">Düzeyi artıran: ${u.neden.map(esc).join(', ')}.</p>` : ''}
       <p class="note">Araştırma göstergesidir, resmî uyarı değildir. Resmî uyarılar: MGM ve AFAD.</p>`;
+  }
+  function erozyonCiz(s) {
+    const el = $('#erozyonKart');
+    if (!el) return;
+    if (!s || s.erozyon == null) { el.innerHTML = '<h3>Toprak kaybı</h3><p class="muted">Bu dönem için henüz hesaplanmadı; bir sonraki gece güncellemesinde eklenecek.</p>'; return; }
+    const pay = s.alan_km2 ? 100 * (s.erozyon_yuksek_km2 || 0) / s.alan_km2 : null;
+    el.innerHTML = `<h3>Toprak kaybı (erozyon)</h3>
+      <div class="rows">
+        <div><span>Ortalama potansiyel kayıp</span><b>${num(s.erozyon, 1)} t/ha/yıl</b></div>
+        <div><span>Önceki döneme göre</span>${degisim(s.erozyon, s.erozyon_once, 1, ' t/ha', true)}</div>
+        <div><span>10 t/ha/yıl üzeri alan</span><b>${num(s.erozyon_yuksek_km2, 0)} km²${pay == null ? '' : ' (%' + num(pay, 0) + ')'}</b></div>
+      </div>
+      <p class="note">RUSLE ile, bugünkü bitki örtüsüne (Sentinel-2) göre hesaplanır; yağış, toprak ve eğim uzun dönemlidir. Koruma uygulaması (P) hesaba katılmaz, ölçülmüş kayıp değil göreli bir tahmindir.</p>`;
   }
   function tazelikCiz(v, saat) {
     const s = v.sayilar || {};

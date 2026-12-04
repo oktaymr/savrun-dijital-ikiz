@@ -33,12 +33,13 @@ Bu küçük Node.js servisi Google Earth Engine'de (GEE) Savrun alt havzası iç
 |---|---|
 | Uydu görüntüsü (gerçek renk) | Sentinel-2 |
 | Bitki örtüsü (NDVI) ve önceki döneme göre değişimi | Sentinel-2 |
+| Potansiyel toprak kaybı (RUSLE, t/ha/yıl; güncel bitki örtüsüyle) | CHIRPS (R) + OpenLandMap (K) + SRTM/MERIT (LS) + Sentinel-2 (C) |
 | Yağış toplamı ve normale göre anomali | CHIRPS |
 | Olası geçici su alanı | Sentinel-1 radar + JRC kalıcı su maskesi |
 | Taşkın duyarlılığı (FSI) | tezdeki AHS ağırlıklı FSI |
 | 72 saatlik yağış tahmini ve beklenen taşkın baskısı | NOAA GFS + NASA SMAP |
 
-Sayılar (NDVI, yağış, su alanı, 24/48/72 saatlik tahmin, toprak nemi) ve **erken uyarı düzeyi** (0 Normal … 3 Yüksek dikkat) de hesaplanır. Sonuçlar 3 saat önbellekte tutulur. Bu sürede gelen ziyaretçiler hesaplamayı tekrar başlatmaz.
+Sayılar (NDVI, ortalama toprak kaybı ve 10 t/ha/yıl üzeri alan, yağış, su alanı, 24/48/72 saatlik tahmin, toprak nemi) ve **erken uyarı düzeyi** (0 Normal … 3 Yüksek dikkat) de hesaplanır. Sonuçlar 3 saat önbellekte tutulur. Bu sürede gelen ziyaretçiler hesaplamayı tekrar başlatmaz.
 
 Hesaplama, GEE betiğindeki (v18) yöntemle aynıdır: aynı ağırlıklar, aynı eşikler (30/60/100 mm) ve aynı seviye artırma kuralı (nem ≥ 0,70, FSI ≥ 0,60).
 

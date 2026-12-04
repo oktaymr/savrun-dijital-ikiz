@@ -15,8 +15,10 @@ const PAL = {                                                           // yumu�
   anom: ['a8763e', 'dcc08e', 'f6f3ee', '86c6bd', '2f8a80'],
   fsi: ['4f8fc0', 'b5daea', 'fbf3c8', 'f4b183', 'd9594c'],
   press: ['4f8fc0', 'fbf3c8', 'f4b183', 'd9594c'],
-  flood: ['2f6fb5']
+  flood: ['2f6fb5'],
+  eroz: ['e8f1d8', 'f6e7a8', 'f3c27a', 'e48f5a', 'c9563f', '8c2f2b']
 };
+const EROZ_SINIR = [2, 5, 10, 20, 50];                                // t/ha/yıl sınıf sınırları (harita ve lejant)
 
 function kur(ee) {
   const lev6 = ee.FeatureCollection('WWF/HydroSHEDS/v1/Basins/hybas_6');
@@ -36,6 +38,22 @@ function kur(ee) {
   const DY = ee.Image(1).subtract(hnd.divide(20).clamp(0, 1)).rename('DY');
   const CN = wc.remap([10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100], [70, 70, 79, 81, 92, 91, 80, 100, 90, 90, 70]).rename('CN');
   const P95 = chirps.filterDate('2010-01-01', '2024-12-31').map((i) => i.updateMask(i.gt(1))).reduce(ee.Reducer.percentile([95])).rename('P95');
+  // RUSLE (GEE v18.1 rusleParts ile aynı): R Renard & Freimund (1994), K EPIC (OpenLandMap), LS Moore & Burch; C canlı NDVI'dan (P = 1)
+  const Pann = chirps.filterDate('2000-01-01', '2025-01-01').sum().divide(25)       // 2000–2024 ortalama yıllık yağış (= aylık ortalamaların toplamı)
+    .reproject({ crs: 'EPSG:4326', scale: 5566 });                                  // CHIRPS'in kendi çözünürlüğünde hesaplanır (karo başına ucuz)
+  const R = Pann.expression('P <= 850 ? 0.0483 * pow(P, 1.61) : 587.8 - 1.219 * P + 0.004105 * P * P', { P: Pann }).rename('R');
+  const sand = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0');
+  const clay = ee.Image('OpenLandMap/SOL/SOL_CLAY-WFRACTION_USDA-3A1A1A_M/v02').select('b0');
+  const oc = ee.Image('OpenLandMap/SOL/SOL_ORGANIC-CARBON_USDA-6A1C_M/v02').select('b0').multiply(0.5);
+  const silt = ee.Image(100).subtract(sand).subtract(clay).max(0);
+  const K = ee.Image().expression(
+    '(0.2 + 0.3 * exp(-0.256 * S * (1 - Si / 100))) * pow(Si / (Cl + Si), 0.3)' +
+    ' * (1 - 0.25 * OC / (OC + exp(3.72 - 2.95 * OC)))' +
+    ' * (1 - 0.7 * (1 - S / 100) / ((1 - S / 100) + exp(-5.51 + 22.9 * (1 - S / 100)))) * 0.1317', { S: sand, Si: silt, Cl: clay, OC: oc });
+  const LS = As.divide(22.13).pow(0.4).multiply(slopeRad.sin().max(0.001).divide(0.0896).pow(1.3)).min(50);
+  const RKLS = R.multiply(K).multiply(LS).updateMask(wc.neq(80)).rename('RKLS');     // kalıcı su yüzeyi hariç
+  const cFactor = (ndvi) => ndvi.clamp(0, 0.85).expression('exp(-2.0 * (n / (1.0 - n)))', { n: ndvi.clamp(0, 0.85) });
+  const toprakKaybi = (ndvi) => RKLS.multiply(cFactor(ndvi)).clip(geom).rename('A');
   const lastC = ee.Date(chirps.limit(1, 'system:time_start', false).first().get('system:time_start'));
 
   function normParams(img, name, g) {
@@ -115,11 +133,15 @@ function kur(ee) {
     const cur = pencere(start, now, gun), prev = pencere(prevStart, start, gun);
     const ew = erkenUyari(now, cur.fsi);
     const dndvi = cur.ndvi.subtract(prev.ndvi).rename('DNDVI');
+    const A = toprakKaybi(cur.ndvi), Aonce = toprakKaybi(prev.ndvi);
+    const Asinif = EROZ_SINIR.reduce((img, e) => img.add(A.gte(e)), ee.Image(0)).updateMask(A.mask()).rename('A_SINIF');
     const outline = ee.Image().byte().paint({ featureCollection: ee.FeatureCollection([ee.Feature(geom)]), color: 1, width: 2 });
     const katmanlar = [
       { id: 'uydu', ad: 'Uydu görüntüsü (Sentinel-2, gerçek renk)', grup: 'Görüntü', img: cur.rgb, vis: { min: 0, max: 3000, gamma: 1.2 }, lejant: null },
       { id: 'ndvi', ad: 'Bitki örtüsü (NDVI)', grup: 'Bitki örtüsü', img: cur.ndvi, vis: { min: 0, max: 0.8, palette: PAL.ndvi }, lejant: { min: 0, max: 0.8, palette: PAL.ndvi, birim: '' } },
       { id: 'dndvi', ad: 'Bitki örtüsü değişimi (önceki döneme göre)', grup: 'Bitki örtüsü', img: dndvi, vis: { min: -0.2, max: 0.2, palette: PAL.dndvi }, lejant: { min: -0.2, max: 0.2, palette: PAL.dndvi, birim: ' NDVI' } },
+      { id: 'erozyon', ad: 'Potansiyel toprak kaybı (RUSLE, güncel bitki örtüsüyle)', grup: 'Erozyon', img: Asinif, vis: { min: 0, max: 5, palette: PAL.eroz },
+        lejant: { birim: ' t/ha/yıl', siniflar: PAL.eroz.map((renk, i) => ({ renk, etiket: i === 0 ? '< ' + EROZ_SINIR[0] : (i === EROZ_SINIR.length ? '> ' + EROZ_SINIR[i - 1] : EROZ_SINIR[i - 1] + '–' + EROZ_SINIR[i]) })) } },
       { id: 'yagis', ad: 'Yağış toplamı (son ' + gun + ' gün)', grup: 'Yağış', img: cur.rain, vis: { min: 0, max: 150, palette: PAL.rain }, lejant: { min: 0, max: 150, palette: PAL.rain, birim: ' mm' } },
       { id: 'anomali', ad: 'Yağış anomalisi (normale göre)', grup: 'Yağış', img: cur.anom, vis: { min: -100, max: 200, palette: PAL.anom }, lejant: { min: -100, max: 200, palette: PAL.anom, birim: ' %' } },
       { id: 'su', ad: 'Olası geçici su alanı (Sentinel-1 radar)', grup: 'Taşkın', img: cur.flood, vis: { palette: PAL.flood }, lejant: { renk: PAL.flood[0], etiket: 'su gibi görünen, kalıcı su olmayan alan' } },
@@ -130,6 +152,7 @@ function kur(ee) {
     ];
     const sayilar = ee.Dictionary({
       ndvi: mean(cur.ndvi, 300), ndvi_once: mean(prev.ndvi, 300), fsi: mean(cur.fsi, 300),
+      erozyon: mean(A, 300), erozyon_once: mean(Aonce, 300), erozyon_yuksek_km2: areaKm2(A.gte(10), 300),
       yagis: mean(cur.rain, 5566), yagis_once: mean(prev.rain, 5566), anomali: mean(cur.anom, 5566),
       su_km2: areaKm2(cur.flood, 30), en_yuksek_gunluk: mean(cur.maxD, 5566), p95: mean(P95.clip(geom), 5566),
       f24: mean(ew.f24, 5000), f48: mean(ew.f48, 5000), f72: mean(ew.f72, 5000), nem: mean(ew.wet, 5000), nem_n: ew.wetN,
@@ -153,4 +176,4 @@ function seviye(d) {
   return { seviye: lvl, ad: SEVIYE[lvl], neden, esikler: ESIK };
 }
 
-module.exports = { kur, seviye, ESIK, SEVIYE, PAL };
+module.exports = { kur, seviye, ESIK, SEVIYE, PAL, EROZ_SINIR };
