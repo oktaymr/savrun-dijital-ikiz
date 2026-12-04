@@ -52,11 +52,23 @@ jobs:
             exit 0
           fi
           printf '%s' "$EE_ANAHTAR" > "$RUNNER_TEMP/anahtar.json"
+          # Anahtar dosyası geçerli JSON mu? (içeriği yazdırılmaz; yalnızca alan adları ve hesap e-postası)
+          node -e "const k=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log('Anahtar: tür=' + k.type + ', hesap=' + k.client_email + ', proje=' + k.project_id);" "$RUNNER_TEMP/anahtar.json" \
+            || { echo "::error title=Anahtar okunamadı::EE_ANAHTAR gizli değeri geçerli bir JSON değil (dosyanın tamamı yapıştırılmalı)."; rm -f "$RUNNER_TEMP/anahtar.json"; exit 1; }
           cd canli-servis
-          npm ci --omit=dev --no-audit --no-fund
-          EE_ANAHTAR_DOSYASI="$RUNNER_TEMP/anahtar.json" CIKTI="$GITHUB_WORKSPACE/_yeni" node karo-uret.js || DURUM=$?
+          npm ci --omit=dev --no-audit --no-fund > "$RUNNER_TEMP/npm.log" 2>&1 \
+            || { echo "::error title=npm ci başarısız::$(tail -n 8 "$RUNNER_TEMP/npm.log" | tr '\n' ' ' | cut -c1-900)"; exit 1; }
+          set +e
+          EE_ANAHTAR_DOSYASI="$RUNNER_TEMP/anahtar.json" CIKTI="$GITHUB_WORKSPACE/_yeni" node karo-uret.js 2>&1 | tee "$RUNNER_TEMP/uret.log"
+          DURUM=${PIPESTATUS[0]}
+          set -e
           rm -f "$RUNNER_TEMP/anahtar.json"
-          exit ${DURUM:-0}
+          if [ "$DURUM" != "0" ]; then
+            echo "::error title=Katman üretimi başarısız::$(grep -v '^\s*$' "$RUNNER_TEMP/uret.log" | tail -n 12 | tr '\n' ' ' | cut -c1-1500)"
+          else
+            echo "::notice title=Katman üretimi tamam::$(tail -n 1 "$RUNNER_TEMP/uret.log")"
+          fi
+          exit $DURUM
 
       - name: Yeni katmanları sakla (karolar dalı, yalnızca son sürüm)
         if: hashFiles('_yeni/canli/veri_*.json') != ''
