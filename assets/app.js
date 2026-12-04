@@ -113,7 +113,7 @@ function renderKPIs() {
     [nf(k.alan_km2, 0) + ' km²', 'Savrun alt havza alanı'],
     [nf(k.akarsu_km, 0) + ' km', 'Değerlendirilen akarsu ağı'],
     [nf(k.faz1_ha, 0) + ' ha', 'Portföy Faz 1 alanı (dört tür)'],
-    [k.butunlesik_azalim_yuzde == null ? '—' : '%' + nf(k.butunlesik_azalim_yuzde, 1), 'Bütünleşik senaryo (S5) ile toprak kaybı azalımı (havza ort.)']
+    [k.butunlesik_azalim_yuzde == null ? '—' : '%' + nf(k.butunlesik_azalim_yuzde, 1), (k.butunlesik_etiket || 'Bütünleşik senaryo (S5) ile toprak kaybı azalımı (havza ort.)')]
   ];
   $('#kpis').innerHTML = items.map(([v, l]) => `<div class="kpi"><div class="kpi-v">${v}</div><div class="kpi-l">${l}</div></div>`).join('');
 }
@@ -347,7 +347,7 @@ function renderScenarios() {
   const kap = S.ozet.kapsam || [];
   $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: String(k.kapsam).replace('Yalnızca ', '').replace(' (üst sınır)', ''), v: k.s5, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
   const b = S.ozet.belirsizlik;
-  $('#belirsizNote').textContent = b ? `Bütünleşik senaryo (S5) belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · beklenen ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
+  $('#belirsizNote').textContent = b ? `${S.ozet.calistirma && S.ozet.calistirma.kapsam ? S.ozet.calistirma.kapsam + '. ' : ''}Bütünleşik senaryo (S5) belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · beklenen ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
   $('#scenTable').innerHTML = '<thead><tr><th>Senaryo</th><th>NDVI</th><th>C</th><th>Göreli kayıp</th><th>FSI</th><th>Uygulanan alan (ha)</th></tr></thead><tbody>' +
     SCN.map((c) => { const r = s[c] || {}; return `<tr><td><i class="sw" style="background:${SCN_COL[c]};margin-right:6px"></i>${SCN_AD[c]}</td><td>${nf(r.ndvi, 2)}</td><td>${nf(r.c, 2)}</td><td>${nf(r.goreli_kayip, 1)}</td><td>${nf(r.fsi, 3)}</td><td>${nf(r.alan_ha, 0)}</td></tr>`; }).join('') + '</tbody>';
 }

@@ -1,13 +1,13 @@
 {
   "numaralama": "v18.1",
-  "_aciklama": "Savrun Dijital İkiz – GEE v18.1 çıktıları (Rapor 4.12.2026; ana senaryo kapsamı Faz 1–2; kapsam karşılaştırması tek çalıştırmada).",
+  "_aciklama": "Savrun Dijital İkiz – GEE v18.1 (4.12.2026). Toprak kaybı R·K·LS ağırlıklı (RUSLE A’nın göreli değişimi). Senaryo tablosu ve belirsizlik: tüm aday alan (üst sınır); kapsam: Faz 1 → tüm aday.",
   "calistirma": {
     "tarih": "2026-12-04",
     "donem_gun": 30,
     "birim_boyutu_m": 500,
     "asgari_aday_ha": 0.5,
     "faz_yontemi": "kumulatif_alan",
-    "kapsam": "NbS portföyü: Faz 1–2",
+    "kapsam": "Senaryo tablosu: tüm aday alan (üst sınır); fazlar kapsam grafiğinde",
     "kaynak": "GEE v18.1",
     "agirliklar": {
       "1": {
@@ -42,13 +42,15 @@
         "nufus": 0.2,
         "aday_ha": 0.2
       }
-    }
+    },
+    "toprak_kaybi": "R·K·LS ağırlıklı (RUSLE A)"
   },
   "kpi": {
     "alan_km2": 600.8,
     "akarsu_km": 178,
-    "faz1_ha": 2301,
-    "butunlesik_azalim_yuzde": 11.6
+    "faz1_ha": 2297,
+    "butunlesik_azalim_yuzde": 17.0,
+    "butunlesik_etiket": "İlk iki fazda (Faz 1–2) bütünleşik NbS ile toprak kaybı azalımı"
   },
   "senaryo": {
     "S0": {
@@ -61,110 +63,133 @@
     "S1": {
       "ndvi": 0.56,
       "c": 0.17,
-      "goreli_kayip": 99.7,
-      "fsi": 0.39,
-      "alan_ha": 60
+      "goreli_kayip": 98.3,
+      "fsi": 0.389,
+      "alan_ha": 187
     },
     "S2": {
-      "ndvi": 0.56,
-      "c": 0.17,
-      "goreli_kayip": 94.9,
-      "fsi": 0.389,
-      "alan_ha": 1015
+      "ndvi": 0.57,
+      "c": 0.16,
+      "goreli_kayip": 74.7,
+      "fsi": 0.387,
+      "alan_ha": 2803
     },
     "S3": {
       "ndvi": 0.56,
       "c": 0.18,
-      "goreli_kayip": 94.4,
-      "fsi": 0.389,
-      "alan_ha": 3095
+      "goreli_kayip": 93.0,
+      "fsi": 0.388,
+      "alan_ha": 7792
     },
     "S4": {
       "ndvi": 0.56,
       "c": 0.17,
-      "goreli_kayip": 99.5,
-      "fsi": 0.39,
-      "alan_ha": 495
+      "goreli_kayip": 99.7,
+      "fsi": 0.388,
+      "alan_ha": 1236
     },
     "S5": {
-      "ndvi": 0.56,
-      "c": 0.17,
-      "goreli_kayip": 88.4,
-      "fsi": 0.387,
-      "alan_ha": 4665
+      "ndvi": 0.57,
+      "c": 0.15,
+      "goreli_kayip": 65.8,
+      "fsi": 0.383,
+      "alan_ha": 12019
     }
   },
   "belirsizlik": {
-    "temkinli": 90.8,
-    "baz": 88.4,
-    "iyimser": 86.6
+    "temkinli": 72.4,
+    "baz": 65.8,
+    "iyimser": 62.0
   },
   "kapsam": [
     {
       "kapsam": "Yalnızca Faz 1",
-      "alan_ha": 2360,
-      "s1": 99.9,
-      "s2": 97.4,
-      "s3": 97.0,
-      "s4": 99.7,
-      "s5": 94.0,
+      "alan_ha": 2353,
+      "s1": 99.8,
+      "s2": 93.2,
+      "s3": 97.9,
+      "s4": 99.9,
+      "s5": 90.8,
       "fsi": 0.389
     },
     {
       "kapsam": "Faz 1–2",
-      "alan_ha": 4665,
-      "s1": 99.7,
-      "s2": 94.9,
-      "s3": 94.4,
-      "s4": 99.5,
-      "s5": 88.4,
+      "alan_ha": 4664,
+      "s1": 99.5,
+      "s2": 87.3,
+      "s3": 96.3,
+      "s4": 99.8,
+      "s5": 83.0,
       "fsi": 0.387
     },
     {
       "kapsam": "Faz 1–3",
-      "alan_ha": 6982,
-      "s1": 99.6,
-      "s2": 92.5,
-      "s3": 91.8,
-      "s4": 99.2,
-      "s5": 83.1,
+      "alan_ha": 6988,
+      "s1": 99.3,
+      "s2": 82.4,
+      "s3": 95.0,
+      "s4": 99.8,
+      "s5": 76.5,
       "fsi": 0.385
     },
     {
       "kapsam": "Faz 1–4",
-      "alan_ha": 9301,
-      "s1": 99.5,
-      "s2": 90.3,
-      "s3": 88.5,
-      "s4": 98.9,
-      "s5": 77.2,
+      "alan_ha": 9302,
+      "s1": 99.1,
+      "s2": 78.7,
+      "s3": 93.9,
+      "s4": 99.8,
+      "s5": 71.5,
       "fsi": 0.384
     },
     {
       "kapsam": "Tüm fazlar (1–5)",
       "alan_ha": 11629,
-      "s1": 99.4,
-      "s2": 88.3,
-      "s3": 85.5,
-      "s4": 98.6,
-      "s5": 71.9,
+      "s1": 99.1,
+      "s2": 75.9,
+      "s3": 93.1,
+      "s4": 99.7,
+      "s5": 67.9,
       "fsi": 0.383
     },
     {
       "kapsam": "Tüm aday alan (üst sınır)",
       "alan_ha": 12019,
-      "s1": 99.2,
-      "s2": 87.6,
-      "s3": 85.5,
-      "s4": 98.6,
-      "s5": 70.9,
+      "s1": 98.3,
+      "s2": 74.7,
+      "s3": 93.0,
+      "s4": 99.7,
+      "s5": 65.8,
       "fsi": 0.383
     }
   ],
   "kararlilik_faz1": {
-    "1": 83,
-    "2": 82,
+    "1": 86,
+    "2": 83,
     "3": 79,
     "4": 70
+  },
+  "duyarlilik": {
+    "tum_aday": 34.2,
+    "setler": [
+      {
+        "ad": "Tezdeki ağırlıklar",
+        "f1": 9.2,
+        "f12": 17.0,
+        "f13": 23.5
+      },
+      {
+        "ad": "Erozyon ağırlıklı (%60)",
+        "f1": 10.1,
+        "f12": 17.9,
+        "f13": 23.6
+      },
+      {
+        "ad": "Yalnızca erozyon",
+        "f1": 10.4,
+        "f12": 17.8,
+        "f13": 23.6
+      }
+    ]
   }
 }
