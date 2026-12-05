@@ -242,7 +242,7 @@
       });
       if (s.dwn != null) r.push(['Kullanılan Dynamic World görüntüsü', num(s.dwn, 0)]);
     } else r.push(['Sınıf alanları', 'bir sonraki gece güncellemesinde eklenecek']);
-    return { b: 'Arazi örtüsü', r, n: 'Dynamic World, her Sentinel-2 görüntüsü için yapay zekâ ile üretilen 10 m’lik arazi örtüsü sınıflamasıdır; harita, dönemdeki görüntülerde en sık görülen sınıfı gösterir. Oklar, önceki ' + gun + ' güne göre pay değişimidir (yüzde puan); kısa dönemdeki değişimler hasat, bulut ve mevsimden etkilenebilir.' };
+    return { b: 'Arazi örtüsü', r, n: 'Dynamic World, her Sentinel-2 görüntüsü için yapay zekâ ile üretilen 10 m’lik arazi örtüsü sınıflamasıdır; harita, dönemdeki görüntülerde en sık görülen sınıfı gösterir; dönem boyunca bulut nedeniyle hiç görülemeyen pikseller son 120 günün (gerekirse son 1 yılın) baskın sınıfıyla doldurulur. Oklar, önceki ' + gun + ' güne göre pay değişimidir (yüzde puan); kısa dönemdeki değişimler hasat, bulut ve mevsimden etkilenebilir.' };
   }
   function katmanKartCiz() {
     const el = $('#katmanKart');

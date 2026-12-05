@@ -86,7 +86,9 @@ function kur(ee) {
     const dwAll = ee.ImageCollection('GOOGLE/DYNAMICWORLD/V1').filterBounds(geom);
     const dwr = dwAll.filterDate(wStart, wEnd);
     const dwUse = ee.ImageCollection(ee.Algorithms.If(dwr.size().gt(0), dwr, dwAll.filterDate(wEnd.advance(-90, 'day'), wEnd)));
-    const ortu = dwUse.select('label').mode().clip(geom).rename('ORTU');
+    // Bulut nedeniyle dönemde hiç gözlemi olmayan pikseller boş kalmasın: önce son 120 gün, sonra son 1 yılın baskın sınıfıyla doldurulur
+    const dwMod = (gunSay) => dwAll.filterDate(wEnd.advance(-gunSay, 'day'), wEnd).select('label').mode();
+    const ortu = dwUse.select('label').mode().unmask(dwMod(120)).unmask(dwMod(365)).clip(geom).rename('ORTU');
     const fsi = fsiOf(ndvi).clip(geom);
     // CHIRPS gecikmesi kadar iki pencere birlikte kaydırılır (güncel ve önceki dönem ayrı günleri kapsar; GEE v18.1 ile aynı)
     const rainLag = ee.Number(Date.now()).subtract(lastC.advance(1, 'day').millis()).max(0);

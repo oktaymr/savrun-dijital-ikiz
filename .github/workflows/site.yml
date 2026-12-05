@@ -23,7 +23,7 @@ concurrency:
 jobs:
   derle:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 210
     steps:
       - uses: actions/checkout@v4
 
@@ -46,6 +46,7 @@ jobs:
         env:
           EE_ANAHTAR: ${{ secrets.EE_ANAHTAR }}
           EE_PROJE: ${{ vars.EE_PROJE || 'ee-oktaymeric3' }}
+          SURE_DK: 170   # GEE kısıtlı modda bir dönem ~60 dk sürüyor; üç dönem bir gecede bitsin
         run: |
           if [ -z "$EE_ANAHTAR" ]; then
             echo "::warning::EE_ANAHTAR gizli anahtarı tanımlı değil; canlı katmanlar üretilmedi (site yine yayınlanır)."
