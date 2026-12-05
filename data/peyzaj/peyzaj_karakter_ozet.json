@@ -1,0 +1,565 @@
+{
+ "tipler": [
+  {
+   "alan_km2": 36.2,
+   "yukselti": [
+    1497,
+    1929,
+    2131
+   ],
+   "egim_ort": 23.9,
+   "ortu": {
+    "ağaç": 12.2,
+    "çayır/mera": 75.2,
+    "tarım": 1.2,
+    "çıplak/seyrek": 11.1
+   },
+   "landform": {
+    "vadi tabanı": 2.4,
+    "yamaç": 15.8,
+    "yamaç içi dere": 14.5,
+    "sırt/tepe": 65.0,
+    "omuz/yerel sırt": 2.0
+   },
+   "no": 1,
+   "ad": "Yüksek dağ sırtları ve açık çayırlar",
+   "kisa": "Yüksek sırtlar",
+   "renk": "#b9a9c9",
+   "nbs_ha": {
+    "Riparyan": 0.2,
+    "Yamaç gençleştirme": 1878.3,
+    "Agroforestry": 36.5,
+    "Sulak alan": 0
+   }
+  },
+  {
+   "alan_km2": 162.1,
+   "yukselti": [
+    797,
+    1426,
+    1797
+   ],
+   "egim_ort": 22.7,
+   "ortu": {
+    "ağaç": 86.4,
+    "çalı": 1.2,
+    "çayır/mera": 11.4,
+    "tarım": 0.5
+   },
+   "landform": {
+    "vadi tabanı": 23.8,
+    "yamaç": 32.6,
+    "yamaç içi dere": 11.4,
+    "sırt/tepe": 21.2,
+    "omuz/yerel sırt": 10.5
+   },
+   "no": 2,
+   "ad": "Yüksek dağlık orman yamaçları",
+   "kisa": "Dağ ormanı",
+   "renk": "#2f5d3a",
+   "nbs_ha": {
+    "Riparyan": 10.4,
+    "Yamaç gençleştirme": 316.8,
+    "Agroforestry": 79.9,
+    "Sulak alan": 7.0
+   }
+  },
+  {
+   "alan_km2": 38.2,
+   "yukselti": [
+    779,
+    1411,
+    1765
+   ],
+   "egim_ort": 13.3,
+   "ortu": {
+    "ağaç": 40.7,
+    "çalı": 3.3,
+    "çayır/mera": 47.1,
+    "tarım": 7.5,
+    "çıplak/seyrek": 1.0
+   },
+   "landform": {
+    "vadi tabanı": 47.3,
+    "düzlük": 3.8,
+    "yamaç": 25.3,
+    "yamaç içi dere": 8.4,
+    "sırt/tepe": 11.5,
+    "omuz/yerel sırt": 3.7
+   },
+   "no": 3,
+   "ad": "Yüksek vadi ve yayla mozaiği",
+   "kisa": "Yayla mozaiği",
+   "renk": "#b5cf7f",
+   "nbs_ha": {
+    "Riparyan": 6.8,
+    "Yamaç gençleştirme": 174.0,
+    "Agroforestry": 190.8,
+    "Sulak alan": 13.8
+   }
+  },
+  {
+   "alan_km2": 148.2,
+   "yukselti": [
+    194,
+    375,
+    862
+   ],
+   "egim_ort": 16.6,
+   "ortu": {
+    "ağaç": 81.4,
+    "çalı": 2.2,
+    "çayır/mera": 9.5,
+    "tarım": 5.9,
+    "yapılaşma": 0.8
+   },
+   "landform": {
+    "vadi tabanı": 13.2,
+    "düzlük": 2.2,
+    "yamaç": 52.7,
+    "yamaç içi dere": 13.6,
+    "sırt/tepe": 4.7,
+    "omuz/yerel sırt": 13.6
+   },
+   "no": 4,
+   "ad": "Alçak–orta yükseklikte ormanlık/makilik yamaçlar",
+   "kisa": "Alçak orman/maki",
+   "renk": "#4f9a8a",
+   "nbs_ha": {
+    "Riparyan": 10.1,
+    "Yamaç gençleştirme": 317.8,
+    "Agroforestry": 695.0,
+    "Sulak alan": 13.6
+   }
+  },
+  {
+   "alan_km2": 78.1,
+   "yukselti": [
+    116,
+    188,
+    366
+   ],
+   "egim_ort": 8.8,
+   "ortu": {
+    "ağaç": 41.0,
+    "çalı": 1.2,
+    "çayır/mera": 17.0,
+    "tarım": 37.7,
+    "yapılaşma": 2.2,
+    "çıplak/seyrek": 0.9
+   },
+   "landform": {
+    "düzlük": 24.6,
+    "yamaç": 67.0,
+    "yamaç içi dere": 3.4,
+    "omuz/yerel sırt": 4.1
+   },
+   "no": 5,
+   "ad": "Ova kenarı tepelik tarım–orman mozaiği",
+   "kisa": "Etek mozaiği",
+   "renk": "#d2a86a",
+   "nbs_ha": {
+    "Riparyan": 43.0,
+    "Yamaç gençleştirme": 297.0,
+    "Agroforestry": 2506.2,
+    "Sulak alan": 71.4
+   }
+  },
+  {
+   "alan_km2": 119.7,
+   "yukselti": [
+    35,
+    53,
+    131
+   ],
+   "egim_ort": 1.3,
+   "ortu": {
+    "ağaç": 6.9,
+    "çalı": 0.9,
+    "çayır/mera": 2.8,
+    "tarım": 86.5,
+    "yapılaşma": 2.3
+   },
+   "landform": {
+    "düzlük": 94.4,
+    "yamaç": 5.4
+   },
+   "no": 6,
+   "ad": "Kadirli Ovası tarım düzlüğü",
+   "kisa": "Ova tarımı",
+   "renk": "#efe0a1",
+   "nbs_ha": {
+    "Riparyan": 76.9,
+    "Yamaç gençleştirme": 32.7,
+    "Agroforestry": 4361.7,
+    "Sulak alan": 1078.1
+   }
+  },
+  {
+   "alan_km2": 14.6,
+   "yukselti": [
+    66,
+    93,
+    149
+   ],
+   "egim_ort": 4.5,
+   "ortu": {
+    "ağaç": 11.7,
+    "çalı": 0.9,
+    "çayır/mera": 4.4,
+    "tarım": 6.8,
+    "yapılaşma": 74.5,
+    "çıplak/seyrek": 1.5
+   },
+   "landform": {
+    "düzlük": 70.6,
+    "yamaç": 27.4
+   },
+   "no": 7,
+   "ad": "Kentsel yerleşim (Kadirli)",
+   "kisa": "Kentsel",
+   "renk": "#b2473e",
+   "nbs_ha": {
+    "Riparyan": 4.5,
+    "Yamaç gençleştirme": 15.6,
+    "Agroforestry": 88.1,
+    "Sulak alan": 21.6
+   }
+  }
+ ],
+ "alanlar": [
+  {
+   "alan_km2": 5.4,
+   "yukselti": [
+    1832,
+    1958,
+    2160
+   ],
+   "egim_ort": 22.5,
+   "ortu": {
+    "ağaç": 16.1,
+    "çayır/mera": 74.6,
+    "tarım": 1.1,
+    "çıplak/seyrek": 8.2
+   },
+   "landform": {
+    "yamaç": 21.0,
+    "yamaç içi dere": 10.0,
+    "sırt/tepe": 67.3
+   },
+   "kod": "KA-1",
+   "tip": 1,
+   "ad": "Yüksek sırtlar I",
+   "konum": "Kuzey"
+  },
+  {
+   "alan_km2": 10.7,
+   "yukselti": [
+    1415,
+    1484,
+    1588
+   ],
+   "egim_ort": 12.2,
+   "ortu": {
+    "ağaç": 38.8,
+    "çayır/mera": 50.2,
+    "tarım": 9.9,
+    "çıplak/seyrek": 0.9
+   },
+   "landform": {
+    "vadi tabanı": 57.1,
+    "düzlük": 4.8,
+    "yamaç": 28.7,
+    "yamaç içi dere": 3.7,
+    "sırt/tepe": 2.5,
+    "omuz/yerel sırt": 3.2
+   },
+   "kod": "KA-2",
+   "tip": 3,
+   "ad": "Yayla mozaiği I",
+   "konum": "Kuzey"
+  },
+  {
+   "alan_km2": 16.9,
+   "yukselti": [
+    1748,
+    1994,
+    2124
+   ],
+   "egim_ort": 23.5,
+   "ortu": {
+    "ağaç": 10.4,
+    "çayır/mera": 72.9,
+    "tarım": 2.2,
+    "çıplak/seyrek": 14.5
+   },
+   "landform": {
+    "yamaç": 10.7,
+    "yamaç içi dere": 14.6,
+    "sırt/tepe": 71.5
+   },
+   "kod": "KA-3",
+   "tip": 1,
+   "ad": "Yüksek sırtlar II",
+   "konum": "Kuzey"
+  },
+  {
+   "alan_km2": 10.2,
+   "yukselti": [
+    1544,
+    1848,
+    2146
+   ],
+   "egim_ort": 25.6,
+   "ortu": {
+    "ağaç": 13.0,
+    "çayır/mera": 77.1,
+    "çıplak/seyrek": 9.7
+   },
+   "landform": {
+    "vadi tabanı": 5.0,
+    "yamaç": 21.5,
+    "yamaç içi dere": 17.5,
+    "sırt/tepe": 51.9,
+    "omuz/yerel sırt": 3.9
+   },
+   "kod": "KA-4",
+   "tip": 1,
+   "ad": "Yüksek sırtlar III",
+   "konum": "Kuzey"
+  },
+  {
+   "alan_km2": 4.9,
+   "yukselti": [
+    1303,
+    1349,
+    1460
+   ],
+   "egim_ort": 13.6,
+   "ortu": {
+    "ağaç": 43.4,
+    "çayır/mera": 51.1,
+    "tarım": 3.9,
+    "yapılaşma": 0.7,
+    "çıplak/seyrek": 1.0
+   },
+   "landform": {
+    "vadi tabanı": 95.6,
+    "yamaç": 2.6
+   },
+   "kod": "KA-5",
+   "tip": 3,
+   "ad": "Yayla mozaiği II",
+   "konum": "Kuzey"
+  },
+  {
+   "alan_km2": 184.4,
+   "yukselti": [
+    842,
+    1419,
+    1799
+   ],
+   "egim_ort": 21.6,
+   "ortu": {
+    "ağaç": 80.0,
+    "çalı": 1.4,
+    "çayır/mera": 16.5,
+    "tarım": 1.4,
+    "çıplak/seyrek": 0.5
+   },
+   "landform": {
+    "vadi tabanı": 24.8,
+    "yamaç": 32.3,
+    "yamaç içi dere": 11.5,
+    "sırt/tepe": 20.4,
+    "omuz/yerel sırt": 9.8
+   },
+   "kod": "KA-6",
+   "tip": 2,
+   "ad": "Dağ ormanı",
+   "konum": "Kuzey"
+  },
+  {
+   "alan_km2": 5.9,
+   "yukselti": [
+    749,
+    847,
+    970
+   ],
+   "egim_ort": 16.6,
+   "ortu": {
+    "ağaç": 80.2,
+    "çalı": 2.1,
+    "çayır/mera": 12.7,
+    "tarım": 4.4
+   },
+   "landform": {
+    "vadi tabanı": 50.3,
+    "yamaç": 33.8,
+    "yamaç içi dere": 4.3,
+    "omuz/yerel sırt": 10.7
+   },
+   "kod": "KA-7",
+   "tip": 4,
+   "ad": "Alçak orman/maki I",
+   "konum": "Orta"
+  },
+  {
+   "alan_km2": 151.6,
+   "yukselti": [
+    189,
+    372,
+    778
+   ],
+   "egim_ort": 16.6,
+   "ortu": {
+    "ağaç": 78.9,
+    "çalı": 2.7,
+    "çayır/mera": 10.1,
+    "tarım": 7.2,
+    "yapılaşma": 0.8
+   },
+   "landform": {
+    "vadi tabanı": 11.5,
+    "düzlük": 2.7,
+    "yamaç": 52.4,
+    "yamaç içi dere": 13.5,
+    "sırt/tepe": 6.9,
+    "omuz/yerel sırt": 13.0
+   },
+   "kod": "KA-8",
+   "tip": 4,
+   "ad": "Alçak orman/maki II",
+   "konum": "Güney"
+  },
+  {
+   "alan_km2": 32.8,
+   "yukselti": [
+    127,
+    212,
+    325
+   ],
+   "egim_ort": 8.4,
+   "ortu": {
+    "ağaç": 47.0,
+    "çayır/mera": 11.7,
+    "tarım": 37.5,
+    "yapılaşma": 2.3,
+    "çıplak/seyrek": 1.2
+   },
+   "landform": {
+    "düzlük": 25.7,
+    "yamaç": 67.8,
+    "yamaç içi dere": 3.7,
+    "omuz/yerel sırt": 2.8
+   },
+   "kod": "KA-9",
+   "tip": 5,
+   "ad": "Etek mozaiği I",
+   "konum": "Güney"
+  },
+  {
+   "alan_km2": 19.9,
+   "yukselti": [
+    123,
+    179,
+    313
+   ],
+   "egim_ort": 9.6,
+   "ortu": {
+    "ağaç": 41.2,
+    "çalı": 1.1,
+    "çayır/mera": 18.0,
+    "tarım": 38.1,
+    "yapılaşma": 1.5
+   },
+   "landform": {
+    "düzlük": 19.1,
+    "yamaç": 71.1,
+    "yamaç içi dere": 4.3,
+    "omuz/yerel sırt": 5.1
+   },
+   "kod": "KA-10",
+   "tip": 5,
+   "ad": "Etek mozaiği II",
+   "konum": "Güney"
+  },
+  {
+   "alan_km2": 15.3,
+   "yukselti": [
+    67,
+    94,
+    152
+   ],
+   "egim_ort": 4.8,
+   "ortu": {
+    "ağaç": 14.6,
+    "çalı": 1.1,
+    "çayır/mera": 5.2,
+    "tarım": 6.7,
+    "yapılaşma": 70.9,
+    "çıplak/seyrek": 1.5
+   },
+   "landform": {
+    "düzlük": 67.9,
+    "yamaç": 29.6
+   },
+   "kod": "KA-11",
+   "tip": 7,
+   "ad": "Kentsel",
+   "konum": "Güney"
+  },
+  {
+   "alan_km2": 124.1,
+   "yukselti": [
+    35,
+    54,
+    138
+   ],
+   "egim_ort": 1.4,
+   "ortu": {
+    "ağaç": 8.0,
+    "çalı": 0.9,
+    "çayır/mera": 3.6,
+    "tarım": 84.4,
+    "yapılaşma": 2.4,
+    "çıplak/seyrek": 0.5
+   },
+   "landform": {
+    "düzlük": 93.0,
+    "yamaç": 7.0
+   },
+   "kod": "KA-12",
+   "tip": 6,
+   "ad": "Ova tarımı",
+   "konum": "Güney"
+  },
+  {
+   "alan_km2": 14.9,
+   "yukselti": [
+    112,
+    170,
+    383
+   ],
+   "egim_ort": 9.2,
+   "ortu": {
+    "ağaç": 30.9,
+    "çalı": 2.6,
+    "çayır/mera": 25.2,
+    "tarım": 37.5,
+    "yapılaşma": 2.4,
+    "çıplak/seyrek": 1.3
+   },
+   "landform": {
+    "düzlük": 23.6,
+    "yamaç": 67.5,
+    "yamaç içi dere": 2.9,
+    "omuz/yerel sırt": 5.7
+   },
+   "kod": "KA-13",
+   "tip": 5,
+   "ad": "Etek mozaiği III",
+   "konum": "Güney"
+  }
+ ]
+}

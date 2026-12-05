@@ -19,7 +19,7 @@
     <button class="menu-btn" aria-label="Menü" aria-expanded="false">☰</button>
     <nav class="nav">
       <a href="#canli">Canlı izleme</a><a href="#proje">Proje</a><a href="#yontem">Yöntem</a>
-      <a href="#oncelik">NbS planı</a><a href="#senaryolar">Senaryolar</a><a href="#veriler">Veriler</a>
+      <a href="#oncelik">NbS planı</a><a href="#senaryolar">Senaryolar</a><a href="#peyzaj">Peyzaj</a><a href="#veriler">Veriler</a>
     </nav>
   </div>
 </header>
@@ -206,6 +206,53 @@
   </div>
 </section>
 
+<section id="peyzaj" class="band band-mint">
+  <div class="wrap">
+    <p class="eyebrow">Peyzaj analizi</p>
+    <h2>Peyzajın karakteri ve senaryoların izi</h2>
+    <p class="section-lead">Alt havzayı peyzaj mimarlığı gözüyle okuyoruz: hangi peyzaj tiplerinden oluşuyor, dağdan ovaya kesitte nasıl değişiyor, müdahaleler yerinde neye benzer ve peyzajın görsel ve ekolojik performansını nasıl etkiler. Hepsi uzaktan algılama ve CBS verisinden üretilmiştir.</p>
+
+    <h3 class="sub">Peyzaj karakter analizi</h3>
+    <p class="note pz-lead">Yükselti, eğim, rölyef, landform (vadi, yamaç, sırt, düzlük), akarsuya uzaklık ve arazi örtüsü 240 m hücrelerde birlikte sınıflandırılarak (k-ortalamalar) <b>7 karakter tipi</b> ve bunların coğrafi olarak ayrık parçaları olan <b>13 karakter alanı</b> belirlendi. Haritada bir alana tıklayın.</p>
+    <div class="map-layout pz-map-layout">
+      <div class="map-card">
+        <div class="map-tools">
+          <div class="pz-seg" role="group" aria-label="Gösterim">
+            <button class="pz-seg-btn is-on" data-pz="tip">Karakter tipleri</button><button class="pz-seg-btn" data-pz="alan">Karakter alanları</button>
+          </div>
+        </div>
+        <div id="pzMap" class="map pz-mapbox" role="region" aria-label="Peyzaj karakter haritası"></div>
+        <div class="legend" id="pzLegend"></div>
+      </div>
+      <aside class="card panel pz-detay" id="pzDetay"><p class="note">Bir karakter tipine ya da alanına tıklayın.</p></aside>
+    </div>
+    <div class="pz-tipler" id="pzTipler"></div>
+
+    <h3 class="sub">Gerçek arazi kesitleri</h3>
+    <p class="note pz-lead">Kesitler sayısal yükselti modelinden çıkarıldı. Gövde rengi karakter tipini; alttaki iki şerit mevcut arazi örtüsünü (S0) ve bütünleşik senaryodaki müdahaleyi (S5) gösterir. Kesitin üzerinde gezinin.</p>
+    <div class="pz-kesit-layout">
+      <div class="card">
+        <div class="pz-tabs" role="tablist" id="pzKesitTabs"></div>
+        <div id="pzKesit" class="pz-kesit"></div>
+        <div class="legend pz-kesit-lej" id="pzKesitLej"></div>
+      </div>
+      <figure class="fig pz-konum"><img src="img/peyzaj_kesit_konum.jpg" alt="Kesit hatlarının konumu" loading="lazy" width="473" height="748"><figcaption>Kesit hatları</figcaption></figure>
+    </div>
+
+    <h3 class="sub">Müdahaleler yerinde neye benzer?</h3>
+    <figure class="fig"><img src="img/peyzaj_senaryo_diyagram.jpg" alt="Dört müdahale türü için önce ve sonra şematik kesitleri" loading="lazy" width="1700" height="1541"><figcaption>Dört müdahale türünün önce (S0) / sonra (S5) şematik kesitleri. Aday alan kuralları ve parametre dönüşümleri senaryo tanımlarındandır; ölçeksizdir.</figcaption></figure>
+    <figure class="fig fig-gap"><img src="img/peyzaj_blok.jpg" alt="Alt havzanın S0 ve S5 arazi örtüsüyle üç boyutlu blok diyagramı" loading="lazy" width="1800" height="773"><figcaption>Kadirli çevresinin 3B blok diyagramı: mevcut örtü (a) ve bütünleşik müdahale (b). Müdahaleler, her 500 m birimin GEE’de hesaplanan aday alanı kadar, birim içindeki en uygun piksellere yerleştirilmiştir; konumlar yaklaşıktır.</figcaption></figure>
+
+    <h3 class="sub">Peyzaj performansı ve potansiyel görsel kalite</h3>
+    <div class="grid2">
+      <div class="card"><h3>Senaryo performans kartı (S0 → S5)</h3><div class="table-wrap"><table id="pzPerf"></table></div><p class="note" id="pzPerfNot"></p></div>
+      <div class="card"><h3>Karakter tiplerine göre görsel kalite</h3><div class="table-wrap"><table id="pzGorsel"></table></div><p class="note" id="pzGorselNot"></p></div>
+    </div>
+    <figure class="fig fig-gap"><img src="img/peyzaj_gorsel_kalite.jpg" alt="Potansiyel görsel kalite, S5 ile artış ve yerleşimlerden görünürlük haritaları" loading="lazy" width="1800" height="1093"><figcaption>Potansiyel görsel kalite (a), bütünleşik senaryoyla artışı (b) ve alanın kaç yerleşimden görüldüğü (c).</figcaption></figure>
+    <p class="note pz-uyari"><b>Okurken:</b> Görsel kalite, Tveit ve ark. (2006) kavramlarından türetilmiş harita göstergeleridir (doğallık, çeşitlilik, rölyef, su, yapılaşma); insanların algısı anketle ölçülmemiştir. Göstergeler bitki örtüsü artışını olumlu saydığından senaryoların görsel kaliteyi artırması kısmen tanım gereğidir. Karakter analizinde jeoloji ve toprak katmanları henüz yoktur. Veri: Copernicus GLO-30 DEM, ESA WorldCover 2021 (v200), HydroSHEDS, GEE v18.1 senaryo çıktıları.</p>
+  </div>
+</section>
+
 <section id="uygulama" class="band band-sky">
   <div class="wrap">
     <p class="eyebrow">Ayrıntılı analiz</p>
@@ -241,5 +288,6 @@
 <script src="assets/vendor/leaflet.js"></script>
 <script src="assets/app.js?v=20261204d"></script>
 <script src="assets/canli.js?v=20261205c"></script>
+<script src="assets/peyzaj.js?v=20261205a"></script>
 </body>
 </html>

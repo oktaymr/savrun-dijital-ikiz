@@ -1,0 +1,120 @@
+{
+ "performans": {
+  "Göreli potansiyel toprak kaybı (S0 = 100)": [
+   100,
+   62.4,
+   "makale, Çizelge 5"
+  ],
+  "Ortalama taşkın duyarlılığı (FSI)": [
+   0.391,
+   0.383,
+   "makale, Çizelge 5"
+  ],
+  "Odunsu örtü (ağaç + çalı + S1/S2), %": [
+   55.3,
+   60.7,
+   ""
+  ],
+  "Ağaçlandırılmış tarım (agroforestry), %": [
+   0.0,
+   13.5,
+   ""
+  ],
+  "Sulak alan / taşkın ovası, %": [
+   0.0,
+   2.1,
+   ""
+  ],
+  "Akarsu kıyısında (30 m) doğal bitkili şerit, %": [
+   69.7,
+   82.1,
+   ""
+  ],
+  "Ortalama doğallık (hemerobi, 0–1)": [
+   0.537,
+   0.579,
+   ""
+  ],
+  "Peyzaj çeşitliliği (Shannon, havza)": [
+   1.19,
+   1.5,
+   ""
+  ],
+  "Odunsu örtü en büyük yama indeksi (LPI), %": [
+   50.5,
+   55.9,
+   ""
+  ],
+  "Ortalama potansiyel görsel kalite (0–1)": [
+   0.565,
+   0.637,
+   ""
+  ]
+ },
+ "gorsel": {
+  "gozcu_sayisi": 78,
+  "havzanin_gorunen_payi": 36.7,
+  "mudahale_gorunen_payi": 60.9,
+  "kalite_artan_pay": 74.1,
+  "kalite_azalan_pay": 0.0
+ },
+ "tip_gorsel_kalite": [
+  {
+   "tip": "Yüksek sırtlar",
+   "s0": 0.628,
+   "s5": 0.732,
+   "dogallik_s0": 0.529,
+   "dogallik_s5": 0.61,
+   "gorunurluk": 1.5
+  },
+  {
+   "tip": "Dağ ormanı",
+   "s0": 0.644,
+   "s5": 0.659,
+   "dogallik_s0": 0.638,
+   "dogallik_s5": 0.644,
+   "gorunurluk": 0.4
+  },
+  {
+   "tip": "Yayla mozaiği",
+   "s0": 0.702,
+   "s5": 0.743,
+   "dogallik_s0": 0.575,
+   "dogallik_s5": 0.591,
+   "gorunurluk": 1.1
+  },
+  {
+   "tip": "Alçak orman/maki",
+   "s0": 0.638,
+   "s5": 0.661,
+   "dogallik_s0": 0.622,
+   "dogallik_s5": 0.634,
+   "gorunurluk": 27.9
+  },
+  {
+   "tip": "Etek mozaiği",
+   "s0": 0.663,
+   "s5": 0.75,
+   "dogallik_s0": 0.496,
+   "dogallik_s5": 0.559,
+   "gorunurluk": 60.0
+  },
+  {
+   "tip": "Ova tarımı",
+   "s0": 0.287,
+   "s5": 0.491,
+   "dogallik_s0": 0.359,
+   "dogallik_s5": 0.466,
+   "gorunurluk": 96.7
+  },
+  {
+   "tip": "Kentsel",
+   "s0": 0.207,
+   "s5": 0.236,
+   "dogallik_s0": 0.162,
+   "dogallik_s5": 0.181,
+   "gorunurluk": 91.6
+  }
+ ],
+ "yontem": "Potansiyel görsel kalite = 0,25·(doğallık + çeşitlilik + rölyef + su yakınlığı) − 0,25·yapılaşma; 720 m kayan pencere; S0 dağılımına göre 0–1 ölçeklenmiş. Algı anketi yapılmamıştır."
+}
