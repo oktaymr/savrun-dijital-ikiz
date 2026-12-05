@@ -10,7 +10,8 @@
 //
 // Ortam değişkenleri: EE_PROJE, EE_ANAHTAR_DOSYASI (servis hesabı JSON), CIKTI (varsayılan ./cikti),
 //                     GUNLER (varsayılan 30,15,60 – önce 30 gün), Z_MIN (8), Z_MAX (12), ESZAMANLI (24),
-//                     SURE_DK (50: bu süre aşılırsa yeni katmana başlanmaz, bitenler kaydedilir)
+//                     SURE_DK (50: bu süre aşılırsa yeni katmana başlanmaz, bitenler kaydedilir),
+//                     ONCEKI (önceki üretimin canli klasörü: en eksik dönem önce üretilir)
 const fs = require('fs');
 const path = require('path');
 const ee = require('@google/earthengine');
@@ -18,7 +19,18 @@ const { kur, seviye } = require('./analiz');
 
 const PROJE = process.env.EE_PROJE || '';
 const CIKTI = path.resolve(process.env.CIKTI || 'cikti');
-const GUNLER = (process.env.GUNLER || '30,15,60').split(',').map(Number).filter((g) => [15, 30, 60].includes(g));
+const GUNLER0 = (process.env.GUNLER || '30,15,60').split(',').map(Number).filter((g) => [15, 30, 60].includes(g));
+// Önceki üretimde (ONCEKI klasörü) karosu en eksik olan dönem önce üretilir; GEE kısıtlı modda bir gecede
+// tüm dönemler bitmese bile eksikler sırayla kapanır. Eşitlikte varsayılan sıra (30, 15, 60) korunur.
+function pngSay(d) {
+  let n = 0;
+  try { for (const e of fs.readdirSync(d, { withFileTypes: true })) n += e.isDirectory() ? pngSay(path.join(d, e.name)) : e.name.endsWith('.png') ? 1 : 0; } catch (_) {}
+  return n;
+}
+const ONCEKI = process.env.ONCEKI ? path.resolve(process.env.ONCEKI) : '';
+const GUNLER = ONCEKI
+  ? GUNLER0.map((g, i) => ({ g, i, n: pngSay(path.join(ONCEKI, String(g))) })).sort((a, b) => a.n - b.n || a.i - b.i).map((o) => o.g)
+  : GUNLER0;
 const Z_MIN = Number(process.env.Z_MIN || 8);
 const Z_MAX = Number(process.env.Z_MAX || 12);              // z12 ≈ 30 m/piksel; daha yakında Leaflet karoyu büyütür
 const ESZAMANLI = Number(process.env.ESZAMANLI || 24);
@@ -101,6 +113,7 @@ async function main() {
   const pay = 0.01;
   const bbox = [Math.min(...xs) - pay, Math.min(...ys) - pay, Math.max(...xs) + pay, Math.max(...ys) + pay];
   const liste = karolar(bbox);
+  if (ONCEKI) console.log(`Dönem sırası (önceki üretimdeki karo eksikliğine göre): ${GUNLER.join(', ')}`);
   console.log(`Alan kutusu ${bbox.map((v) => v.toFixed(3)).join(', ')} · yakınlaştırma ${Z_MIN}-${Z_MAX} · katman başına ${liste.length} karo`);
   fs.mkdirSync(path.join(CIKTI, 'canli'), { recursive: true });
 
