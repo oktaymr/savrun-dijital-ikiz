@@ -6,8 +6,8 @@
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d) => (v == null || !isFinite(v)) ? '—' : Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const SIRA = ['baski', 'tahmin', 'ndvi', 'dndvi', 'erozyon', 'yagis', 'anomali', 'su', 'fsi', 'uydu'];
-  const KISA = { baski: 'Taşkın baskısı (72 s)', tahmin: 'Yağış tahmini (72 s)', ndvi: 'Bitki örtüsü', dndvi: 'Bitki örtüsü değişimi', erozyon: 'Toprak kaybı (erozyon)',
+  const SIRA = ['baski', 'tahmin', 'ndvi', 'dndvi', 'ortu', 'erozyon', 'yagis', 'anomali', 'su', 'fsi', 'uydu'];
+  const KISA = { baski: 'Taşkın baskısı (72 s)', tahmin: 'Yağış tahmini (72 s)', ndvi: 'Bitki örtüsü', dndvi: 'Bitki örtüsü değişimi', ortu: 'Arazi örtüsü', erozyon: 'Toprak kaybı (erozyon)',
     yagis: 'Yağış toplamı', anomali: 'Yağış anomalisi', su: 'Geçici su (radar)', fsi: 'Taşkın duyarlılığı', uydu: 'Uydu görüntüsü' };
   const YENILE_DK = 60;                                       // sayfa açık kalırsa saatte bir yeniden sorar (servis önbelleği ucuzdur)
 
@@ -226,6 +226,24 @@
     if (Math.abs(fark) < Math.pow(10, -d) / 2) return '<span class="flat">değişmedi</span>';
     return `<b>${fark > 0 ? '▲ +' : '▼ −'}${num(Math.abs(fark), d)}${birim}</b>`;
   }
+  // Arazi örtüsü kartı: sınıfların alanı ve payı, önceki döneme göre pay değişimi (yüzde puan)
+  const DW = [['Su', '419bdf'], ['Ağaç', '397d49'], ['Çayır / mera', '88b053'], ['Sulak alan bitkisi', '7a87c6'], ['Tarım', 'e49635'],
+    ['Çalılık', 'dfc35a'], ['Yerleşim', 'c4281b'], ['Çıplak alan', 'a59b8f'], ['Kar / buz', 'b39fe1']];
+  function ortuKart(s, gun) {
+    const n = (h) => { const o = {}; let t = 0; Object.keys(h || {}).forEach((k) => { t += Number(h[k]) || 0; }); Object.keys(h || {}).forEach((k) => { o[k] = 100 * (Number(h[k]) || 0) / (t || 1); }); return t ? o : null; };
+    const p = n(s.ortu), q = n(s.ortu_once);
+    const r = [];
+    if (p) {
+      Object.keys(p).filter((k) => DW[k] && p[k] >= 0.5).sort((a, b) => p[b] - p[a]).forEach((k) => {
+        const km2 = s.alan_km2 ? ' · ' + num(p[k] * s.alan_km2 / 100, 0) + ' km²' : '';
+        const d = q && q[k] != null ? p[k] - q[k] : null;
+        const fark = d == null || Math.abs(d) < 0.5 ? '' : ` <span class="fark">${d > 0 ? '▲' : '▼'} ${num(Math.abs(d), 1)}</span>`;
+        r.push([`<span class="sw" style="background:#${DW[k][1]}"></span>${DW[k][0]}`, `<b>%${num(p[k], p[k] < 10 ? 1 : 0)}${km2}</b>${fark}`]);
+      });
+      if (s.dwn != null) r.push(['Kullanılan Dynamic World görüntüsü', num(s.dwn, 0)]);
+    } else r.push(['Sınıf alanları', 'bir sonraki gece güncellemesinde eklenecek']);
+    return { b: 'Arazi örtüsü', r, n: 'Dynamic World, her Sentinel-2 görüntüsü için yapay zekâ ile üretilen 10 m’lik arazi örtüsü sınıflamasıdır; harita, dönemdeki görüntülerde en sık görülen sınıfı gösterir. Oklar, önceki ' + gun + ' güne göre pay değişimidir (yüzde puan); kısa dönemdeki değişimler hasat, bulut ve mevsimden etkilenebilir.' };
+  }
   function katmanKartCiz() {
     const el = $('#katmanKart');
     if (!el) return;
@@ -259,10 +277,11 @@
       tahmin: { b: '72 saatlik yağış tahmini', r: [['İlk 24 saat', num(s.f24, 0) + ' mm'], ['İlk 48 saat', num(s.f48, 0) + ' mm'], ['72 saat toplamı', num(s.f72, 0) + ' mm'], ['GFS çalışması', s.gfs_calisma ? esc(s.gfs_calisma) + ' UTC' : '—']],
         n: 'NOAA GFS tahmininin alt havza ortalamasıdır. Yaklaşık 28 km çözünürlüğü yerel sağanakları temsil etmez; resmî tahminler için MGM’yi izleyin.' }
     };
+    if (id === 'ortu') KART.ortu = ortuKart(s, gun);
     const kart = KART[id];
     if (!kart) { el.innerHTML = `<h3>${esc(k ? k.ad : 'Katman')}</h3><p class="muted">Bu katman için özet bilgi yok.</p>`; return; }
     if (!v.sayilar) { el.innerHTML = `<h3>${kart.b}</h3><p class="muted">Özet sayılar bu dönem için hesaplanamadı; harita yine de günceldir.</p>`; return; }
-    const satirlar = kart.r.filter((r) => r[1] != null).map(([a, b]) => `<div><span>${a}</span>${/^<(b|span)/.test(b) ? b : '<b>' + b + '</b>'}</div>`).join('');
+    const satirlar = kart.r.filter((r) => r[1] != null).map(([a, b]) => `<div><span>${a}</span>${/^<(b|span)/.test(b) ? '<span class="deger">' + b + '</span>' : '<b>' + b + '</b>'}</div>`).join('');
     const etiket = id === 'tahmin' || id === 'baski' ? 'önümüzdeki 72 saat' : 'son ' + gun + ' gün';
     el.innerHTML = `<h3>${kart.b} <span class="kart-donem">${etiket}</span></h3><div class="rows">${satirlar}</div><p class="note">${kart.n}</p>`;
   }

@@ -16,8 +16,10 @@ const PAL = {                                                           // yumu�
   fsi: ['4f8fc0', 'b5daea', 'fbf3c8', 'f4b183', 'd9594c'],
   press: ['4f8fc0', 'fbf3c8', 'f4b183', 'd9594c'],
   flood: ['2f6fb5'],
-  eroz: ['e8f1d8', 'f6e7a8', 'f3c27a', 'e48f5a', 'c9563f', '8c2f2b']
+  eroz: ['e8f1d8', 'f6e7a8', 'f3c27a', 'e48f5a', 'c9563f', '8c2f2b'],
+  dw: ['419bdf', '397d49', '88b053', '7a87c6', 'e49635', 'dfc35a', 'c4281b', 'a59b8f', 'b39fe1']   // Dynamic World sınıf renkleri
 };
+const DW_SINIF = ['Su', 'Ağaç', 'Çayır / mera', 'Sulak alan bitkisi', 'Tarım', 'Çalılık', 'Yerleşim', 'Çıplak alan', 'Kar / buz'];
 const EROZ_SINIR = [2, 5, 10, 20, 50];                                // t/ha/yıl sınıf sınırları (harita ve lejant)
 
 function kur(ee) {
@@ -80,6 +82,11 @@ function kur(ee) {
     const comp = s2use.median().clip(geom);
     const ndvi = comp.normalizedDifference(['B8', 'B4']).rename('NDVI');
     const rgb = comp.select(['B4', 'B3', 'B2']);
+    // Arazi örtüsü: Dynamic World (Sentinel-2'den, 10 m); dönemde en sık görülen sınıf. Görüntü yoksa son 90 gün.
+    const dwAll = ee.ImageCollection('GOOGLE/DYNAMICWORLD/V1').filterBounds(geom);
+    const dwr = dwAll.filterDate(wStart, wEnd);
+    const dwUse = ee.ImageCollection(ee.Algorithms.If(dwr.size().gt(0), dwr, dwAll.filterDate(wEnd.advance(-90, 'day'), wEnd)));
+    const ortu = dwUse.select('label').mode().clip(geom).rename('ORTU');
     const fsi = fsiOf(ndvi).clip(geom);
     // CHIRPS gecikmesi kadar iki pencere birlikte kaydırılır (güncel ve önceki dönem ayrı günleri kapsar; GEE v18.1 ile aynı)
     const rainLag = ee.Number(Date.now()).subtract(lastC.advance(1, 'day').millis()).max(0);
@@ -96,7 +103,7 @@ function kur(ee) {
       .filter(ee.Filter.eq('instrumentMode', 'IW')).filter(ee.Filter.listContains('transmitterReceiverPolarisation', 'VV')).select('VV');
     const vv = ee.Image(ee.Algorithms.If(s1.size().gt(0), s1.median(), ee.Image.constant(0).rename('VV'))).focalMedian(30, 'circle', 'meters');
     const flood = vv.lt(WATER_DB).and(gsw.unmask(0).lt(50)).and(hnd.lt(15)).and(slopePct.lt(10)).selfMask().clip(geom).rename('FLOOD');
-    return { ndvi, rgb, fsi, rain, anom, flood, maxD: rWin.max().clip(geom), s2n: s2use.size(), s1n: s1.size(), rStart, rEnd,
+    return { ndvi, rgb, fsi, rain, anom, flood, ortu, dwn: dwUse.size(), maxD: rWin.max().clip(geom), s2n: s2use.size(), s1n: s1.size(), rStart, rEnd,
              s2son: ee.Date(ee.Algorithms.If(s2use.size().gt(0), s2use.aggregate_max('system:time_start'), 0)) };
   }
 
@@ -121,6 +128,11 @@ function kur(ee) {
     const d = img.reduceRegion({ reducer: ee.Reducer.mean(), geometry: geom, scale, maxPixels: 1e10, bestEffort: true, tileScale: 4 });
     return ee.Number(ee.Algorithms.If(d.size().gt(0), d.values().get(0), null));
   }
+  // Sınıf → piksel sayısı (alan payı istemcide hesaplanır)
+  function sinifSayim(img, scale) {
+    const d = img.reduceRegion({ reducer: ee.Reducer.frequencyHistogram(), geometry: geom, scale, maxPixels: 1e10, bestEffort: true, tileScale: 4 });
+    return ee.Dictionary(ee.Algorithms.If(d.size().gt(0), d.values().get(0), ee.Dictionary({})));
+  }
   function areaKm2(mask, scale) {
     const d = mask.selfMask().multiply(ee.Image.pixelArea()).reduceRegion({ reducer: ee.Reducer.sum(), geometry: geom, scale, maxPixels: 1e10, bestEffort: true, tileScale: 4 });
     return ee.Number(ee.Algorithms.If(d.size().gt(0), d.values().get(0), 0)).divide(1e6);
@@ -140,6 +152,8 @@ function kur(ee) {
       { id: 'uydu', ad: 'Uydu görüntüsü (Sentinel-2, gerçek renk)', grup: 'Görüntü', img: cur.rgb, vis: { min: 0, max: 3000, gamma: 1.2 }, lejant: null },
       { id: 'ndvi', ad: 'Bitki örtüsü (NDVI)', grup: 'Bitki örtüsü', img: cur.ndvi, vis: { min: 0, max: 0.8, palette: PAL.ndvi }, lejant: { min: 0, max: 0.8, palette: PAL.ndvi, birim: '' } },
       { id: 'dndvi', ad: 'Bitki örtüsü değişimi (önceki döneme göre)', grup: 'Bitki örtüsü', img: dndvi, vis: { min: -0.2, max: 0.2, palette: PAL.dndvi }, lejant: { min: -0.2, max: 0.2, palette: PAL.dndvi, birim: ' NDVI' } },
+      { id: 'ortu', ad: 'Arazi örtüsü (Dynamic World, dönemin baskın sınıfı)', grup: 'Arazi örtüsü', img: cur.ortu, vis: { min: 0, max: 8, palette: PAL.dw },
+        lejant: { siniflar: DW_SINIF.map((etiket, i) => ({ renk: PAL.dw[i], etiket })), birim: '' } },
       { id: 'erozyon', ad: 'Potansiyel toprak kaybı (RUSLE, güncel bitki örtüsüyle)', grup: 'Erozyon', img: Asinif, vis: { min: 0, max: 5, palette: PAL.eroz },
         lejant: { birim: ' t/ha/yıl', siniflar: PAL.eroz.map((renk, i) => ({ renk, etiket: i === 0 ? '< ' + EROZ_SINIR[0] : (i === EROZ_SINIR.length ? '> ' + EROZ_SINIR[i - 1] : EROZ_SINIR[i - 1] + '–' + EROZ_SINIR[i]) })) } },
       { id: 'yagis', ad: 'Yağış toplamı (son ' + gun + ' gün)', grup: 'Yağış', img: cur.rain, vis: { min: 0, max: 150, palette: PAL.rain }, lejant: { min: 0, max: 150, palette: PAL.rain, birim: ' mm' } },
@@ -161,7 +175,8 @@ function kur(ee) {
       gfs_calisma: ee.Date(ew.latest).format('YYYY-MM-dd HH:mm'), alan_km2: geom.area(1000).divide(1e6),
       // seçili katman kartı için ek özetler
       ndvi_seyrek_km2: areaKm2(cur.ndvi.lt(0.3), 300), dndvi_azalan_km2: areaKm2(dndvi.lte(-0.05), 300), dndvi_artan_km2: areaKm2(dndvi.gte(0.05), 300),
-      fsi_yuksek_km2: areaKm2(cur.fsi.gte(0.6), 300), baski: mean(ew.press, 1000)
+      fsi_yuksek_km2: areaKm2(cur.fsi.gte(0.6), 300), baski: mean(ew.press, 1000),
+      ortu: sinifSayim(cur.ortu, 100), ortu_once: sinifSayim(prev.ortu, 100), dwn: cur.dwn
     });
     return { katmanlar, sayilar };
   }

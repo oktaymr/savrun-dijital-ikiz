@@ -233,3 +233,6 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(62, 142, 126, .25);
 .prose p { margin: 0 0 .8em; }
 .prose ol { margin-bottom: .8em; }
 .kart-donem { font: 500 .72rem/1 Inter, sans-serif; color: var(--mute); background: var(--line); border-radius: 999px; padding: 3px 8px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+#katmanKart .rows .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+#katmanKart .deger { text-align: right; }
+#katmanKart .fark { font-size: .8rem; margin-left: 4px; white-space: nowrap; color: var(--mute); font-weight: 500; }
