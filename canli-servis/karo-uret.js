@@ -42,9 +42,12 @@ function karolar(bbox) {
   return out;
 }
 
-async function karoIndir(sablon, z, x, y, hedef) {
+// GEE karo hatası geçici mi? (yoğunluk, zaman aşımı, kota/eşzamanlılık sınırı) – öyleyse tekrar denenir
+const GECICI = /timed? ?out|too many|concurrent|capacity|memory|rate|quota|unavailable|internal|try again|deadline/i;
+async function karoIndir(sablon, z, x, y, hedef, kayit) {
   const url = sablon.replace('{z}', z).replace('{x}', x).replace('{y}', y);
-  for (let deneme = 1; deneme <= 4; deneme++) {
+  let son = 'bilinmiyor';
+  for (let deneme = 1; deneme <= 6; deneme++) {
     try {
       const headers = {};
       const tok = ee.data.getAuthToken && ee.data.getAuthToken();
@@ -56,26 +59,38 @@ async function karoIndir(sablon, z, x, y, hedef) {
         fs.writeFileSync(hedef, buf);
         return true;
       }
-      if (r.status === 400 || r.status === 404) return false;               // kalıcı hata: tekrar deneme
-    } catch (e) { /* ağ hatası: tekrar dene */ }
-    await bekle(1500 * deneme);
+      const metin = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160);
+      son = r.status + (metin ? ' ' + metin : '');
+      if (r.status === 404 || (r.status === 400 && !GECICI.test(metin))) break;   // kalıcı hata: tekrar deneme
+    } catch (e) { son = 'ağ: ' + (e.message || e); }
+    await bekle(Math.min(20000, 2000 * 2 ** (deneme - 1)) * (0.75 + Math.random() / 2));
   }
+  if (kayit) { const k = son.slice(0, 3); kayit[k] = (kayit[k] || 0) + 1; if (!kayit.ornek) kayit.ornek = son; }
   return false;
 }
 
 async function havuz(isler, n) {
-  let i = 0, basari = 0, hata = 0;
+  let i = 0; const kalan = [];
   await Promise.all(Array.from({ length: n }, async () => {
-    while (i < isler.length) { const is = isler[i++]; (await is()) ? basari++ : hata++; }
+    while (i < isler.length) { const is = isler[i++]; if (!(await is())) kalan.push(is); }
   }));
-  return { basari, hata };
+  return kalan;
 }
 
 async function katmanUret(k, klasor, liste) {
   const sablon = await harita(k.img, k.vis);
-  const sonuc = await havuz(liste.map(([z, x, y]) => () => karoIndir(sablon, z, x, y, path.join(CIKTI, 'canli', klasor, String(z), String(x), y + '.png'))), ESZAMANLI);
-  console.log(`  ${klasor}: ${sonuc.basari} karo` + (sonuc.hata ? `, ${sonuc.hata} başarısız` : ''));
-  return sonuc;
+  const kayit = {};
+  const isler = liste.map(([z, x, y]) => () => karoIndir(sablon, z, x, y, path.join(CIKTI, 'canli', klasor, String(z), String(x), y + '.png'), kayit));
+  let kalan = await havuz(isler, ESZAMANLI);
+  if (kalan.length) {                                       // ikinci tur: başarısız karolar düşük eşzamanlılıkla yeniden
+    await bekle(5000);
+    for (const key of Object.keys(kayit)) delete kayit[key];
+    kalan = await havuz(kalan, 4);
+  }
+  const basari = isler.length - kalan.length;
+  const ayrinti = kalan.length ? ` (${Object.entries(kayit).filter(([a]) => a !== 'ornek').map(([a, b]) => a + '×' + b).join(', ')}; örnek: ${kayit.ornek})` : '';
+  console.log(`  ${klasor}: ${basari} karo` + (kalan.length ? `, ${kalan.length} başarısız${ayrinti}` : ''));
+  return { basari, hata: kalan.length };
 }
 
 async function main() {

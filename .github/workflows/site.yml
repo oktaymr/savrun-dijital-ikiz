@@ -70,6 +70,15 @@ jobs:
           fi
           exit $DURUM
 
+      - name: Eksik karoları bir önceki üretimden tamamla
+        if: hashFiles('_yeni/canli/veri_*.json') != ''
+        run: |
+          if [ -d _karolar/canli ]; then
+            once=$(find _yeni/canli -name '*.png' | wc -l)
+            cp -rn _karolar/canli/. _yeni/canli/
+            echo "Karo: yeni üretim $once, eksikler önceki üretimden tamamlandı → $(find _yeni/canli -name '*.png' | wc -l)"
+          fi
+
       - name: Yeni katmanları sakla (karolar dalı, yalnızca son sürüm)
         if: hashFiles('_yeni/canli/veri_*.json') != ''
         env:
