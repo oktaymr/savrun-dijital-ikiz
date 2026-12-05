@@ -225,3 +225,10 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px;
 input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); box-shadow: 0 2px 6px rgba(31, 58, 52, .2); cursor: pointer; }
 input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: #dde9e4; }
 input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(62, 142, 126, .25); }
+
+.fig-gap { margin: 18px 0; }
+#neden-savrun + .split { margin-bottom: 8px; grid-template-columns: 1.3fr 1fr; }
+@media (max-width: 900px) { #neden-savrun + .split { grid-template-columns: 1fr; } }
+#neden-savrun + .split .fig img { max-height: none; width: 100%; }
+.prose p { margin: 0 0 .8em; }
+.prose ol { margin-bottom: .8em; }
