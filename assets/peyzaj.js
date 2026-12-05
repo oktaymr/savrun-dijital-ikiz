@@ -44,13 +44,32 @@
         <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(t.ortu)}
         <p>${TANIM[t.no] || ''}</p><p class="note">Landform: ${lf}</p><p class="note">S5 aday alanı (yaklaşık): ${nbs}</p>`;
     };
+    const mudHtml = (a) => {
+      const m = Object.entries(a.s5_ha || {}).filter(([, x]) => x >= 1).sort((x, y) => y[1] - x[1]).map(([k, x]) => `${esc(k)} ${sayi(x, 0)} ha`).join(' · ');
+      return m || '—';
+    };
     const alanHtml = (a) => {
       const t = oz.tipler[a.tip - 1];
-      return `<p class="kod">${esc(a.kod)} · ${esc(a.konum)} havza</p><h3><span class="sw" style="background:${t.renk}"></span>${esc(a.ad)}</h3>
+      return `<p class="kod">${esc(a.kod)} · ${esc(a.yer || a.konum)}</p><h3><span class="pz-no" style="--r:${t.renk}">${a.kod.replace('KA-', '')}</span>${esc(a.ad)}</h3>
         <dl><dt>Karakter tipi</dt><dd>${esc(t.kisa)}</dd><dt>Alan</dt><dd>${sayi(a.alan_km2)} km²</dd>
-        <dt>Yükselti (%5–%95)</dt><dd>${sayi(a.yukselti[0], 0)}–${sayi(a.yukselti[2], 0)} m</dd><dt>Ortalama eğim</dt><dd>${sayi(a.egim_ort)}°</dd></dl>
-        <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(a.ortu)}<p>${TANIM[a.tip] || ''}</p>`;
+        <dt>Yükselti (%5–%95)</dt><dd>${sayi(a.yukselti[0], 0)}–${sayi(a.yukselti[2], 0)} m</dd><dt>Ortalama eğim</dt><dd>${sayi(a.egim_ort)}°</dd>
+        ${a.vq ? `<dt>Görsel kalite S0 → S5</dt><dd>${sayi(a.vq[0], 2)} → ${sayi(a.vq[1], 2)}</dd><dt>Yerleşimlerden görünen</dt><dd>%${sayi(a.gorunur, 0)}</dd>` : ''}</dl>
+        <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(a.ortu)}<p>${esc(a.tanim || TANIM[a.tip] || '')}</p>
+        ${a.mudahale ? `<p class="note"><b>Senaryo (S5):</b> ${esc(a.mudahale)}</p>` : ''}<p class="note">S5 müdahale alanı (yaklaşık): ${mudHtml(a)}</p>`;
     };
+    // alan kartları
+    const alanKart = $('#pzAlanlar');
+    const sirali = oz.alanlar.slice().sort((x, y) => +x.kod.slice(3) - +y.kod.slice(3));
+    alanKart.innerHTML = sirali.map((a) => {
+      const t = oz.tipler[a.tip - 1];
+      const ana = Object.entries(a.ortu).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k, v]) => `${esc(k)} %${sayi(v, 0)}`).join(', ');
+      return `<button class="pz-alan" data-kod="${a.kod}">
+        <span class="pz-alan-bas"><span class="pz-no" style="--r:${t.renk}">${a.kod.replace('KA-', '')}</span><span><b>${esc(a.ad)}</b><small>${esc(a.yer || a.konum)} · ${esc(t.kisa)}</small></span></span>
+        <span class="pz-alan-sayi">${sayi(a.alan_km2)} km² · ${sayi(a.yukselti[0], 0)}–${sayi(a.yukselti[2], 0)} m · eğim ${sayi(a.egim_ort, 0)}° · ${ana}</span>
+        <span class="pz-alan-tanim">${esc(a.tanim || '')}</span>
+        ${a.mudahale ? `<span class="pz-alan-mud"><b>S5:</b> ${esc(a.mudahale)}</span>` : ''}
+      </button>`;
+    }).join('');
     // tip kartları
     const kartlar = $('#pzTipler');
     kartlar.innerHTML = oz.tipler.map((t) => `<button class="pz-tip" data-tip="${t.no}"><b><span class="sw" style="background:${t.renk}"></span>${t.no}. ${esc(t.kisa)}</b><small>${sayi(t.alan_km2, 0)} km² · ${sayi(t.yukselti[1], 0)} m · eğim ${sayi(t.egim_ort, 0)}°</small></button>`).join('');
@@ -85,6 +104,17 @@
       segAyarla(b.dataset.pz); vurgula(null);
       if (b.dataset.pz === 'alan') { map.removeLayer(tipKatman); alanKatman.addTo(map); } else { map.removeLayer(alanKatman); tipKatman.addTo(map); }
     }));
+    function alanSec(kod) {
+      alanKart.querySelectorAll('.pz-alan').forEach((b) => b.classList.toggle('is-on', b.dataset.kod === kod));
+    }
+    alanKart.querySelectorAll('.pz-alan').forEach((b) => b.addEventListener('click', () => {
+      const kod = b.dataset.kod; const a = oz.alanlar.find((x) => x.kod === kod);
+      if (!map.hasLayer(alanKatman)) { map.removeLayer(tipKatman); alanKatman.addTo(map); segAyarla('alan'); }
+      alanKatman.eachLayer((l) => { if (l.feature.properties.kod === kod) { vurgula(l); map.fitBounds(l.getBounds(), { padding: [20, 20], maxZoom: 12 }); } });
+      detay.innerHTML = alanHtml(a); kartSec(a.tip); alanSec(kod);
+      $('#pzMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+    alanKatman.eachLayer((l) => l.on('click', () => alanSec(l.feature.properties.kod)));
     detay.innerHTML = tipHtml(oz.tipler[5]); kartSec(6);
     new ResizeObserver(() => map.invalidateSize()).observe($('#pzMap'));
   }
