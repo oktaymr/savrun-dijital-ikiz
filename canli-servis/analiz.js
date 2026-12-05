@@ -158,7 +158,10 @@ function kur(ee) {
       f24: mean(ew.f24, 5000), f48: mean(ew.f48, 5000), f72: mean(ew.f72, 5000), nem: mean(ew.wet, 5000), nem_n: ew.wetN,
       s2n: cur.s2n, s1n: cur.s1n, s2_son: cur.s2son.format('YYYY-MM-dd'),
       yagis_bas: cur.rStart.format('YYYY-MM-dd'), yagis_son: cur.rEnd.advance(-1, 'day').format('YYYY-MM-dd'),
-      gfs_calisma: ee.Date(ew.latest).format('YYYY-MM-dd HH:mm'), alan_km2: geom.area(1000).divide(1e6)
+      gfs_calisma: ee.Date(ew.latest).format('YYYY-MM-dd HH:mm'), alan_km2: geom.area(1000).divide(1e6),
+      // seçili katman kartı için ek özetler
+      ndvi_seyrek_km2: areaKm2(cur.ndvi.lt(0.3), 300), dndvi_azalan_km2: areaKm2(dndvi.lte(-0.05), 300), dndvi_artan_km2: areaKm2(dndvi.gte(0.05), 300),
+      fsi_yuksek_km2: areaKm2(cur.fsi.gte(0.6), 300), baski: mean(ew.press, 1000)
     });
     return { katmanlar, sayilar };
   }

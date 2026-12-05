@@ -118,7 +118,7 @@
     katmanlariCiz(v.katmanlar || []);
     kpiCiz(v.sayilar, v.gun);
     uyariCiz(v.uyari, v.sayilar);
-    erozyonCiz(v.sayilar);
+    katmanKartCiz();
     tazelikCiz(v, saat);
     const notlar = [];
     if (v.demo) notlar.push('<b>Deneme modu:</b> servis Earth Engine’e bağlanmadan çalışıyor; sayılar rastgele örnektir ve harita katmanı üretilmez.');
@@ -151,6 +151,7 @@
     if (C.katman) { C.map.removeLayer(C.katman); C.katman = null; }
     const k = C.byId && C.byId[C.aktif];
     lejantCiz(k);
+    katmanKartCiz();
     if (!k || !k.url) return;
     C.hataKaro = 0;
     C.katman = L.tileLayer(karoUrl(k), karoAyar({ opacity: C.opak, zIndex: 400 }))
@@ -211,25 +212,59 @@
       <div class="lvl"><div class="badge lv${u.seviye}">${u.seviye}</div><div><div class="lvl-name">${esc(u.ad)}</div><div class="small">${aciklama}</div></div></div>
       <div class="rows">
         <div><span>72 s tahmini yağış (GFS)</span><b>${num(s.f72, 0)} mm</b></div>
-        <div><span>Toprak nemi (SMAP, üst katman)</span><b>${s.nem_n > 0 ? num(s.nem, 2) : '—'}</b></div>
+        <div><span>Toprak nemi (SMAP, kök bölgesi)</span><b>${s.nem_n > 0 ? num(s.nem, 2) : '—'}</b></div>
         <div><span>Taşkın duyarlılığı (FSI ort.)</span><b>${num(s.fsi, 2)}</b></div>
         <div><span>Eşikler (mm)</span><b>${num(e.izleme, 0)} · ${num(e.hazirlik, 0)} · ${num(e.yuksek, 0)}</b></div>
       </div>
       ${u.neden && u.neden.length ? `<p class="note">Düzeyi artıran: ${u.neden.map(esc).join(', ')}.</p>` : ''}
       <p class="note">Araştırma göstergesidir, resmî uyarı değildir. Resmî uyarılar: MGM ve AFAD.</p>`;
   }
-  function erozyonCiz(s) {
-    const el = $('#erozyonKart');
+  // Sağdaki bilgi kartı seçili katmana ve döneme göre değişir (katman veya dönem değişince yeniden çizilir)
+  function notrDegisim(simdi, once, d, birim) {
+    if (simdi == null || once == null) return '<span class="flat">önceki dönem verisi yok</span>';
+    const fark = simdi - once;
+    if (Math.abs(fark) < Math.pow(10, -d) / 2) return '<span class="flat">değişmedi</span>';
+    return `<b>${fark > 0 ? '▲ +' : '▼ −'}${num(Math.abs(fark), d)}${birim}</b>`;
+  }
+  function katmanKartCiz() {
+    const el = $('#katmanKart');
     if (!el) return;
-    if (!s || s.erozyon == null) { el.innerHTML = '<h3>Toprak kaybı</h3><p class="muted">Bu dönem için henüz hesaplanmadı; bir sonraki gece güncellemesinde eklenecek.</p>'; return; }
-    const pay = s.alan_km2 ? 100 * (s.erozyon_yuksek_km2 || 0) / s.alan_km2 : null;
-    el.innerHTML = `<h3>Toprak kaybı (erozyon)</h3>
-      <div class="rows">
-        <div><span>Ortalama potansiyel kayıp</span><b>${num(s.erozyon, 1)} t/ha/yıl</b></div>
-        <div><span>Önceki döneme göre</span>${degisim(s.erozyon, s.erozyon_once, 1, ' t/ha', true)}</div>
-        <div><span>10 t/ha/yıl üzeri alan</span><b>${num(s.erozyon_yuksek_km2, 0)} km²${pay == null ? '' : ' (%' + num(pay, 0) + ')'}</b></div>
-      </div>
-      <p class="note">RUSLE ile, bugünkü bitki örtüsüne (Sentinel-2) göre hesaplanır; yağış, toprak ve eğim uzun dönemlidir. Koruma uygulaması (P) hesaba katılmaz, ölçülmüş kayıp değil göreli bir tahmindir.</p>`;
+    const v = C.veri || {}, s = v.sayilar || {}, gun = v.gun || C.gun, id = C.aktif;
+    const k = C.byId && C.byId[id];
+    const tarih = (t) => { const d = new Date(String(t) + 'T00:00:00'); return isNaN(d) ? '—' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }); };
+    const km = (x) => x == null ? null : num(x, x < 10 ? 1 : 0) + ' km²' + (s.alan_km2 ? ' (%' + num(100 * x / s.alan_km2, x / s.alan_km2 < 0.1 ? 1 : 0) + ')' : '');
+    const yagisAralik = s.yagis_bas ? `${kisaTarih(s.yagis_bas)} – ${kisaTarih(s.yagis_son)}` : `son ${gun} gün`;
+    const KART = {
+      uydu: { b: 'Uydu görüntüsü', r: [['Son Sentinel-2 görüntüsü', tarih(s.s2_son)], ['Kullanılan optik görüntü', num(s.s2n, 0)], ['Dönem', 'son ' + gun + ' gün']],
+        n: 'Seçilen dönemdeki Sentinel-2 görüntülerinin bulut ve gölgeden arındırılmış piksellerinin ortancasıyla oluşturulan gerçek renkli bileşimdir.' },
+      ndvi: { b: 'Bitki örtüsü (NDVI)', r: [['Ortalama NDVI', num(s.ndvi, 2)], ['Önceki döneme göre', degisim(s.ndvi, s.ndvi_once, 2, '', false)], ['Seyrek örtü (NDVI < 0,3)', km(s.ndvi_seyrek_km2)]],
+        n: 'NDVI 0–1 arasındadır: 0,3’ün altı seyrek örtü veya çıplak toprak, 0,6’nın üstü yoğun bitki örtüsüdür. Değer mevsime göre doğal olarak değişir.' },
+      dndvi: { b: 'Bitki örtüsü değişimi', r: [['Ortalama değişim', s.ndvi != null && s.ndvi_once != null ? notrDegisim(s.ndvi, s.ndvi_once, 2, ' NDVI') : '—'],
+          ['Bu dönem / önceki dönem', `${num(s.ndvi, 2)} / ${num(s.ndvi_once, 2)}`], ['Belirgin azalma (≤ −0,05)', km(s.dndvi_azalan_km2)], ['Belirgin artış (≥ +0,05)', km(s.dndvi_artan_km2)]],
+        n: `Son ${gun} gün, önceki ${gun} günle karşılaştırılır. Kırmızı alanlarda bitki örtüsü azalmış (hasat, kuruma, yangın, toprak işleme), yeşil alanlarda artmıştır (yeni ürün, yağış sonrası canlanma).` },
+      erozyon: { b: 'Toprak kaybı (erozyon)', r: [['Ortalama potansiyel kayıp', s.erozyon == null ? '—' : num(s.erozyon, 1) + ' t/ha/yıl'], ['Önceki döneme göre', degisim(s.erozyon, s.erozyon_once, 1, ' t/ha', true)],
+          ['10 t/ha/yıl üzeri alan', km(s.erozyon_yuksek_km2)]],
+        n: 'RUSLE ile, bugünkü bitki örtüsüne (Sentinel-2) göre hesaplanır; yağış, toprak ve eğim uzun dönemlidir. Koruma uygulaması (P) hesaba katılmaz, ölçülmüş kayıp değil göreli bir tahmindir.' },
+      yagis: { b: 'Yağış toplamı', r: [['Alan ortalaması', num(s.yagis, 0) + ' mm'], ['Tarih aralığı', yagisAralik], ['Önceki döneme göre', notrDegisim(s.yagis, s.yagis_once, 0, ' mm')], ['En yüksek günlük yağış (ort.)', num(s.en_yuksek_gunluk, 0) + ' mm']],
+        n: 'CHIRPS günlük yağışı GEE’ye yaklaşık 1–2 ay gecikmeyle eklenir; bu nedenle pencere, verinin bittiği tarihe göre kaydırılır ve gerçek tarih aralığı gösterilir.' },
+      anomali: { b: 'Yağış anomalisi', r: [['Normale göre', s.anomali == null ? '—' : `<b>${s.anomali >= 0 ? '%' + num(s.anomali, 0) + ' fazla' : '%' + num(-s.anomali, 0) + ' az'}</b>`], ['Dönem yağışı', num(s.yagis, 0) + ' mm'], ['Tarih aralığı', yagisAralik]],
+        n: 'Normal, aynı takvim aralığının uzun dönem (CHIRPS) ortalamasıdır. Kahverengi alanlar normalden kurak, yeşil-mavi alanlar normalden yağışlıdır.' },
+      su: { b: 'Olası geçici su alanı', r: [['Su gibi görünen alan', km(s.su_km2)], ['Kullanılan radar görüntüsü', num(s.s1n, 0)], ['Dönem', 'son ' + gun + ' gün']],
+        n: 'Sentinel-1 radarında su gibi görünen, ancak kalıcı su yüzeyi olmayan düz ve alçak alanlardır. Islak toprak, gölge ve düz yüzeyler yanlış alarm verebilir; saha bilgisiyle doğrulanmalıdır.' },
+      fsi: { b: 'Taşkın duyarlılığı (FSI)', r: [['Ortalama FSI', num(s.fsi, 2)], ['Yüksek duyarlılık (FSI ≥ 0,6)', km(s.fsi_yuksek_km2)], ['Aşırı yağış (P95, günlük)', s.p95 == null ? '—' : num(s.p95, 0) + ' mm']],
+        n: 'Topoğrafik ıslaklık, aşırı yağış, drenaja yükseklik, eğri numarası ve bitki örtüsü eksikliğinin AHS ağırlıklı birleşimidir (0–1). Yalnızca bitki örtüsü bileşeni güncel olduğundan dönemle az değişir.' },
+      baski: { b: 'Beklenen taşkın baskısı (72 saat)', r: [['Uyarı düzeyi', v.uyari ? `<b>${num(v.uyari.seviye, 0)} · ${esc(v.uyari.ad)}</b>` : '—'], ['72 s tahmini yağış (GFS)', num(s.f72, 0) + ' mm'],
+          ['Ortalama baskı (0–1)', s.baski == null ? null : num(s.baski, 2)], ['Toprak nemi (SMAP, kök bölgesi)', s.nem_n > 0 ? num(s.nem, 2) : '—']],
+        n: 'Taşkın duyarlılığı, 72 saatlik tahmini yağışın en yüksek eşiğe oranı ve toprak nemiyle çarpılarak bulunur; yağış beklenmiyorsa baskı sıfıra yakındır.' },
+      tahmin: { b: '72 saatlik yağış tahmini', r: [['İlk 24 saat', num(s.f24, 0) + ' mm'], ['İlk 48 saat', num(s.f48, 0) + ' mm'], ['72 saat toplamı', num(s.f72, 0) + ' mm'], ['GFS çalışması', s.gfs_calisma ? esc(s.gfs_calisma) + ' UTC' : '—']],
+        n: 'NOAA GFS tahmininin alt havza ortalamasıdır. Yaklaşık 28 km çözünürlüğü yerel sağanakları temsil etmez; resmî tahminler için MGM’yi izleyin.' }
+    };
+    const kart = KART[id];
+    if (!kart) { el.innerHTML = `<h3>${esc(k ? k.ad : 'Katman')}</h3><p class="muted">Bu katman için özet bilgi yok.</p>`; return; }
+    if (!v.sayilar) { el.innerHTML = `<h3>${kart.b}</h3><p class="muted">Özet sayılar bu dönem için hesaplanamadı; harita yine de günceldir.</p>`; return; }
+    const satirlar = kart.r.filter((r) => r[1] != null).map(([a, b]) => `<div><span>${a}</span>${/^<(b|span)/.test(b) ? b : '<b>' + b + '</b>'}</div>`).join('');
+    const etiket = id === 'tahmin' || id === 'baski' ? 'önümüzdeki 72 saat' : 'son ' + gun + ' gün';
+    el.innerHTML = `<h3>${kart.b} <span class="kart-donem">${etiket}</span></h3><div class="rows">${satirlar}</div><p class="note">${kart.n}</p>`;
   }
   function tazelikCiz(v, saat) {
     const s = v.sayilar || {};
