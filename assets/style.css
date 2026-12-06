@@ -287,13 +287,3 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(62, 142, 126, .25);
 .pz-alan-sayi { font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .pz-alan-tanim { font-size: .86rem; line-height: 1.5; }
 .pz-alan-mud { font-size: .8rem; color: var(--primary-2); background: var(--mint); border-radius: 10px; padding: 6px 9px; }
-/* Alt havza seçici (Canlı izleme ve Peyzaj) */
-.havza-secici { margin-top: 12px; }
-.havza-secici .havza-pill select { max-width: min(78vw, 420px); }
-.havza-secici .havza-bilgi { margin: 6px 0 0; font-size: .82rem; }
-.pz-secici { margin: 4px 0 14px; }
-.pz-kapsam { max-width: 1000px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; }
-.leaflet-tooltip.havza-ipucu { font: 500 12px/1.3 Inter, sans-serif; }
-.leaflet-tooltip.pz-kesit-etiket { border-color: #c0392b; color: #c0392b; }
-.pz-konum-not { align-self: start; }
-#pzGorsel .sw { width: 10px; height: 10px; vertical-align: -1px; }

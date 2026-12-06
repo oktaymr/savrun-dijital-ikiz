@@ -22,13 +22,11 @@ const PAL = {                                                           // yumu�
 const DW_SINIF = ['Su', 'Ağaç', 'Çayır / mera', 'Sulak alan bitkisi', 'Tarım', 'Çalılık', 'Yerleşim', 'Çıplak alan', 'Kar / buz'];
 const EROZ_SINIR = [2, 5, 10, 20, 50];                                // t/ha/yıl sınıf sınırları (harita ve lejant)
 
-// secenek.kapsam = 'ceyhan' → hesap alanı, makro taramadaki tüm Ceyhan alt havzalarının (HydroSHEDS düzey 9) birleşimidir
-function kur(ee, secenek = {}) {
+function kur(ee) {
   const lev6 = ee.FeatureCollection('WWF/HydroSHEDS/v1/Basins/hybas_6');
   const lev9 = ee.FeatureCollection('WWF/HydroSHEDS/v1/Basins/hybas_9');
   const ceyhanGeom = lev6.filterBounds(ee.Geometry.Point([36.10, 37.37])).geometry();
-  const altHavzalar = lev9.filterBounds(ceyhanGeom);                    // GEE makro tarama ile aynı seçim (116 alt havza)
-  const geom = secenek.kapsam === 'ceyhan' ? altHavzalar.geometry() : lev9.filterBounds(ee.Geometry.Point([36.12, 37.52])).geometry();
+  const geom = lev9.filterBounds(ee.Geometry.Point([36.12, 37.52])).geometry();
   const dem = ee.Image('USGS/SRTMGL1_003');
   const slopeRad = ee.Terrain.slope(dem).multiply(Math.PI / 180);
   const slopePct = slopeRad.tan().multiply(100);
@@ -182,35 +180,10 @@ function kur(ee, secenek = {}) {
       fsi_yuksek_km2: areaKm2(cur.fsi.gte(0.6), 300), baski: mean(ew.press, 1000),
       ortu: sinifSayim(cur.ortu, 100), ortu_once: sinifSayim(prev.ortu, 100), dwn: cur.dwn
     });
-    return { katmanlar, sayilar, goruntu: { cur, prev, ew, dndvi, A, Aonce } };
+    return { katmanlar, sayilar };
   }
 
-  // Alt havza başına özet sayılar (Ceyhan kapsamı): canli() ile aynı görüntülerden, reduceRegions ile.
-  // Ölçekler canli() ile aynıdır; alan payları (0/1 maskelerin ortalaması) alt havza alanıyla çarpılarak km²'ye çevrilir.
-  function havzaSayilari(gor, fc) {
-    const { cur, prev, ew, dndvi, A, Aonce } = gor;
-    const b01 = (m, ad) => m.unmask(0).gt(0).rename(ad);
-    const ince = ee.Image.cat([
-      cur.ndvi.rename('ndvi'), prev.ndvi.rename('ndvi_once'), cur.fsi.rename('fsi'), A.rename('erozyon'), Aonce.rename('erozyon_once'), ew.press.rename('baski'),
-      b01(cur.ndvi.lt(0.3).selfMask(), 'p_seyrek'), b01(dndvi.lte(-0.05).selfMask(), 'p_azalan'), b01(dndvi.gte(0.05).selfMask(), 'p_artan'),
-      b01(cur.fsi.gte(0.6).selfMask(), 'p_fsi'), b01(A.gte(10).selfMask(), 'p_eroz'), b01(cur.flood, 'p_su')]);
-    const kaba = ee.Image.cat([cur.rain.rename('yagis'), prev.rain.rename('yagis_once'), cur.anom.rename('anomali'), cur.maxD.rename('en_yuksek_gunluk'), P95.rename('p95'),
-      ew.f24.rename('f24'), ew.f48.rename('f48'), ew.f72.rename('f72'), ew.wet.rename('nem')]);
-    const fcA = fc.map((f) => ee.Feature(f.geometry(), { id: f.get('HYBAS_ID'), alan_km2: f.geometry().area(1000).divide(1e6) }));
-    const r1 = ince.reduceRegions({ collection: fcA, reducer: ee.Reducer.mean(), scale: 300, tileScale: 4 });
-    const r2 = kaba.reduceRegions({ collection: fcA, reducer: ee.Reducer.mean(), scale: 5000, tileScale: 2 });
-    // tek bantlı görüntüde özellik adı indirgeyicinin çıktı adıdır: setOutputs ile 'ortu' / 'ortu_once' yapılır
-    const r3 = cur.ortu.reduceRegions({ collection: fcA, reducer: ee.Reducer.frequencyHistogram().setOutputs(['ortu']), scale: 300, tileScale: 4 });
-    const r4 = prev.ortu.reduceRegions({ collection: fcA, reducer: ee.Reducer.frequencyHistogram().setOutputs(['ortu_once']), scale: 300, tileScale: 4 });
-    const al = (r) => r.map((f) => ee.Feature(null, f.toDictionary()));          // geometrisiz: yalnızca sayılar indirilir
-    return ee.Dictionary({
-      a: al(r1), b: al(r2), c: al(r3), d: al(r4),
-      ortak: { nem_n: ew.wetN, s2n: cur.s2n, s1n: cur.s1n, dwn: cur.dwn, s2_son: cur.s2son.format('YYYY-MM-dd'), yagis_bas: cur.rStart.format('YYYY-MM-dd'),
-               yagis_son: cur.rEnd.advance(-1, 'day').format('YYYY-MM-dd'), gfs_calisma: ee.Date(ew.latest).format('YYYY-MM-dd HH:mm') }
-    });
-  }
-
-  return { canli, geom, altHavzalar, havzaSayilari };
+  return { canli, geom };
 }
 
 // GEE v18 erken uyarı seviye kuralı: 72 s yağış eşikleri + nem ≥ 0,70 ve FSI ≥ 0,60 için birer seviye artış (en çok 3)
