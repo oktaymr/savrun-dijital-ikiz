@@ -76,7 +76,7 @@
     $('#pzLegend').innerHTML = oz.tipler.map((t) => `<span><i class="sw" style="background:${t.renk}"></i>${esc(t.kisa)}</span>`).join('');
 
     if (typeof L === 'undefined') { detay.innerHTML = '<p class="note">Harita kütüphanesi yüklenemedi.</p>'; return; }
-    const map = L.map('pzMap', { scrollWheelZoom: false });
+    const map = L.map('pzMap', { scrollWheelZoom: true, wheelPxPerZoomLevel: 90, zoomSnap: 0.5, zoomDelta: 0.5 });
     const gri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri, HERE, Garmin, © OpenStreetMap katkıcıları' }).addTo(map);
     const uydu = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri, Maxar' });
     let secili = null;
