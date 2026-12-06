@@ -17,6 +17,8 @@
     7: 'Kadirli kenti ve yakın çevresi. Yapılaşma baskın; senaryoların etkisi kent kenarındaki akarsu koridoruyla sınırlıdır.',
   };
   const ORTU_RENK = { 'ağaç': '#3e7d3a', 'çalı': '#a7b65c', 'çayır/mera': '#cfd97a', 'tarım': '#e8c25a', 'yapılaşma': '#c0392b', 'çıplak/seyrek': '#bfb5a3', 'su': '#3b7dc4' };
+  const TOPRAK_RENK = { 'Kahverengi Orman': '#86b9d6', 'Alüvyal': '#9b9fdb', 'Kırmızı Akdeniz': '#d9725f', 'Kireçsiz Kahverengi Orman': '#93c18c', 'Kolüvyal': '#a39d92',
+    'Kireçsiz Kahverengi': '#eea04e', 'Kırmızı Kahverengi Akdeniz': '#c9cf4f', 'Kırmızı Kahverengi': '#6f9a35', 'Bazaltik': '#7b5aa8', 'Yerleşim': '#e4e2dc', 'Sınıflandırılmamış (kaya, çıplak)': '#cfccc4' };
   const D = 'data/peyzaj/';
   const al = (f) => fetch(D + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
 
@@ -25,11 +27,13 @@
     .catch((e) => { const d = $('#pzDetay'); if (d) d.innerHTML = '<p class="note">Peyzaj verisi yüklenemedi (' + esc(e.message) + ').</p>'; });
 
   // ---------------- Karakter haritası
-  function ortuCubuk(ortu) {
+  function ortuCubuk(ortu, renk = ORTU_RENK) {
     const p = Object.entries(ortu).sort((a, b) => b[1] - a[1]);
-    return '<div class="pz-cubuk" aria-hidden="true">' + p.map(([k, v]) => `<span style="width:${v}%;background:${ORTU_RENK[k] || '#ccc'}" title="${esc(k)} %${sayi(v)}"></span>`).join('') + '</div>' +
+    return '<div class="pz-cubuk" aria-hidden="true">' + p.map(([k, v]) => `<span style="width:${v}%;background:${renk[k] || '#ccc'}" title="${esc(k)} %${sayi(v)}"></span>`).join('') + '</div>' +
       '<p class="note" style="margin:0 0 .6em">' + p.filter(([, v]) => v >= 3).map(([k, v]) => `${esc(k)} %${sayi(v, 0)}`).join(' · ') + '</p>';
   }
+  const toprakHtml = (x) => x.toprak ? `<p class="note" style="margin:0">Toprak (büyük toprak grubu, TUCBS)</p>${ortuCubuk(x.toprak, TOPRAK_RENK)}${x.toprak_not ? `<p class="note">${esc(x.toprak_not)}</p>` : ''}` : '';
+  const toprakKisa = (x) => x.toprak ? Object.entries(x.toprak).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${esc(k)} %${sayi(v, 0)}`).join(', ') : '';
   function harita(oz, gTip, gAlan, perf) {
     const tipVq = perf.tip_gorsel_kalite || [];
     const detay = $('#pzDetay');
@@ -41,7 +45,7 @@
         <dl><dt>Alan</dt><dd>${sayi(t.alan_km2)} km²</dd><dt>Yükselti (%5–%95)</dt><dd>${sayi(t.yukselti[0], 0)}–${sayi(t.yukselti[2], 0)} m</dd>
         <dt>Ortalama eğim</dt><dd>${sayi(t.egim_ort)}°</dd><dt>Görsel kalite S0 → S5</dt><dd>${sayi(v.s0, 2)} → ${sayi(v.s5, 2)}</dd>
         <dt>Yerleşimlerden görünen</dt><dd>%${sayi(v.gorunurluk, 0)}</dd></dl>
-        <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(t.ortu)}
+        <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(t.ortu)}${toprakHtml(t)}
         <p>${TANIM[t.no] || ''}</p><p class="note">Landform: ${lf}</p><p class="note">S5 aday alanı (yaklaşık): ${nbs}</p>`;
     };
     const mudHtml = (a) => {
@@ -54,7 +58,7 @@
         <dl><dt>Karakter tipi</dt><dd>${esc(t.kisa)}</dd><dt>Alan</dt><dd>${sayi(a.alan_km2)} km²</dd>
         <dt>Yükselti (%5–%95)</dt><dd>${sayi(a.yukselti[0], 0)}–${sayi(a.yukselti[2], 0)} m</dd><dt>Ortalama eğim</dt><dd>${sayi(a.egim_ort)}°</dd>
         ${a.vq ? `<dt>Görsel kalite S0 → S5</dt><dd>${sayi(a.vq[0], 2)} → ${sayi(a.vq[1], 2)}</dd><dt>Yerleşimlerden görünen</dt><dd>%${sayi(a.gorunur, 0)}</dd>` : ''}</dl>
-        <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(a.ortu)}<p>${esc(a.tanim || TANIM[a.tip] || '')}</p>
+        <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(a.ortu)}${toprakHtml(a)}<p>${esc(a.tanim || TANIM[a.tip] || '')}</p>
         ${a.mudahale ? `<p class="note"><b>Senaryo (S5):</b> ${esc(a.mudahale)}</p>` : ''}<p class="note">S5 müdahale alanı (yaklaşık): ${mudHtml(a)}</p>`;
     };
     // alan kartları
@@ -66,7 +70,8 @@
       return `<button class="pz-alan" data-kod="${a.kod}">
         <span class="pz-alan-bas"><span class="pz-no" style="--r:${t.renk}">${a.kod.replace('KA-', '')}</span><span><b>${esc(a.ad)}</b><small>${esc(a.yer || a.konum)} · ${esc(t.kisa)}</small></span></span>
         <span class="pz-alan-sayi">${sayi(a.alan_km2)} km² · ${sayi(a.yukselti[0], 0)}–${sayi(a.yukselti[2], 0)} m · eğim ${sayi(a.egim_ort, 0)}° · ${ana}</span>
-        <span class="pz-alan-tanim">${esc(a.tanim || '')}</span>
+        ${a.toprak ? `<span class="pz-alan-sayi">Toprak: ${toprakKisa(a)}</span>` : ''}
+        <span class="pz-alan-tanim">${esc(a.tanim || '')}${a.toprak_not ? ' ' + esc(a.toprak_not) : ''}</span>
         ${a.mudahale ? `<span class="pz-alan-mud"><b>S5:</b> ${esc(a.mudahale)}</span>` : ''}
       </button>`;
     }).join('');
