@@ -46,9 +46,8 @@ async function main() {
   const gsw = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('occurrence');
 
   // --- R (Renard & Freimund 1994; CHIRPS 2000–2024 aylık ortalamalarının toplamı)
-  const years = ee.List.sequence(2000, 2024);
-  const Pann = ee.ImageCollection.fromImages(ee.List.sequence(1, 12).map((m) => ee.ImageCollection.fromImages(years.map((y) =>
-    chirps.filter(ee.Filter.calendarRange(y, y, 'year')).filter(ee.Filter.calendarRange(m, m, 'month')).sum())).mean())).sum();
+  // Σ_ay ortalama(aylık toplam) = 2000–2024 toplam yağışı / 25 (tam yıllar için matematiksel olarak aynı; bellek dostu)
+  const Pann = chirps.filterDate('2000-01-01', '2025-01-01').filterBounds(geom.buffer(10000)).sum().divide(25);
   const R = Pann.expression('P <= 850 ? 0.0483 * pow(P, 1.61) : 587.8 - 1.219 * P + 0.004105 * P * P', { P: Pann }).rename('R');
   // --- K (EPIC, OpenLandMap; SI birimi t·ha·h·ha⁻¹·MJ⁻¹·mm⁻¹)
   const sand = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0');
