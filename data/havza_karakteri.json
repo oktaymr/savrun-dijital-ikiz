@@ -356,5 +356,88 @@
     "usle_ort_Rmfi": 1.89
    }
   }
+ },
+ "peyzaj_sdr": {
+  "not_": "InVEST SDR (S0 ve S5, pencere NDVI); karakter alanları tiplere göre toplandı. Paylar alt havza toplamına göre (%).",
+  "tipler": [
+   {
+    "no": 1,
+    "ad": "Yüksek dağ sırtları ve açık çayırlar",
+    "kisa": "Yüksek sırtlar",
+    "renk": "#b9a9c9",
+    "alan_payi": 5.5,
+    "S0_ihracat_payi": 35.9,
+    "S5_azalim_payi": 57.5,
+    "S0_ihracat_t_ha": 8.54,
+    "S5_azalim_yuzde": 63.0
+   },
+   {
+    "no": 2,
+    "ad": "Yüksek dağlık orman yamaçları",
+    "kisa": "Dağ ormanı",
+    "renk": "#2f5d3a",
+    "alan_payi": 30.9,
+    "S0_ihracat_payi": 26.6,
+    "S5_azalim_payi": 12.5,
+    "S0_ihracat_t_ha": 1.14,
+    "S5_azalim_yuzde": 18.4
+   },
+   {
+    "no": 3,
+    "ad": "Yüksek vadi ve yayla mozaiği",
+    "kisa": "Yayla mozaiği",
+    "renk": "#b5cf7f",
+    "alan_payi": 2.6,
+    "S0_ihracat_payi": 2.8,
+    "S5_azalim_payi": 0.8,
+    "S0_ihracat_t_ha": 1.4,
+    "S5_azalim_yuzde": 10.8
+   },
+   {
+    "no": 4,
+    "ad": "Alçak–orta yükseklikte ormanlık/makilik yamaçlar",
+    "kisa": "Alçak orman/maki",
+    "renk": "#4f9a8a",
+    "alan_payi": 26.3,
+    "S0_ihracat_payi": 15.3,
+    "S5_azalim_payi": 10.9,
+    "S0_ihracat_t_ha": 0.77,
+    "S5_azalim_yuzde": 27.9
+   },
+   {
+    "no": 5,
+    "ad": "Ova kenarı tepelik tarım–orman mozaiği",
+    "kisa": "Etek mozaiği",
+    "renk": "#d2a86a",
+    "alan_payi": 11.4,
+    "S0_ihracat_payi": 10.9,
+    "S5_azalim_payi": 11.7,
+    "S0_ihracat_t_ha": 1.26,
+    "S5_azalim_yuzde": 42.0
+   },
+   {
+    "no": 6,
+    "ad": "Kadirli Ovası tarım düzlüğü",
+    "kisa": "Ova tarımı",
+    "renk": "#efe0a1",
+    "alan_payi": 20.8,
+    "S0_ihracat_payi": 6.1,
+    "S5_azalim_payi": 6.3,
+    "S0_ihracat_t_ha": 0.38,
+    "S5_azalim_yuzde": 40.9
+   },
+   {
+    "no": 7,
+    "ad": "Kentsel yerleşim (Kadirli)",
+    "kisa": "Kentsel",
+    "renk": "#b2473e",
+    "alan_payi": 2.5,
+    "S0_ihracat_payi": 2.4,
+    "S5_azalim_payi": 0.3,
+    "S0_ihracat_t_ha": 1.24,
+    "S5_azalim_yuzde": 5.7
+   }
+  ],
+  "ortalama_t_ha": 1.32
  }
 }

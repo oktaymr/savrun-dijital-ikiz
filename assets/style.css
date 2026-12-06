@@ -296,3 +296,10 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(62, 142, 126, .25);
 #morfTablo td:first-child, #morfTablo th:first-child { white-space: normal; }
 #morfTablo td.okuma, #morfTablo th:last-child { text-align: left; white-space: normal; color: var(--mute); font-size: .84rem; }
 #morfTablo sub, #rTablo sub { font-size: .72em; }
+.ikiz .ikiz-k { position: relative; padding-top: 44px; }
+.ikiz .ikiz-k ol { margin: .4em 0 0; padding-left: 1.1em; font-size: .9rem; color: var(--ink-2); display: grid; gap: .35em; }
+.ikiz .ikiz-k p { font-size: .92rem; }
+.ikiz-d { position: absolute; top: 14px; left: 20px; font-size: .76rem; font-weight: 700; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; }
+.ikiz-k.ok .ikiz-d { background: var(--mint); color: var(--primary-2); }
+.ikiz-k.yol .ikiz-d { background: var(--peach); color: #8a4a1f; }
+.ikiz-k.yol { border: 1px dashed #e3b597; }

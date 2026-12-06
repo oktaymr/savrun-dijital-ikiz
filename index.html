@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
-<link rel="stylesheet" href="assets/style.css?v=20261206d">
+<link rel="stylesheet" href="assets/style.css?v=20261206e">
 </head>
 <body>
 <header class="topbar" id="topbar">
@@ -142,6 +142,7 @@
       <button class="tab" data-tab="t2" role="tab">Öncelik sıralaması</button>
       <button class="tab" data-tab="t3" role="tab">Senaryo zonları</button>
       <button class="tab" data-tab="t4" role="tab">Uygulama mimarisi</button>
+      <button class="tab" data-tab="t5" role="tab">Dijital ikiz düzeyi</button>
     </div>
     <div class="tabpane is-on" id="t1"><figure class="fig"><img src="img/is_akisi.png" alt="Kademeli karar destek iş akışı" loading="lazy"><figcaption>Makro ölçekte alt havza taraması; mikro ölçekte uygulanabilir alan, NbS ön eleme, öncelik planı ve senaryolar.</figcaption></figure></div>
     <div class="tabpane" id="t2">
@@ -162,6 +163,14 @@
     </div>
     <div class="tabpane" id="t3"><figure class="fig"><img src="img/enkesit.png" alt="Senaryo zonları kavramsal enkesit" loading="lazy"><figcaption>S1–S5 senaryolarının uygulandığı peyzaj zonları (şematik).</figcaption></figure></div>
     <div class="tabpane" id="t4"><figure class="fig"><img src="img/mimari.png" alt="Uygulama mimarisi" loading="lazy"><figcaption>Veri → hesaplama (GEE sunucusu) → arayüz → çıktılar.</figcaption></figure></div>
+    <div class="tabpane" id="t5">
+      <p class="section-lead">“Dijital ikiz” sözcüğü sık ve gevşek kullanılıyor. Kritzinger ve ark. (2018) sınıflaması, model ile gerçek sistem arasındaki veri akışına bakar. Bu çalışma bugün <b>dijital gölge + senaryo modeli</b> düzeyinde bir <b>dijital ikiz prototipidir</b>.</p>
+      <div class="cards3 ikiz">
+        <article class="card ikiz-k ok"><span class="ikiz-d">✓ Var</span><h3>1 · Dijital model</h3><p class="note">Veri elle girilir; model tek seferlik çalışır.</p><p><b>Bizde:</b> RUSLE, taşkın duyarlılığı (FSI) ve InVEST SDR ile S0–S5 senaryoları, fazlı uygulama planı.</p></article>
+        <article class="card ikiz-k ok"><span class="ikiz-d">✓ Var</span><h3>2 · Dijital gölge</h3><p class="note">Gerçek dünyadan modele otomatik ve sürekli veri akışı.</p><p><b>Bizde:</b> NDVI, arazi örtüsü, toprak kaybı, yağış, yüzey suyu ve FSI katmanları her gece Sentinel-2, CHIRPS ve diğer uydu verileriyle yenileniyor (<a href="#canli">Canlı izleme</a>).</p></article>
+        <article class="card ikiz-k yol"><span class="ikiz-d">◔ Yol haritası</span><h3>3 · Dijital ikiz</h3><p class="note">Çift yönlü: model kararları sahaya, saha sonuçları modele döner.</p><ol><li><b>Kalibrasyon:</b> DSİ akım gözlem istasyonları, Aslantaş Barajı sediman ölçümleri, Sentinel-1 taşkın haritaları.</li><li><b>Uygulama izleme:</b> NbS uygulanan parseller uydudan izlenir; <i>C</i> faktörü ve senaryolar kendiliğinden güncellenir.</li><li><b>Döngüyü kapatmak:</b> izleme sonuçlarına göre fazlar yeniden sıralanır (uyarlamalı yönetim).</li></ol></article>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -255,6 +264,12 @@
     <h4 class="pz-alt">Karakter alanları <span class="note">— haritadaki numaralar</span></h4>
     <div class="pz-alanlar" id="pzAlanlar"></div>
 
+    <h3 class="sub" id="pz-sediment">Sediment hangi peyzajdan geliyor?</h3>
+    <div class="grid2">
+      <div class="card"><h3>Karakter tiplerinin payı (%)</h3><div id="chartPzSdr" class="chart"></div><p class="note" id="pzSdrNot"></p></div>
+      <div class="card"><h3>Öne çıkanlar</h3><ul class="sdr-ozet" id="pzSdrOzet"></ul></div>
+    </div>
+
     <h3 class="sub">Gerçek arazi kesitleri</h3>
     <p class="note pz-lead">Kesitler sayısal yükselti modelinden çıkarıldı. Gövde rengi karakter tipini; alttaki iki şerit mevcut arazi örtüsünü (S0) ve bütünleşik senaryodaki müdahaleyi (S5) gösterir. Kesitin üzerinde gezinin.</p>
     <div class="pz-kesit-layout">
@@ -313,7 +328,7 @@
 </footer>
 
 <script src="assets/vendor/leaflet.js"></script>
-<script src="assets/app.js?v=20261206b"></script>
+<script src="assets/app.js?v=20261206c"></script>
 <script src="assets/canli.js?v=20261205c"></script>
 <script src="assets/peyzaj.js?v=20261206a"></script>
 </body>

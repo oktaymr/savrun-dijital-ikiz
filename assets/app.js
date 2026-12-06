@@ -94,6 +94,7 @@ async function init() {
   renderSdr();
   renderHavza();
   renderR();
+  renderPzSdr();
   renderApp();
   renderDownloads(birim.path, ozet.path);
   initMap(birim.data, sinir.data, akarsu.data);
@@ -455,6 +456,37 @@ function renderHavza() {
       `<b>${v.kurak_aylar.length} kurak ay</b> (${v.kurak_aylar.join(', ')}; Bagnouls–Gaussen, P ≤ 2T). Modifiye Fournier İndeksi ${nf(v.MFI, 0)}.`;
   };
   ciz('havza');
+}
+
+/* ---------- Peyzaj karakter tipleri × SDR */
+function renderPzSdr() {
+  const box = $('#chartPzSdr'), d = S.hk && S.hk.peyzaj_sdr;
+  if (!box) return;
+  if (!d) { box.innerHTML = '<p class="note">Veri bulunamadı (data/havza_karakteri.json).</p>'; return; }
+  const T = d.tipler, SER = [['alan_payi', 'Alan', '#b8c4c0'], ['S0_ihracat_payi', 'Sediment ihracatı (S0)', '#b9773b'], ['S5_azalim_payi', 'S5 azalımı', '#1f6b2f']];
+  const dar = box.clientWidth > 0 && box.clientWidth < 480;
+  const W = dar ? Math.max(320, box.clientWidth) : 560, padL = dar ? 104 : 132, padR = 44, gH = 50, H = T.length * gH + 34, bw = W - padL - padR;
+  const mx = Math.max(...T.flatMap((t) => SER.map(([k]) => t[k])));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Karakter tiplerinin alan, sediment ihracatı ve S5 azalımı payları">`;
+  T.forEach((t, i) => {
+    const y = 4 + i * gH;
+    s += `<rect x="${padL - 22}" y="${y + 17}" width="10" height="10" rx="3" fill="${t.renk}" style="rx:3px"></rect><text x="${padL - 28}" y="${y + 26}" text-anchor="end">${t.kisa}</text>`;
+    SER.forEach(([k, ad, c], j) => {
+      const v = t[k], w = Math.max(1, bw * v / mx), yy = y + 2 + j * 14;
+      s += `<rect x="${padL}" y="${yy}" width="${w}" height="11" fill="${c}" style="rx:3px"><title>${t.ad} — ${ad}: %${nf(v, 1)}</title></rect><text x="${padL + w + 5}" y="${yy + 10}" font-size="11">${nf(v, 1)}</text>`;
+    });
+  });
+  const ly = H - 10; let lx = dar ? 6 : padL;
+  SER.forEach(([, ad, c]) => { s += `<rect x="${lx}" y="${ly - 9}" width="11" height="11" fill="${c}" style="rx:3px"></rect><text x="${lx + 15}" y="${ly}">${ad}</text>`; lx += ad.length * 6.3 + 30; });
+  box.innerHTML = s + '</svg>';
+  const t1 = T.find((t) => t.no === 1), ova = T.filter((t) => t.no === 5 || t.no === 6);
+  $('#pzSdrOzet').innerHTML = [
+    `<b>Küçük alan, büyük pay:</b> yüksek dağ sırtları alt havzanın yalnızca %${nf(t1.alan_payi, 1)}’i, ama akarsuya ulaşan sedimentin %${nf(t1.S0_ihracat_payi, 0)}’ı buradan geliyor (${nf(t1.S0_ihracat_t_ha, 1)} t/ha/yıl; ortalamanın ${nf(t1.S0_ihracat_t_ha / d.ortalama_t_ha, 0)} katı).`,
+    `<b>Etki de orada:</b> bütünleşik NbS’nin (S5) sediment azalımının %${nf(t1.S5_azalim_payi, 0)}’i bu tipte; neredeyse tamamı kuzeydeki iki karakter alanında (KA-3 ve KA-4).`,
+    `<b>Ova ve etek:</b> en geniş aday alan (agroforestry, sulak alan) ova ve etek tarım peyzajlarında, ama azalımdaki payları birlikte %${nf(ova.reduce((a, t) => a + t.S5_azalim_payi, 0), 0)}.`,
+    `<b>Temkin:</b> yüksek sırtların bir bölümü kayalık yüzey; model bunları aşınabilir toprak gibi ele aldığından buradaki azalım abartılı olabilir (bkz. <a href="#sdr">SDR</a>).`
+  ].map((x) => `<li>${x}</li>`).join('');
+  $('#pzSdrNot').textContent = 'InVEST SDR, S0 ve S5; karakter alanları tiplere göre toplandı. Paylar alt havza toplamına göre.';
 }
 
 /* ---------- R duyarlılığı: Renard–Freimund ve Arnoldus (MFI) */
