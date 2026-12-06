@@ -68,7 +68,7 @@ async function main() {
   const s2r = s2all.filterDate(wStart, wEnd);
   const s2use = ee.ImageCollection(ee.Algorithms.If(s2r.size().gt(0), s2r, s2all.filterDate(wEnd.advance(-90, 'day'), wEnd)));
   const ndvi = s2use.map(maskS2).median().normalizedDifference(['B8', 'B4']).rename('NDVI');
-  const ndviYil = s2all.filterDate('2025-01-01', '2026-01-01').map(maskS2).median().normalizedDifference(['B8', 'B4']).rename('NDVI');
+  const ndviYil = s2all.filterDate('2025-01-01', '2026-01-01').map((i) => maskS2(i).normalizedDifference(['B8', 'B4'])).median().rename('NDVI');   // tek bantlı medyan (bellek dostu)
 
   // --- Akarsu: kullanıcı varlığı, okunamazsa HydroSHEDS (v18.1 yedek seçeneği)
   let akarsuKaynak = STREAM_ASSET, streams;
@@ -112,9 +112,9 @@ async function main() {
   await indir(R.toFloat(), 'R');
   await indir(K.toFloat(), 'K');
   await indir(ndvi.toFloat(), 'ndvi_pencere');
-  await indir(ndviYil.toFloat(), 'ndvi_2025');
   await indir(wc.toByte(), 'worldcover');
   await indir(tur.reproject({ crs: wc.projection() }), 'tur');   // 10 m'de hesaplanıp 30 m ızgaraya örneklenir
+  await indir(ndviYil.toFloat(), 'ndvi_2025').catch((e) => console.log('UYARI: ndvi_2025 alınamadı (duyarlılık analizi atlanır):', e.message));
   fs.writeFileSync(path.join(CIKTI, 'bilgi.json'), JSON.stringify({ pencere: [PENCERE_SON, GUN], cap, s2_goruntu: s2n, akarsu: akarsuKaynak, aday_ha: ha, ayar: AYAR,
     izgara: { crs: CRS, transform: TR, boyut: BOYUT }, uretim: new Date().toISOString() }, null, 1));
   console.log('tamam');
