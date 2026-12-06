@@ -107,7 +107,7 @@ async function katmanUret(k, klasor, liste) {
 
 async function main() {
   await require('./kimlik').baslat(ee, PROJE);
-  const A = kur(ee);
+  const A = kur(ee, { toprakVarlik: await require('./toprak-k').varlikDenetle(ee) });
   const b = await hesapla(A.geom.bounds(1000));
   const xs = b.coordinates[0].map((c) => c[0]), ys = b.coordinates[0].map((c) => c[1]);
   const pay = 0.01;

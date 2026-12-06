@@ -20,9 +20,10 @@ const PAL = {                                                           // yumu�
   dw: ['419bdf', '397d49', '88b053', '7a87c6', 'e49635', 'dfc35a', 'c4281b', 'a59b8f', 'b39fe1']   // Dynamic World sınıf renkleri
 };
 const DW_SINIF = ['Su', 'Ağaç', 'Çayır / mera', 'Sulak alan bitkisi', 'Tarım', 'Çalılık', 'Yerleşim', 'Çıplak alan', 'Kar / buz'];
+const { kFaktoru } = require('./toprak-k');
 const EROZ_SINIR = [2, 5, 10, 20, 50];                                // t/ha/yıl sınıf sınırları (harita ve lejant)
 
-function kur(ee) {
+function kur(ee, ayar = {}) {
   const lev6 = ee.FeatureCollection('WWF/HydroSHEDS/v1/Basins/hybas_6');
   const lev9 = ee.FeatureCollection('WWF/HydroSHEDS/v1/Basins/hybas_9');
   const ceyhanGeom = lev6.filterBounds(ee.Geometry.Point([36.10, 37.37])).geometry();
@@ -40,18 +41,12 @@ function kur(ee) {
   const DY = ee.Image(1).subtract(hnd.divide(20).clamp(0, 1)).rename('DY');
   const CN = wc.remap([10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100], [70, 70, 79, 81, 92, 91, 80, 100, 90, 90, 70]).rename('CN');
   const P95 = chirps.filterDate('2010-01-01', '2024-12-31').map((i) => i.updateMask(i.gt(1))).reduce(ee.Reducer.percentile([95])).rename('P95');
-  // RUSLE (GEE v18.1 rusleParts ile aynı): R Renard & Freimund (1994), K EPIC (OpenLandMap), LS Moore & Burch; C canlı NDVI'dan (P = 1)
+  // RUSLE (GEE v18.2 rusleParts ile aynı): R Renard & Freimund (1994), K Savrun'da Cebel vd. (2013) bölgesel / dışında EPIC (toprak-k.js),
+  // LS Moore & Burch; C canlı NDVI'dan (P = 1)
   const Pann = chirps.filterDate('2000-01-01', '2025-01-01').sum().divide(25)       // 2000–2024 ortalama yıllık yağış (= aylık ortalamaların toplamı)
     .reproject({ crs: 'EPSG:4326', scale: 5566 });                                  // CHIRPS'in kendi çözünürlüğünde hesaplanır (karo başına ucuz)
   const R = Pann.expression('P <= 850 ? 0.0483 * pow(P, 1.61) : 587.8 - 1.219 * P + 0.004105 * P * P', { P: Pann }).rename('R');
-  const sand = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0');
-  const clay = ee.Image('OpenLandMap/SOL/SOL_CLAY-WFRACTION_USDA-3A1A1A_M/v02').select('b0');
-  const oc = ee.Image('OpenLandMap/SOL/SOL_ORGANIC-CARBON_USDA-6A1C_M/v02').select('b0').multiply(0.5);
-  const silt = ee.Image(100).subtract(sand).subtract(clay).max(0);
-  const K = ee.Image().expression(
-    '(0.2 + 0.3 * exp(-0.256 * S * (1 - Si / 100))) * pow(Si / (Cl + Si), 0.3)' +
-    ' * (1 - 0.25 * OC / (OC + exp(3.72 - 2.95 * OC)))' +
-    ' * (1 - 0.7 * (1 - S / 100) / ((1 - S / 100) + exp(-5.51 + 22.9 * (1 - S / 100)))) * 0.1317', { S: sand, Si: silt, Cl: clay, OC: oc });
+  const K = kFaktoru(ee, ayar.toprakVarlik);
   const LS = As.divide(22.13).pow(0.4).multiply(slopeRad.sin().max(0.001).divide(0.0896).pow(1.3)).min(50);
   const RKLS = R.multiply(K).multiply(LS).updateMask(wc.neq(80)).rename('RKLS');     // kalıcı su yüzeyi hariç
   const cFactor = (ndvi) => ndvi.clamp(0, 0.85).expression('exp(-2.0 * (n / (1.0 - n)))', { n: ndvi.clamp(0, 0.85) });

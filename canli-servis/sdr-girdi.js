@@ -1,5 +1,5 @@
 'use strict';
-// InVEST SDR girdileri: GEE v18.1 ile AYNI tanımlar (R, K, NDVI, S5 aday alanları) Savrun için 30 m UTM ızgarasında GeoTIFF olarak indirilir.
+// InVEST SDR girdileri: GEE v18.1 ile AYNI tanımlar (K: v18.2) (R, K, NDVI, S5 aday alanları) Savrun için 30 m UTM ızgarasında GeoTIFF olarak indirilir.
 // Ayarlar v18.1 varsayılanlarıdır: 30 günlük NDVI penceresi (bitiş 2026-12-05), vadi tabanını izleyen riparyan tampon, koridor 30 m,
 // kıyı şeridi 20 m, tarım şeridi 20 m, HAND ≤ 3 m, yerleşim tamponu 0 m, kalıcı su hariç, Dynamic World kapalı.
 // Çalıştırma: EE_ANAHTAR_DOSYASI=... CIKTI=dizin node sdr-girdi.js
@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const ee = require('@google/earthengine');
 const { baslat } = require('./kimlik');
+const { kFaktoru, varlikDenetle } = require('./toprak-k');
 
 const CIKTI = path.resolve(process.env.CIKTI || 'sdr_girdi');
 const PENCERE_SON = process.env.PENCERE_SON || '2026-12-05';
@@ -50,15 +51,10 @@ async function main() {
   // Σ_ay ortalama(aylık toplam) = 2000–2024 toplam yağışı / 25 (tam yıllar için matematiksel olarak aynı; bellek dostu)
   const Pann = chirps.filterDate('2000-01-01', '2025-01-01').sum().divide(25).reproject(chirps.first().projection());   // CHIRPS'in kendi ızgarasında
   const R = Pann.expression('P <= 850 ? 0.0483 * pow(P, 1.61) : 587.8 - 1.219 * P + 0.004105 * P * P', { P: Pann }).rename('R');
-  // --- K (EPIC, OpenLandMap; SI birimi t·ha·h·ha⁻¹·MJ⁻¹·mm⁻¹)
-  const sand = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0');
-  const clay = ee.Image('OpenLandMap/SOL/SOL_CLAY-WFRACTION_USDA-3A1A1A_M/v02').select('b0');
-  const oc = ee.Image('OpenLandMap/SOL/SOL_ORGANIC-CARBON_USDA-6A1C_M/v02').select('b0').multiply(0.5);
-  const silt = ee.Image(100).subtract(sand).subtract(clay).max(0);
-  const K = ee.Image().expression(
-    '(0.2 + 0.3 * exp(-0.256 * S * (1 - Si / 100))) * pow(Si / (Cl + Si), 0.3)' +
-    ' * (1 - 0.25 * OC / (OC + exp(3.72 - 2.95 * OC)))' +
-    ' * (1 - 0.7 * (1 - S / 100) / ((1 - S / 100) + exp(-5.51 + 22.9 * (1 - S / 100)))) * 0.1317', { S: sand, Si: silt, Cl: clay, OC: oc }).rename('K');
+  // --- K (v18.2: Savrun'da Cebel vd. 2013 bölgesel K, dışında EPIC; SI birimi t·ha·h·ha⁻¹·MJ⁻¹·mm⁻¹) – toprak-k.js
+  const toprakVarlik = await varlikDenetle(ee);
+  if (!toprakVarlik) console.warn('UYARI: SDR girdisindeki K her yerde EPIC olacak.');
+  const K = kFaktoru(ee, toprakVarlik);
 
   // --- NDVI (v18.1 computeWindow; kırpılmadan, tüm ızgarada)
   const maskS2 = (img) => { const s = img.select('SCL'); return img.updateMask(s.neq(0).and(s.neq(1)).and(s.neq(3)).and(s.neq(8)).and(s.neq(9)).and(s.neq(10)).and(s.neq(11))); };

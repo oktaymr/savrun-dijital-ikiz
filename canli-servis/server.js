@@ -18,7 +18,8 @@ const onbellek = {};                                                      // gun
 function eeBaslat() {
   if (DEMO) return Promise.resolve();
   ee = require('@google/earthengine');
-  return require('./kimlik').baslat(ee, PROJE).then(() => { A = kur(ee); eeDurum = 'hazır'; })
+  return require('./kimlik').baslat(ee, PROJE).then(() => require('./toprak-k').varlikDenetle(ee))
+    .then((toprakVarlik) => { A = kur(ee, { toprakVarlik }); eeDurum = 'hazır'; })
     .catch((e) => { eeDurum = 'hata'; eeHata = e.message; console.error(e.message); });
 }
 const hazir = eeBaslat();
