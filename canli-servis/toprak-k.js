@@ -26,7 +26,8 @@ function kEpic(ee) {
 function kFaktoru(ee, varlik) {
   const e = kEpic(ee);
   if (!varlik) return e.rename('K');
-  return ee.Image(varlik).select(0).remap(K_SINIF, K_DEGER).unmask(e).rename('K');   // 0 (dışarı) ve 10 (yerleşim) → EPIC
+  // unmask(…, false): varlığın kapsadığı dikdörtgenin dışında da EPIC K sürer (aksi hâlde Ceyhan'ın geri kalanı maskelenir)
+  return ee.Image(varlik).select(0).remap(K_SINIF, K_DEGER).unmask(e, false).rename('K');   // 0 (dışarı) ve 10 (yerleşim) → EPIC
 }
 
 // Toprak varlığının servis hesabınca okunabildiğini denetler; okunamazsa uyarı yazar ve EPIC K'ye düşer.
