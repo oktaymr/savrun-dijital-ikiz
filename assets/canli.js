@@ -30,6 +30,19 @@
     map.on('focus', () => map.scrollWheelZoom.enable());
     map.on('blur', () => map.scrollWheelZoom.disable());
     C.map = map;
+    // Alt havza seçici varsa: tüm Ceyhan alt havzalarının sınırları (tıklayınca seçilir), seçili olan vurgulu
+    if (window.HAVZA) {
+      HAVZA.hazir.then((H) => {
+        if (!H.geojson) return eskiSinir();
+        C.havzaKat = H.sinirKatmani(map).addTo(map);
+        map.fitBounds(H.sinirlar(), { padding: [12, 12] });
+      });
+      return;
+    }
+    eskiSinir();
+  }
+  function eskiSinir() {
+    const map = C.map;
     // Sınır yerel dosyadan çizilir; servis yokken de harita boş kalmaz
     ['data/savrun_sinir.geojson', 'data/ornek/savrun_sinir.geojson'].reduce((p, yol) => p.catch(() => fetch(yol).then((r) => { if (!r.ok) throw 0; return r.json(); })), Promise.reject())
       .then((g) => { C.sinir = L.geoJSON(g, { style: { color: '#2f7566', weight: 2, dashArray: '6 4', fill: false }, interactive: false }).addTo(map); map.fitBounds(C.sinir.getBounds(), { padding: [12, 12] }); })
@@ -60,7 +73,47 @@
 
   /* ---------- Veri alma */
   // Servis adresi yoksa GitHub Actions'ın her gün ürettiği hazır (statik) katmanlar okunur: anında açılır.
+  const havzaId = () => (window.HAVZA ? HAVZA.secili : '');
+  const ceyhanMi = () => !!(window.HAVZA && !HAVZA.savrunMu());
+  // Ceyhan alt havzaları: tek dosyada (canli/ceyhan/veri_30.json) tüm alt havzaların sayıları + Ceyhan geneli karolar
+  function ceyhanGetir() {
+    const btn = $('#canliYenile');
+    btn.disabled = true;
+    const id = havzaId();
+    const al = C.ceyhan && Date.now() - C.ceyhanZaman < 10 * 60000 ? Promise.resolve(C.ceyhan)
+      : fetch(`canli/ceyhan/veri_30.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('yok'); return r.json(); })
+        .then((j) => { C.ceyhan = j; C.ceyhanZaman = Date.now(); return j; });
+    al.then((cey) => {
+      if (id !== havzaId()) return;
+      const h = (cey.havzalar || {})[id];
+      isle(Object.assign({}, cey, { sayilar: h ? h.sayilar : null, uyari: h ? h.uyari : null, havzaId: id,
+        sayi_hatasi: h ? null : 'bu alt havza için bu gece sayı hesaplanamadı' }));
+    }).catch(() => ceyhanYok())
+      .finally(() => { btn.disabled = false; });
+  }
+  function ceyhanYok() {
+    C.veri = null;
+    if (C.katman) { C.map.removeLayer(C.katman); C.katman = null; }
+    C.ust.forEach((l) => C.map.removeLayer(l)); C.ust = [];
+    pill('off', 'Bu alt havza için canlı katmanlar henüz hazır değil');
+    kpiCiz(null);
+    $('#uyariKart').innerHTML = '<h3>Erken uyarı</h3><p class="muted">Ceyhan alt havzalarının canlı sayıları ve haritaları her gün 07:41’de (TSİ) Google Earth Engine’de üretilir. İlk üretim tamamlanınca burada görünür.</p>';
+    $('#katmanKart').innerHTML = '<h3>Alt havza</h3><p class="muted">' + (window.HAVZA ? HAVZA.bilgi(havzaId()) : '') + '</p>';
+    $('#tazelik').innerHTML = '<li class="muted">Henüz güncelleme yok.</li>';
+    $('#canliLejant').innerHTML = '';
+    $('#canliKatmanlar').innerHTML = SIRA.map((id) => `<button class="lp" disabled>${KISA[id]}</button>`).join('');
+    durumNotu('<b>Ceyhan alt havzaları için canlı katmanlar henüz üretilmedi.</b> Savrun Çayı için katmanlar hazır; seçiciden Savrun’u seçebilirsiniz.', true);
+  }
+  function donemAyarla() {
+    const sel = $('#canliGun'); if (!sel) return;
+    const cey = ceyhanMi();
+    [...sel.options].forEach((o) => { o.disabled = cey && o.value !== '30'; });
+    sel.title = cey ? 'Ceyhan alt havzaları için yalnızca son 30 gün üretilir' : '';
+    if (cey && C.gun !== 30) { C.gun = 30; sel.value = '30'; }
+  }
   function statikGetir() {
+    donemAyarla();
+    if (ceyhanMi()) return ceyhanGetir();
     const btn = $('#canliYenile');
     btn.disabled = true;
     fetch(`canli/veri_${C.gun}.json?t=${Date.now()}`, { cache: 'no-store' })
@@ -126,8 +179,10 @@
       const yas = (Date.now() - new Date(v.hesaplandi)) / 36e5;
       if (yas > 48) notlar.push('Katmanlar ' + Math.round(yas / 24) + ' gündür güncellenmedi; otomatik güncelleme çalışmıyor olabilir.');
     }
+    if (v.ara) notlar.push('Bu gecenin harita karoları henüz tamamlanmadı; sayılar günceldir, harita bir önceki üretimden gösterilir.');
+    if (v.havzaId && window.HAVZA) notlar.push('Ceyhan alt havzaları için haritalar Ceyhan geneli daha kaba çözünürlükte (≈120 m) ve yalnızca son 30 gün için üretilir; ayrıntılı (30 m, 15/30/60 gün) katmanlar Savrun pilot alanındadır.');
     if (v.sayi_hatasi) notlar.push('Özet sayılar bu kez hesaplanamadı (' + esc(v.sayi_hatasi) + '); haritalar yine de günceldir.');
-    durumNotu(notlar.join('<br>'), !!notlar.length);
+    durumNotu(notlar.join('<br>'), notlar.some((n) => !/^Ceyhan alt havzaları için haritalar/.test(n)));
   }
 
   /* ---------- Katmanlar */
@@ -296,7 +351,7 @@
       satir('Kullanılan görüntü', `${num(s.s2n, 0)} optik · ${num(s.s1n, 0)} radar`),
       satir('Yağış (CHIRPS)', s.yagis_bas ? `${trk(s.yagis_bas)} – ${trk(s.yagis_son)}` : '—'),
       satir('Tahmin (GFS)', s.gfs_calisma ? esc(s.gfs_calisma) + ' UTC' : '—'),
-      satir('Alan', s.alan_km2 ? num(s.alan_km2, 0) + ' km²' : '—')
+      satir('Alan', (window.HAVZA ? esc(HAVZA.ad(havzaId())) + ' · ' : '') + (s.alan_km2 ? num(s.alan_km2, 0) + ' km²' : '—'))
     ].join('');
   }
 
@@ -308,7 +363,12 @@
     $('#canliGun').addEventListener('change', (e) => { C.gun = Number(e.target.value) || 30; getir(false); });
     $('#canliYenile').addEventListener('click', () => getir(true));
     $('#canliOpak').addEventListener('input', (e) => { C.opak = Number(e.target.value); if (C.katman) C.katman.setOpacity(C.opak); });
-    getir(false);
+    document.addEventListener('havza:degis', () => {
+      if (C.map && window.HAVZA) C.map.fitBounds(HAVZA.sinirlar(), { padding: [12, 12] });
+      getir(false);
+    });
+    const basla = () => getir(false);
+    if (window.HAVZA) HAVZA.hazir.then(basla); else basla();
     C.zamanlayici = setInterval(() => { if (!document.hidden) getir(false); }, YENILE_DK * 60000);
   }
   document.addEventListener('savrun:ayar', (e) => baslat(e.detail));

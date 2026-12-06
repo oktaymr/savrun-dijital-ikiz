@@ -21,6 +21,19 @@ Hesaplama `analiz.js` ile birebir aynıdır.
 Proje kimliği varsayılan olarak `ee-oktaymeric3`'tür. Değiştirmek için Settings → Secrets and variables → Actions → **Variables** bölümüne `EE_PROJE` ekleyin.
 Katmanlar son üretilen hâliyle `karolar` dalında saklanır. Bu dalda yalnızca son sürüm tutulur, böylece depo şişmez.
 
+### Ceyhan alt havzaları (116 alt havza)
+Aynı iş akışı **her gün 07:41'de** (TSİ) ikinci bir üretim yapar: `KAPSAM=ceyhan node karo-uret.js`.
+- Hesap alanı, GEE makro taramasındaki gibi Ceyhan'ın HydroSHEDS düzey 9 alt havzalarının tamamıdır.
+- Önce her alt havzanın özet sayıları ve erken uyarı düzeyi hesaplanır (`reduceRegions`, 20'lik parçalar hâlinde).
+- Sonra Ceyhan geneli harita karoları üretilir: yalnızca son 30 gün, yakınlaştırma 8–10 (≈ 120 m).
+- Çıktı `canli/ceyhan/veri_30.json` (alt havza başına `havzalar` sözlüğü) ve `canli/ceyhan/30/...` karolarıdır.
+- Çıktılar `karolar-ceyhan` dalında saklanır.
+- Sitede **Alt havza** seçicisi bu dosyayı okur; Savrun seçiliyken eski ayrıntılı katmanlar (15/30/60 gün, 30 m) gösterilir.
+
+Elle çalıştırmak için **Actions → Site ve canlı katmanlar → Run workflow** yolunu izleyin. `hedef` olarak `ceyhan`, `savrun`, `hepsi` ya da yalnızca siteyi yeniden yayımlamak için `site` seçin.
+
+Peyzaj karakter analizi alt havzalar için durağandır; gece hesaplanmaz. Üretim betikleri `peyzaj-analiz/` klasöründedir, açıklaması `peyzaj-analiz/README.md` dosyasında.
+
 Not: GitHub, 60 gün boyunca hiç etkinlik olmayan depolarda zamanlanmış görevleri durdurabilir. Böyle olursa Actions sayfasından yeniden etkinleştirin.
 
 ---

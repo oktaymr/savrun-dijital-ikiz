@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
-<link rel="stylesheet" href="assets/style.css?v=20261205e">
+<link rel="stylesheet" href="assets/style.css?v=20261206a">
 </head>
 <body>
 <header class="topbar" id="topbar">
@@ -49,7 +49,8 @@
       <div>
         <p class="eyebrow">Canlı izleme</p>
         <h2>Alt havzanın bugünkü durumu</h2>
-        <p class="section-lead">Haritalar Google Earth Engine’de “son N gün” penceresiyle yeniden hesaplanır: bitki örtüsü, toprak kaybı (erozyon), yağış, radarla görülen geçici su alanları ve 72 saatlik yağış tahminine dayalı taşkın baskısı.</p>
+        <p class="section-lead">Haritalar Google Earth Engine’de “son N gün” penceresiyle yeniden hesaplanır: bitki örtüsü, toprak kaybı (erozyon), yağış, radarla görülen geçici su alanları ve 72 saatlik yağış tahminine dayalı taşkın baskısı. Ceyhan’ın 116 alt havzasından birini seçin ya da haritada bir alt havzaya tıklayın.</p>
+        <div class="havza-secici"></div>
       </div>
       <div class="sec-tools">
         <label class="pill-select">Dönem
@@ -211,9 +212,11 @@
     <p class="eyebrow">Peyzaj analizi</p>
     <h2>Peyzajın karakteri ve senaryoların izi</h2>
     <p class="section-lead">Alt havzayı peyzaj mimarlığı gözüyle okuyoruz: hangi peyzaj tiplerinden oluşuyor, dağdan ovaya kesitte nasıl değişiyor, müdahaleler yerinde neye benzer ve peyzajın görsel ve ekolojik performansını nasıl etkiler. Hepsi uzaktan algılama ve CBS verisinden üretilmiştir.</p>
+    <div class="havza-secici pz-secici"></div>
+    <p class="note pz-kapsam" id="pzKapsam" hidden></p>
 
     <h3 class="sub">Peyzaj karakter analizi</h3>
-    <p class="note pz-lead">Yükselti, eğim, rölyef, landform (vadi, yamaç, sırt, düzlük), akarsuya uzaklık ve arazi örtüsü 240 m hücrelerde birlikte sınıflandırılarak (k-ortalamalar) <b>7 karakter tipi</b> ve bunların coğrafi olarak ayrık parçaları olan <b>13 karakter alanı</b> belirlendi. Haritada bir alana tıklayın.</p>
+    <p class="note pz-lead" id="pzLcaLead">Yükselti, eğim, rölyef, landform (vadi, yamaç, sırt, düzlük), akarsuya uzaklık ve arazi örtüsü 240 m hücrelerde birlikte sınıflandırılarak (k-ortalamalar) <b>7 karakter tipi</b> ve bunların coğrafi olarak ayrık parçaları olan <b>13 karakter alanı</b> belirlendi. Haritada bir alana tıklayın.</p>
     <div class="map-layout pz-map-layout">
       <div class="map-card">
         <div class="map-tools">
@@ -227,31 +230,34 @@
       <aside class="card panel pz-detay" id="pzDetay"><p class="note">Bir karakter tipine ya da alanına tıklayın.</p></aside>
     </div>
     <div class="pz-tipler" id="pzTipler"></div>
-    <h4 class="pz-alt">Karakter alanları <span class="note">— haritadaki numaralar</span></h4>
+    <h4 class="pz-alt">Karakter alanları <span class="note">— haritadaki numaralar (<span id="pzAlanSayi">13</span> alan)</span></h4>
     <div class="pz-alanlar" id="pzAlanlar"></div>
 
     <h3 class="sub">Gerçek arazi kesitleri</h3>
-    <p class="note pz-lead">Kesitler sayısal yükselti modelinden çıkarıldı. Gövde rengi karakter tipini; alttaki iki şerit mevcut arazi örtüsünü (S0) ve bütünleşik senaryodaki müdahaleyi (S5) gösterir. Kesitin üzerinde gezinin.</p>
+    <p class="note pz-lead" id="pzKesitLead">Kesitler sayısal yükselti modelinden çıkarıldı. Gövde rengi karakter tipini; alttaki iki şerit mevcut arazi örtüsünü (S0) ve bütünleşik senaryodaki müdahaleyi (S5) gösterir. Kesitin üzerinde gezinin.</p>
     <div class="pz-kesit-layout">
       <div class="card">
         <div class="pz-tabs" role="tablist" id="pzKesitTabs"></div>
         <div id="pzKesit" class="pz-kesit"></div>
         <div class="legend pz-kesit-lej" id="pzKesitLej"></div>
       </div>
-      <figure class="fig pz-konum"><img src="img/peyzaj_kesit_konum.jpg?v=2" alt="Kesit hatlarının konumu" loading="lazy"><figcaption>Kesit hatları</figcaption></figure>
+      <figure class="fig pz-konum pz-savrun"><img src="img/peyzaj_kesit_konum.jpg?v=2" alt="Kesit hatlarının konumu" loading="lazy"><figcaption>Kesit hatları</figcaption></figure>
+      <div class="card pz-bolgesel pz-konum-not" hidden><h3>Kesit hatları</h3><p class="note">A–A′ alt havzanın uzun ekseni boyunca, B–B′ ona dik olarak ağırlık merkezinden geçer. Hatlar yukarıdaki karakter haritasında kırmızı kesikli çizgiyle gösterilir.</p></div>
     </div>
 
+    <div class="pz-savrun">
     <h3 class="sub">Müdahaleler yerinde neye benzer?</h3>
     <figure class="fig"><img src="img/peyzaj_senaryo_diyagram.jpg" alt="Dört müdahale türü için önce ve sonra şematik kesitleri" loading="lazy" width="1700" height="1541"><figcaption>Dört müdahale türünün önce (S0) / sonra (S5) şematik kesitleri. Aday alan kuralları ve parametre dönüşümleri senaryo tanımlarındandır; ölçeksizdir.</figcaption></figure>
     <figure class="fig fig-gap"><img src="img/peyzaj_blok.jpg" alt="Alt havzanın S0 ve S5 arazi örtüsüyle üç boyutlu blok diyagramı" loading="lazy" width="1800" height="773"><figcaption>Kadirli çevresinin 3B blok diyagramı: mevcut örtü (a) ve bütünleşik müdahale (b). Müdahaleler, her 500 m birimin GEE’de hesaplanan aday alanı kadar, birim içindeki en uygun piksellere yerleştirilmiştir; konumlar yaklaşıktır.</figcaption></figure>
+    </div>
 
     <h3 class="sub">Peyzaj performansı ve potansiyel görsel kalite</h3>
     <div class="grid2">
-      <div class="card"><h3>Senaryo performans kartı (S0 → S5)</h3><div class="table-wrap"><table id="pzPerf"></table></div><p class="note" id="pzPerfNot"></p></div>
-      <div class="card"><h3>Karakter tiplerine göre görsel kalite</h3><div class="table-wrap"><table id="pzGorsel"></table></div><p class="note" id="pzGorselNot"></p></div>
+      <div class="card"><h3 id="pzPerfBaslik">Senaryo performans kartı (S0 → S5)</h3><div class="table-wrap"><table id="pzPerf"></table></div><p class="note" id="pzPerfNot"></p></div>
+      <div class="card"><h3 id="pzGorselBaslik">Karakter tiplerine göre görsel kalite</h3><div class="table-wrap"><table id="pzGorsel"></table></div><p class="note" id="pzGorselNot"></p></div>
     </div>
-    <figure class="fig fig-gap"><img src="img/peyzaj_gorsel_kalite.jpg?v=2" alt="Potansiyel görsel kalite, S5 ile artış ve yerleşimlerden görünürlük haritaları" loading="lazy" width="1800" height="1093"><figcaption>Potansiyel görsel kalite (a), bütünleşik senaryoyla artışı (b) ve alanın kaç yerleşimden görüldüğü (c).</figcaption></figure>
-    <p class="note pz-uyari"><b>Okurken:</b> Görsel kalite, Tveit ve ark. (2006) kavramlarından türetilmiş harita göstergeleridir (doğallık, çeşitlilik, rölyef, su, yapılaşma); insanların algısı anketle ölçülmemiştir. Göstergeler bitki örtüsü artışını olumlu saydığından senaryoların görsel kaliteyi artırması kısmen tanım gereğidir. Karakter analizinde jeoloji ve toprak katmanları henüz yoktur. Veri: Copernicus GLO-30 DEM, ESA WorldCover 2021 (v200), HydroSHEDS, GEE v18.1 senaryo çıktıları.</p>
+    <figure class="fig fig-gap pz-savrun"><img src="img/peyzaj_gorsel_kalite.jpg?v=2" alt="Potansiyel görsel kalite, S5 ile artış ve yerleşimlerden görünürlük haritaları" loading="lazy" width="1800" height="1093"><figcaption>Potansiyel görsel kalite (a), bütünleşik senaryoyla artışı (b) ve alanın kaç yerleşimden görüldüğü (c).</figcaption></figure>
+    <p class="note pz-uyari"><b>Okurken:</b> Görsel kalite, Tveit ve ark. (2006) kavramlarından türetilmiş harita göstergeleridir (doğallık, çeşitlilik, rölyef, su, yapılaşma); insanların algısı anketle ölçülmemiştir. Göstergeler bitki örtüsü artışını olumlu saydığından senaryoların görsel kaliteyi artırması kısmen tanım gereğidir. Karakter analizinde jeoloji ve toprak katmanları henüz yoktur. Veri: Copernicus GLO-30 DEM, ESA WorldCover 2021 (v200), HydroSHEDS, GEE v18.1 senaryo çıktıları.<span class="pz-bolgesel" hidden> Diğer alt havzalarda akarsu ağı 90 m DEM’den (≥ 5 km² drenaj alanı) türetilmiştir; alan adları konum ve tipten otomatik üretilir, yerel adlar değildir.</span></p>
   </div>
 </section>
 
@@ -289,7 +295,8 @@
 
 <script src="assets/vendor/leaflet.js"></script>
 <script src="assets/app.js?v=20261204d"></script>
-<script src="assets/canli.js?v=20261205c"></script>
-<script src="assets/peyzaj.js?v=20261206a"></script>
+<script src="assets/havza.js?v=20261206a"></script>
+<script src="assets/canli.js?v=20261206a"></script>
+<script src="assets/peyzaj.js?v=20261206b"></script>
 </body>
 </html>

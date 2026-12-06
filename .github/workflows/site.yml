@@ -1,6 +1,8 @@
 # Siteyi yayınlar ve canlı katmanları her gün önceden üretir.
 # - main dalına her yüklemede: site hemen yayınlanır (son üretilen katmanlar korunur).
-# - Her gün 03:17 (TSİ) ve elle "Run workflow" ile: GEE'de son durum hesaplanır, harita karoları indirilir.
+# - Her gün 03:17 (TSİ): Savrun alt havzası (15/30/60 gün, ayrıntılı karolar) → "karolar" dalı.
+# - Her gün 07:41 (TSİ): Ceyhan'ın 116 alt havzası (30 gün; havza başına sayılar + kaba karolar) → "karolar-ceyhan" dalı.
+# - Elle "Run workflow": hangi üretimin çalışacağı seçilir (savrun / ceyhan / hepsi / yalnızca site).
 # Gerekenler: Settings → Pages → Source: "GitHub Actions"; Settings → Secrets → Actions → EE_ANAHTAR (servis hesabı JSON).
 name: Site ve canlı katmanlar
 
@@ -8,22 +10,27 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 0 * * *'
+    - cron: '17 0 * * *'    # Savrun
+    - cron: '41 4 * * *'    # Ceyhan alt havzaları
   workflow_dispatch:
+    inputs:
+      hedef:
+        description: 'Üretilecek canlı katmanlar'
+        type: choice
+        options: [savrun, ceyhan, hepsi, site]
+        default: savrun
 
 permissions:
   contents: write
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
-  derle:
+  savrun:
+    if: (github.event_name == 'schedule' && github.event.schedule == '17 0 * * *') || (github.event_name == 'workflow_dispatch' && (inputs.hedef == 'savrun' || inputs.hedef == 'hepsi'))
     runs-on: ubuntu-latest
     timeout-minutes: 210
+    concurrency: { group: uret-savrun, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
 
@@ -42,7 +49,6 @@ jobs:
       - name: Canlı katmanları üret (Google Earth Engine)
         id: uret
         continue-on-error: true
-        if: github.event_name != 'push' || steps.eski.outcome != 'success'
         env:
           EE_ANAHTAR: ${{ secrets.EE_ANAHTAR }}
           EE_PROJE: ${{ vars.EE_PROJE || 'ee-oktaymeric3' }}
@@ -91,15 +97,98 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Canlı katmanlar $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" karolar
 
+  ceyhan:
+    if: (github.event_name == 'schedule' && github.event.schedule == '41 4 * * *') || (github.event_name == 'workflow_dispatch' && (inputs.hedef == 'ceyhan' || inputs.hedef == 'hepsi'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 210
+    concurrency: { group: uret-ceyhan, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Son üretilen Ceyhan katmanlarını al (karolar-ceyhan dalı)
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: karolar-ceyhan
+          path: _onceki
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ceyhan alt havzaları (Google Earth Engine)
+        env:
+          EE_ANAHTAR: ${{ secrets.EE_ANAHTAR }}
+          EE_PROJE: ${{ vars.EE_PROJE || 'ee-oktaymeric3' }}
+          KAPSAM: ceyhan
+          SURE_DK: 170
+          ESZAMANLI: 16
+        run: |
+          if [ -z "$EE_ANAHTAR" ]; then echo "::warning::EE_ANAHTAR tanımlı değil; Ceyhan katmanları üretilmedi."; exit 0; fi
+          printf '%s' "$EE_ANAHTAR" > "$RUNNER_TEMP/anahtar.json"
+          cd canli-servis
+          npm ci --omit=dev --no-audit --no-fund > "$RUNNER_TEMP/npm.log" 2>&1 \
+            || { echo "::error title=npm ci başarısız::$(tail -n 8 "$RUNNER_TEMP/npm.log" | tr '\n' ' ' | cut -c1-900)"; exit 1; }
+          set +e
+          EE_ANAHTAR_DOSYASI="$RUNNER_TEMP/anahtar.json" CIKTI="$GITHUB_WORKSPACE/_yeni" ONCEKI="$GITHUB_WORKSPACE/_onceki/canli" node karo-uret.js 2>&1 | tee "$RUNNER_TEMP/uret.log"
+          DURUM=${PIPESTATUS[0]}
+          set -e
+          rm -f "$RUNNER_TEMP/anahtar.json"
+          if [ "$DURUM" != "0" ]; then
+            echo "::error title=Ceyhan üretimi başarısız::$(grep -v '^\s*$' "$RUNNER_TEMP/uret.log" | tail -n 12 | tr '\n' ' ' | cut -c1-1500)"
+          else
+            echo "::notice title=Ceyhan üretimi tamam::$(grep 'Alt havza sayıları' "$RUNNER_TEMP/uret.log" | tail -n 1) $(tail -n 1 "$RUNNER_TEMP/uret.log")"
+          fi
+          exit $DURUM
+
+      - name: Eksik karoları bir önceki üretimden tamamla
+        if: ${{ !cancelled() && hashFiles('_yeni/canli/ceyhan/veri_*.json') != '' }}
+        run: |
+          if [ -d _onceki/canli/ceyhan ]; then cp -rn _onceki/canli/ceyhan/. _yeni/canli/ceyhan/; fi
+          echo "Ceyhan karo sayısı: $(find _yeni/canli/ceyhan -name '*.png' | wc -l)"
+
+      - name: Yeni katmanları sakla (karolar-ceyhan dalı)
+        if: ${{ !cancelled() && hashFiles('_yeni/canli/ceyhan/veri_*.json') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd _yeni
+          git init -q -b karolar-ceyhan
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Ceyhan canlı katmanları $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" karolar-ceyhan
+
+  derle:
+    needs: [savrun, ceyhan]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    concurrency: { group: pages, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Savrun katmanları (karolar dalı)
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: karolar
+          path: _karolar
+
+      - name: Ceyhan katmanları (karolar-ceyhan dalı)
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: karolar-ceyhan
+          path: _ceyhan
+
       - name: Siteyi topla
         run: |
           mkdir -p _site
           cp -r index.html veri-hazirlama.html assets img data _site/
-          if ls _yeni/canli/veri_*.json >/dev/null 2>&1; then cp -r _yeni/canli _site/
-          elif [ -d _karolar/canli ]; then cp -r _karolar/canli _site/
-          fi
+          if [ -d _karolar/canli ]; then cp -r _karolar/canli _site/; fi
+          if [ -d _ceyhan/canli/ceyhan ]; then mkdir -p _site/canli && cp -r _ceyhan/canli/ceyhan _site/canli/; fi
+          rm -rf _site/canli/.git
           touch _site/.nojekyll
-          echo "Sitedeki canlı dosyalar: $(find _site/canli -type f 2>/dev/null | wc -l)"
+          echo "Sitedeki canlı dosyalar: $(find _site/canli -type f 2>/dev/null | wc -l) (Ceyhan: $(find _site/canli/ceyhan -type f 2>/dev/null | wc -l))"
 
       - uses: actions/configure-pages@v5
 
@@ -109,6 +198,7 @@ jobs:
 
   yayinla:
     needs: derle
+    if: ${{ !cancelled() && needs.derle.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
