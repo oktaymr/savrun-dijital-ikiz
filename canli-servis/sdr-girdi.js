@@ -24,7 +24,8 @@ async function indir(img, ad) {
   const url = await urlAl(img, ad);
   for (let d = 1; d <= 5; d++) {
     const h = {}; const tok = ee.data.getAuthToken && ee.data.getAuthToken(); if (tok) h.Authorization = tok;
-    const r = await fetch(url, { headers: h });
+    let r;
+    try { r = await fetch(url, { headers: h, signal: AbortSignal.timeout(900000) }); } catch (e) { console.log(ad, 'deneme', d, 'ağ:', e.message, e.cause && e.cause.code); await new Promise((s) => setTimeout(s, 5000 * d)); continue; }
     if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); fs.writeFileSync(path.join(CIKTI, ad + '.tif'), b); console.log(ad, (b.length / 1e6).toFixed(1), 'MB'); return; }
     const m = (await r.text().catch(() => '')).slice(0, 200); console.log(ad, 'deneme', d, r.status, m);
     await new Promise((s) => setTimeout(s, 5000 * d));
@@ -47,7 +48,7 @@ async function main() {
 
   // --- R (Renard & Freimund 1994; CHIRPS 2000–2024 aylık ortalamalarının toplamı)
   // Σ_ay ortalama(aylık toplam) = 2000–2024 toplam yağışı / 25 (tam yıllar için matematiksel olarak aynı; bellek dostu)
-  const Pann = chirps.filterDate('2000-01-01', '2025-01-01').filterBounds(geom.buffer(10000)).sum().divide(25);
+  const Pann = chirps.filterDate('2000-01-01', '2025-01-01').sum().divide(25).reproject(chirps.first().projection());   // CHIRPS'in kendi ızgarasında
   const R = Pann.expression('P <= 850 ? 0.0483 * pow(P, 1.61) : 587.8 - 1.219 * P + 0.004105 * P * P', { P: Pann }).rename('R');
   // --- K (EPIC, OpenLandMap; SI birimi t·ha·h·ha⁻¹·MJ⁻¹·mm⁻¹)
   const sand = ee.Image('OpenLandMap/SOL/SOL_SAND-WFRACTION_USDA-3A1A1A_M/v02').select('b0');
