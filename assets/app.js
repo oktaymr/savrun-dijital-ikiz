@@ -68,13 +68,15 @@ const S = { units: [], ornek: false, map: null, layer: null, byId: {}, official:
 
 async function init() {
   setupNav();
-  const [ayar, birim, ozet, sinir, akarsu] = await Promise.all([
+  const [ayar, birim, ozet, sinir, akarsu, sdr] = await Promise.all([
     getJSON(['data/ayarlar.json']),
     getJSON(['data/nbs_birimleri.geojson', 'data/riparyan_kesimleri.geojson', 'data/ornek/nbs_birimleri.geojson']),
     getJSON(['data/ozet.json', 'data/ornek/ozet.json']),
     getJSON(['data/savrun_sinir.geojson', 'data/ornek/savrun_sinir.geojson']),
-    getJSON(['data/akarsu.geojson', 'data/ornek/akarsu.geojson'])
+    getJSON(['data/akarsu.geojson', 'data/ornek/akarsu.geojson']),
+    getJSON(['data/sdr.json'])
   ]);
+  S.sdr = sdr.data;
   S.ornek = [birim, ozet].some((x) => x.path && x.path.includes('/ornek/'));
   $('#ornekBant').hidden = !S.ornek;
   if (S.ornek) $('#ornekBant').querySelector('.wrap').insertAdjacentHTML('beforeend', ' <button class="bant-kapat" aria-label="Kapat">×</button>');
@@ -87,6 +89,7 @@ async function init() {
   document.dispatchEvent(new CustomEvent('savrun:ayar', { detail: S.ayar }));
   renderKPIs();
   renderScenarios();
+  renderSdr();
   renderApp();
   renderDownloads(birim.path, ozet.path);
   initMap(birim.data, sinir.data, akarsu.data);
@@ -348,8 +351,48 @@ function renderScenarios() {
   $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: String(k.kapsam).replace('Yalnızca ', '').replace(' (üst sınır)', ''), v: k.s5, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
   const b = S.ozet.belirsizlik;
   $('#belirsizNote').textContent = b ? `${S.ozet.calistirma && S.ozet.calistirma.kapsam ? S.ozet.calistirma.kapsam + '. ' : ''}Bütünleşik senaryo (S5) belirsizlik bandı (S0 = 100): temkinli ${nf(b.temkinli, 1)} · beklenen ${nf(b.baz, 1)} · iyimser ${nf(b.iyimser, 1)}.` : '';
-  $('#scenTable').innerHTML = '<thead><tr><th>Senaryo</th><th>NDVI</th><th>C</th><th>Göreli kayıp</th><th>FSI</th><th>Uygulanan alan (ha)</th></tr></thead><tbody>' +
-    SCN.map((c) => { const r = s[c] || {}; return `<tr><td><i class="sw" style="background:${SCN_COL[c]};margin-right:6px"></i>${SCN_AD[c]}</td><td>${nf(r.ndvi, 2)}</td><td>${nf(r.c, 2)}</td><td>${nf(r.goreli_kayip, 1)}</td><td>${nf(r.fsi, 3)}</td><td>${nf(r.alan_ha, 0)}</td></tr>`; }).join('') + '</tbody>';
+  $('#scenTable').innerHTML = '<thead><tr><th>Senaryo</th><th>NDVI</th><th>C</th><th>Göreli kayıp</th>' + (S.sdr ? '<th>Akarsuya ulaşan sediment (SDR)</th>' : '') + '<th>FSI</th><th>Uygulanan alan (ha)</th></tr></thead><tbody>' +
+    SCN.map((c) => { const r = s[c] || {}; const d = S.sdr && S.sdr.senaryo[c]; return `<tr><td><i class="sw" style="background:${SCN_COL[c]};margin-right:6px"></i>${SCN_AD[c]}</td><td>${nf(r.ndvi, 2)}</td><td>${nf(r.c, 2)}</td><td>${nf(r.goreli_kayip, 1)}</td>${S.sdr ? `<td>${d ? nf(d.goreli_ihracat, 1) : '—'}</td>` : ''}<td>${nf(r.fsi, 3)}</td><td>${nf(r.alan_ha, 0)}</td></tr>`; }).join('') + '</tbody>' +
+    (S.sdr ? '<caption class="note" style="caption-side:bottom;text-align:left">Göreli kayıp ve akarsuya ulaşan sediment: S0 = 100.</caption>' : '');
+}
+
+/* ---------- InVEST SDR: akarsuya ulaşan sediment */
+function renderSdr() {
+  const d = S.sdr, box = $('#chartSdr');
+  if (!box) return;
+  if (!d || !d.senaryo) { box.innerHTML = '<p class="note">SDR sonuçları bulunamadı (data/sdr.json).</p>'; return; }
+  const sc = d.senaryo, KAY = '#b9773b', IHR = '#1f6b2f';
+  const sat = SCN.filter((c) => c !== 'S0' && sc[c]);
+  const dar = box.clientWidth > 0 && box.clientWidth < 480;
+  const W = dar ? Math.max(320, box.clientWidth) : 560, grupH = 50, padL = dar ? 104 : 128, padR = dar ? 44 : 70, H = sat.length * grupH + 36, bw = W - padL - padR;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Senaryolara göre göreli toprak kaybı ve akarsuya ulaşan sediment">`;
+  sat.forEach((c, k) => {
+    const y = 6 + k * grupH;
+    svg += `<text x="${padL - 8}" y="${y + 25}" text-anchor="end">${SCN_AD[c]}</text>`;
+    [[sc[c].goreli_kayip_sdr, KAY], [sc[c].goreli_ihracat, IHR]].forEach(([v, col], j) => {
+      const yy = y + 4 + j * 20, w = bw * v / 100;
+      svg += `<rect x="${padL}" y="${yy}" width="${w}" height="16" rx="4" fill="${col}"></rect><text x="${padL + w + 6}" y="${yy + 13}">${nf(v, 1)}</text>`;
+    });
+  });
+  const x100 = padL + bw, yl = H - 14, lx = dar ? 8 : padL;
+  svg += `<line x1="${x100}" x2="${x100}" y1="4" y2="${H - 26}" stroke="#9aa5a1" stroke-dasharray="3 3"></line>` +
+    `<rect x="${lx}" y="${yl - 9}" width="12" height="12" rx="3" fill="${KAY}"></rect><text x="${lx + 18}" y="${yl + 1}">Toprak kaybı</text>` +
+    `<rect x="${lx + 112}" y="${yl - 9}" width="12" height="12" rx="3" fill="${IHR}"></rect><text x="${lx + 130}" y="${yl + 1}">Akarsuya ulaşan sediment</text></svg>`;
+  box.innerHTML = svg;
+  const s0 = sc.S0, s5 = sc.S5, es = d.akarsu_esigi_duyarliligi_S5_goreli_ihracat || {};
+  const azS5 = s0.sediment_ihracati_t - s5.sediment_ihracati_t;
+  const ka = (d.karakter_alanlari || []).slice().sort((a, b) => b.S5_ihracat_azalim_t - a.S5_ihracat_azalim_t);
+  const ilk2 = ka.slice(0, 2), ilk2Pay = ilk2.reduce((t, a) => t + a.S5_ihracat_azalim_t, 0) / Math.max(1, ka.reduce((t, a) => t + a.S5_ihracat_azalim_t, 0)) * 100;
+  const kn = d.kaya_notu || {};
+  $('#sdrOzet').innerHTML = [
+    `<b>Mevcut durum:</b> yılda yaklaşık ${nf(s0.toprak_kaybi_t / 1000, 0)} bin t toprak aşınıyor; bunun ${nf(s0.sediment_ihracati_t / 1000, 0)} bin t’u (%${nf(100 * d.sdr_orani_S0, 0)}) akarsuya ulaşıyor.`,
+    `<b>Bütünleşik NbS (S5):</b> akarsuya ulaşan sediment %${nf(100 - s5.goreli_ihracat, 0)} azalıyor (yılda ≈ ${nf(azS5 / 1000, 0)} bin t). Bu, toprak kaybındaki azalmadan (%${nf(100 - s5.goreli_kayip_sdr, 0)}) fazladır: müdahaleler aşınan toprağın akarsuya ulaşmasını da kesiyor.`,
+    `<b>Nerede:</b> azalmanın %${nf(ilk2Pay, 0)}’si iki karakter alanında (${ilk2.map((a) => a.kod + ' ' + a.ad).join(', ')}): seyrek örtülü dik yamaçlarda doğal gençleştirme.`,
+    `<b>Sağlamlık:</b> akarsu eşiği 300–3.000 hücre arasında değiştiğinde S5, S0’ın %${nf(Math.min(es['300'], es['3000']), 0)}–${nf(Math.max(es['300'], es['3000'], es['1000']), 0)}’i arasında kalıyor.`,
+    kn.azalimdaki_pay_yuzde ? `<b>Temkin:</b> TUCBS’de toprak sınıfı verilmemiş (büyük olasılıkla kaya/çıplak) alanlar havzanın %${nf(kn.alan_yuzde, 0)}’si ama S5 azalımının %${nf(kn.azalimdaki_pay_yuzde, 0)}’i bu alanlarda; bunlar hariç tutulursa azalma ≈ %${nf(100 - kn.haric_S5_goreli_ihracat, 0)} olur.` : '',
+    `<b>Riparyan ve sulak alan:</b> S1 ve S4’ün etkisi küçük görünüyor; aday alanları dar ve SDR, kıyı şeridinin sediment tutmasını ve dere yatağı aşınmasını tam temsil etmiyor.`
+  ].filter(Boolean).map((t) => `<li>${t}</li>`).join('');
+  $('#sdrNote').textContent = 'Mutlak değerler kalibre edilmemiştir; senaryolar karşılaştırmalı okunmalıdır. ' + (d.mutlak_not || '');
 }
 
 /* ---------- GEE uygulaması ve indirmeler */
@@ -366,6 +409,7 @@ function renderDownloads(birimPath, ozetPath) {
   const items = [];
   if (birimPath) items.push([birimPath, 'NbS uygulama birimleri (GeoJSON)']);
   if (ozetPath) items.push([ozetPath, 'Özet sonuçlar (JSON)']);
+  if (S.sdr) items.push(['data/sdr.json', 'Sediment ihracatı, InVEST SDR (JSON)']);
   (S.ayar.indirmeler || []).forEach((d) => items.push([d.yol, d.ad]));
   $('#dlList').innerHTML = items.map(([p, n]) => `<li><a href="${p}" download>${n}</a><span>${p.split('/').pop()}</span></li>`).join('') || '<li>Henüz dosya yok.</li>';
   const c = S.ozet.calistirma;

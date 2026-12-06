@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
-<link rel="stylesheet" href="assets/style.css?v=20261205e">
+<link rel="stylesheet" href="assets/style.css?v=20261206a">
 </head>
 <body>
 <header class="topbar" id="topbar">
@@ -202,6 +202,13 @@
       <div class="card"><h3>Uygulanan alan (ha)</h3><div id="chartArea" class="chart"></div></div>
     </div>
     <figure class="fig fig-gap"><img src="img/toprak_kaybi_s0_s5.jpg" alt="S0 ve S5 senaryolarında potansiyel toprak kaybı haritası" loading="lazy" width="1500" height="1375"><figcaption>Potansiyel toprak kaybı (t/ha/yıl): mevcut durum S0 (a) ve tüm aday alanda bütünleşik NbS, S5 (b). Ortalama 41,7 → 26,1 t/ha/yıl; 100 t/ha/yılı aşan alan 6.440 ha → 3.582 ha. Azalım kuzeydeki dik yamaçlarda ve güneydeki tarım alanlarında yoğun.</figcaption></figure>
+    <h3 class="sub" id="sdr">Aşınan toprağın ne kadarı akarsuya ulaşıyor?</h3>
+    <p class="section-lead">Toprak kaybı yamaçta aşınan toprağı gösterir. Bunun bir kısmı yamaç eteklerinde ve bitki örtüsünde tutulur, kalanı akarsuya ulaşır ve su kalitesini, baraj ve kanal dolmasını etkiler. Bu kısmı <b>InVEST SDR</b> (sediment teslim oranı) modeliyle hesapladık. Model, GEE uygulamasıyla aynı yağış, toprak, bitki örtüsü ve senaryo kurallarını kullanır; aşınan toprağın akarsuya giden yol boyunca ne kadarının tutulduğunu akış bağlantısına göre hesaplar.</p>
+    <div class="grid2">
+      <div class="card"><h3>Toprak kaybı ve akarsuya ulaşan sediment (S0 = 100)</h3><div id="chartSdr" class="chart"></div><p class="note" id="sdrNote"></p></div>
+      <div class="card"><h3>Öne çıkanlar</h3><ul class="sdr-ozet" id="sdrOzet"></ul></div>
+    </div>
+    <figure class="fig fig-gap"><img src="img/sdr_s0_s5.jpg" alt="InVEST SDR ile S0 sediment ihracatı ve S5 senaryosunda ihracattaki azalma haritası" loading="lazy" width="1500" height="1275"><figcaption id="sdrCaption">Akarsuya ulaşan sediment (t/ha/yıl): mevcut durum S0 (a) ve bütünleşik NbS (S5) ile azalma (b). InVEST SDR, 30 m.</figcaption></figure>
     <div class="card"><h3>Senaryo tablosu</h3><div class="table-wrap"><table id="scenTable"></table></div></div>
   </div>
 </section>
@@ -272,7 +279,7 @@
       <div class="card"><h3>İndir</h3><ul class="dl" id="dlList"></ul><p class="note" id="runInfo"></p></div>
       <div class="card">
         <h3>Kullanılan veri setleri</h3>
-        <p class="small">Sentinel-1/2 (Copernicus), CHIRPS, MERIT Hydro, SRTM, ESA WorldCover (CC BY 4.0), OpenLandMap, MODIS, WorldPop (CC BY 4.0), JRC Global Surface Water, NOAA GFS, NASA SMAP, HydroSHEDS. Altlık haritalar © OpenStreetMap katkıcıları, © Esri.</p>
+        <p class="small">Sentinel-1/2 (Copernicus), CHIRPS, MERIT Hydro, SRTM, ESA WorldCover (CC BY 4.0), OpenLandMap, MODIS, WorldPop (CC BY 4.0), JRC Global Surface Water, NOAA GFS, NASA SMAP, HydroSHEDS, TUCBS Büyük Toprak Grupları. Sediment ihracatı: InVEST SDR 3.21 (Natural Capital Project). Altlık haritalar © OpenStreetMap katkıcıları, © Esri.</p>
         <p class="small"><b>Uyarı:</b> Araştırma amaçlıdır; resmî erken uyarı değildir. Resmî uyarılar için MGM ve AFAD’ı izleyin. Katsayılar ve eşikler çalışma varsayımıdır; öncelik sıralaması saha doğrulamasının yerine geçmez.</p>
       </div>
     </div>
@@ -288,7 +295,7 @@
 </footer>
 
 <script src="assets/vendor/leaflet.js"></script>
-<script src="assets/app.js?v=20261204d"></script>
+<script src="assets/app.js?v=20261206a"></script>
 <script src="assets/canli.js?v=20261205c"></script>
 <script src="assets/peyzaj.js?v=20261206a"></script>
 </body>

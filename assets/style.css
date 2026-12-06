@@ -287,3 +287,5 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(62, 142, 126, .25);
 .pz-alan-sayi { font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .pz-alan-tanim { font-size: .86rem; line-height: 1.5; }
 .pz-alan-mud { font-size: .8rem; color: var(--primary-2); background: var(--mint); border-radius: 10px; padding: 6px 9px; }
+.sdr-ozet { margin: 0; padding-left: 1.1em; display: grid; gap: .55em; font-size: .92rem; line-height: 1.5; color: var(--ink-2); }
+.sdr-ozet b { color: var(--ink); }
