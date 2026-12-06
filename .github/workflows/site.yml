@@ -94,7 +94,7 @@ jobs:
       - name: Siteyi topla
         run: |
           mkdir -p _site
-          cp -r index.html veri-hazirlama.html assets img data _site/
+          cp -r index.html veri-hazirlama.html assets img data video _site/
           if ls _yeni/canli/veri_*.json >/dev/null 2>&1; then cp -r _yeni/canli _site/
           elif [ -d _karolar/canli ]; then cp -r _karolar/canli _site/
           fi
