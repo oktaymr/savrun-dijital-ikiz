@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
-<link rel="stylesheet" href="assets/style.css?v=20261206c">
+<link rel="stylesheet" href="assets/style.css?v=20261206d">
 </head>
 <body>
 <header class="topbar" id="topbar">
@@ -122,6 +122,12 @@
         <p>En yüksek riskli beş alt havzanın üçü (2–4) Çukurova deltasındaki düz ovalardır; orada yamaç müdahalelerine yer yoktur ve taşkın için yapısal önlemler belirleyicidir. 1 ve 5 ise Savrun gibi dağdan ovaya inen alt havzalardır: kurgu sırada bunlara, önce 1 numaraya aktarılacak.</p>
       </div>
     </div>
+    <h3 class="sub" id="havza-karakteri">Havzanın biçimi ve iklimi</h3>
+    <p class="section-lead">Havzanın biçimi, suyun ne kadar sürede toplandığını; iklimi ise toprağın hangi aylarda en korunmasız kaldığını belirler. Morfometriyi SRTM 30 m yükseltisinden, yağışı CHIRPS’ten, sıcaklığı ERA5-Land’den (2000–2024, yükseltiye göre düzeltilmiş) hesapladık.</p>
+    <div class="grid2">
+      <div class="card"><h3>Morfometrik parametreler</h3><div class="table-wrap"><table id="morfTablo"></table></div><p class="note" id="morfNot"></p></div>
+      <div class="card"><div class="panel-head"><h3>Ombrotermik diyagram</h3><select id="ombroKusak" class="mini-select" aria-label="Yükselti kuşağı"></select></div><div id="chartOmbro" class="chart"></div><p class="note" id="ombroNot"></p></div>
+    </div>
     <h3 class="sub">Tez bulgularından öne çıkanlar</h3>
     <div class="kpis" id="kpis"></div>
   </div>
@@ -217,7 +223,11 @@
       <div class="card"><h3>Öne çıkanlar</h3><ul class="sdr-ozet" id="sdrOzet"></ul></div>
     </div>
     <figure class="fig fig-gap"><img src="img/sdr_s0_s5.jpg" alt="InVEST SDR ile S0 sediment ihracatı ve S5 senaryosunda ihracattaki azalma haritası" loading="lazy" width="1500" height="1275"><figcaption id="sdrCaption">Akarsuya ulaşan sediment (t/ha/yıl): mevcut durum S0 (a) ve bütünleşik NbS (S5) ile azalma (b). InVEST SDR, 30 m.</figcaption></figure>
-    <div class="card"><h3>Senaryo tablosu</h3><div class="table-wrap"><table id="scenTable"></table></div></div>
+    <div class="grid2" id="rKutu" hidden>
+      <div class="card"><h3>Yağış aşındırıcılığı (R): formül seçimi ne kadar etkili?</h3><ul class="sdr-ozet" id="rOzet"></ul></div>
+      <div class="card"><h3>İki R ile akarsuya ulaşan sediment</h3><div class="table-wrap"><table id="rTablo"></table></div><p class="note">R’nin iki tahmini: Renard ve Freimund (1994), modelde kullanılan; Arnoldus (1980), Modifiye Fournier İndeksi’nden. Çıktılar R ile orantılı olduğundan hücre bazında ölçeklendi.</p></div>
+    </div>
+    <div class="card fig-gap"><h3>Senaryo tablosu</h3><div class="table-wrap"><table id="scenTable"></table></div></div>
   </div>
 </section>
 
@@ -303,7 +313,7 @@
 </footer>
 
 <script src="assets/vendor/leaflet.js"></script>
-<script src="assets/app.js?v=20261206a"></script>
+<script src="assets/app.js?v=20261206b"></script>
 <script src="assets/canli.js?v=20261205c"></script>
 <script src="assets/peyzaj.js?v=20261206a"></script>
 </body>

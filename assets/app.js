@@ -68,15 +68,17 @@ const S = { units: [], ornek: false, map: null, layer: null, byId: {}, official:
 
 async function init() {
   setupNav();
-  const [ayar, birim, ozet, sinir, akarsu, sdr] = await Promise.all([
+  const [ayar, birim, ozet, sinir, akarsu, sdr, hk] = await Promise.all([
     getJSON(['data/ayarlar.json']),
     getJSON(['data/nbs_birimleri.geojson', 'data/riparyan_kesimleri.geojson', 'data/ornek/nbs_birimleri.geojson']),
     getJSON(['data/ozet.json', 'data/ornek/ozet.json']),
     getJSON(['data/savrun_sinir.geojson', 'data/ornek/savrun_sinir.geojson']),
     getJSON(['data/akarsu.geojson', 'data/ornek/akarsu.geojson']),
-    getJSON(['data/sdr.json'])
+    getJSON(['data/sdr.json']),
+    getJSON(['data/havza_karakteri.json'])
   ]);
   S.sdr = sdr.data;
+  S.hk = hk.data;
   S.ornek = [birim, ozet].some((x) => x.path && x.path.includes('/ornek/'));
   $('#ornekBant').hidden = !S.ornek;
   if (S.ornek) $('#ornekBant').querySelector('.wrap').insertAdjacentHTML('beforeend', ' <button class="bant-kapat" aria-label="Kapat">×</button>');
@@ -90,6 +92,8 @@ async function init() {
   renderKPIs();
   renderScenarios();
   renderSdr();
+  renderHavza();
+  renderR();
   renderApp();
   renderDownloads(birim.path, ozet.path);
   initMap(birim.data, sinir.data, akarsu.data);
@@ -395,6 +399,81 @@ function renderSdr() {
   $('#sdrNote').textContent = 'Mutlak değerler kalibre edilmemiştir; senaryolar karşılaştırmalı okunmalıdır. ' + (d.mutlak_not || '');
 }
 
+/* ---------- Havzanın biçimi (morfometri) ve iklimi (Bagnouls–Gaussen) */
+function renderHavza() {
+  const d = S.hk, tb = $('#morfTablo');
+  if (!tb) return;
+  if (!d) { tb.innerHTML = '<tr><td class="note">Veri bulunamadı (data/havza_karakteri.json).</td></tr>'; return; }
+  const m = d.morfometri, e = m.esik || {}, e1 = e['1000'] || {}, e3 = e['300'] || {}, e30 = e['3000'] || {};
+  const sat = [
+    ['Alan, A', nf(m.A_km2, 1) + ' km²', ''],
+    ['Çevre, P', nf(m.P_km, 1) + ' km', ''],
+    ['Havza uzunluğu, L<sub>b</sub>', nf(m.Lb_km, 1) + ' km', 'çıkıştan en uzak sınır noktasına'],
+    ['Uzama oranı, R<sub>e</sub>', nf(m.Re, 2), m.Re < 0.5 ? 'çok uzun ve dar' : m.Re < 0.7 ? 'uzun' : 'yuvarlağa yakın'],
+    ['Dairesellik oranı, R<sub>c</sub>', nf(m.Rc, 2), 'uzun biçim'],
+    ['Biçim faktörü, F<sub>f</sub>', nf(m.Ff, 2), 'basık ama uzun süren taşkın'],
+    ['Gravelius katsayısı, K<sub>c</sub>', nf(m.Kc, 2), 'daireden belirgin sapma'],
+    ['Yükselti aralığı, H', `${nf(m.z_min, 0)}–${nf(m.z_max, 0)} m`, `fark ${nf(m.H_m, 0)} m`],
+    ['Rölyef oranı, R<sub>h</sub>', nf(m.Rh, 3), ''],
+    ['Hipsometrik integral, HI', nf(m.HI, 2), m.HI < 0.35 ? 'olgun–yaşlı evre; geniş ova' : 'olgun evre'],
+    ['Ortalama eğim', nf(m.egim_ort_der, 1) + '°', ''],
+    ['Drenaj yoğunluğu, D<sub>d</sub>', nf(e1.Dd, 2) + ' km/km²', `eşiğe bağlı: ${nf(e30.Dd, 2)}–${nf(e3.Dd, 2)}`],
+    ['Strahler derecesi (en yüksek)', nf(e1.max_derece, 0), `${nf(e30.max_derece, 0)}–${nf(e3.max_derece, 0)}, eşiğe göre`],
+    ['Çatallanma oranı, R<sub>b</sub>', nf(e1.Rb_horton, 1), e1.Rb_horton > 5 ? '> 5: yapısal denetim olası' : '3–5: olağan'],
+    ['Pürüzlülük sayısı, R<sub>n</sub>', nf(m.Rn, 2), 'yüksek: dik ve parçalı'],
+    ['En uzun akış yolu', nf(m.Lfp_km, 1) + ' km', `ortalama eğim %${nf(100 * m.S_fp, 1)}`],
+    ['Toplanma süresi, T<sub>c</sub> (Kirpich)', '≈ ' + nf(m.Tc_kirpich_saat, 1) + ' sa', `10–85 eğimiyle ${nf(m.Tc_kirpich_1085_saat, 1)} sa`]
+  ];
+  tb.innerHTML = '<thead><tr><th>Parametre</th><th>Değer</th><th>Okuma</th></tr></thead><tbody>' +
+    sat.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td class="okuma">${c}</td></tr>`).join('') + '</tbody>';
+  $('#morfNot').innerHTML = `SRTM 1″ (30 m), D8 akış yönü. D<sub>d</sub>, derece ve R<sub>b</sub> ${nf(e1.esik_km2, 1)} km² akarsu eşiğinde (aralık ${nf(e3.esik_km2, 2)}–${nf(e30.esik_km2, 1)} km²). ` +
+    `Ova kesiminde SRTM akış yönleri sınırla tam örtüşmüyor: ana çıkışa akan SRTM havzası ${nf(m.A_srtm_km2, 0)} km² (sınırın %${nf(100 * m.sinirin_srtm_kapsami, 0)}’i). Kirpich küçük havzalar için türetildi; T<sub>c</sub> yalnızca büyüklük sırası verir.`;
+  const k = d.iklim.kusak, sel = $('#ombroKusak');
+  sel.innerHTML = Object.entries(k).map(([id, v]) => `<option value="${id}">${v.ad}</option>`).join('');
+  sel.addEventListener('change', () => ciz(sel.value));
+  const ciz = (id) => {
+    const v = k[id], P = v.P_ay, T = v.T_ay, AY = ['O', 'Ş', 'M', 'N', 'M', 'H', 'T', 'A', 'E', 'E', 'K', 'A'], AYT = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    const W = 560, H = 284, pl = 44, pr = 40, pt = 28, pb = 50, bw = (W - pl - pr) / 12;
+    const ymax = Math.max(140, Math.ceil(Math.max(...P, ...T.map((t) => 2 * t)) / 20) * 20), ymin = Math.min(0, Math.floor(Math.min(...T.map((t) => 2 * t)) / 20) * 20);
+    const Y = (mm) => pt + (H - pt - pb) * (ymax - mm) / (ymax - ymin), X = (i) => pl + bw * (i + 0.5);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${v.ad} için ombrotermik diyagram">`;
+    P.forEach((p, i) => { if (p <= 2 * T[i]) s += `<rect x="${pl + bw * i}" y="${pt}" width="${bw}" height="${H - pt - pb}" fill="#fbe8cf" style="rx:0"></rect>`; });
+    for (let g = ymin; g <= ymax; g += 20) {
+      s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="#e3ece8"></line><text x="${pl - 6}" y="${Y(g) + 4}" text-anchor="end">${g}</text>` +
+        (g % 40 === 0 ? `<text x="${W - pr + 6}" y="${Y(g) + 4}">${g / 2}</text>` : '');
+    }
+    P.forEach((p, i) => { s += `<rect x="${X(i) - bw * 0.3}" y="${Y(p)}" width="${bw * 0.6}" height="${Math.max(0, Y(0) - Y(p))}" rx="4" fill="#5ba3cf"><title>${AYT[i]}: yağış ${nf(p, 0)} mm, sıcaklık ${nf(T[i], 1)} °C${p <= 2 * T[i] ? ' (kurak)' : ''}</title></rect>`; });
+    s += `<polyline fill="none" stroke="#c4572a" stroke-width="2" points="${T.map((t, i) => X(i) + ',' + Y(2 * t)).join(' ')}"></polyline>`;
+    T.forEach((t, i) => { s += `<circle cx="${X(i)}" cy="${Y(2 * t)}" r="4" fill="#c4572a" stroke="#fff" stroke-width="2"><title>${AYT[i]}: ${nf(t, 1)} °C</title></circle><text x="${X(i)}" y="${H - pb + 16}" text-anchor="middle">${AY[i]}</text>`; });
+    s += `<text x="${pl - 6}" y="${pt - 14}" text-anchor="end">mm</text><text x="${W - pr + 6}" y="${pt - 14}">°C</text>`;
+    const ly = H - 12;
+    s += `<rect x="${pl}" y="${ly - 9}" width="12" height="12" rx="3" fill="#5ba3cf"></rect><text x="${pl + 18}" y="${ly + 1}">Yağış (mm)</text>` +
+      `<line x1="${pl + 112}" x2="${pl + 132}" y1="${ly - 3}" y2="${ly - 3}" stroke="#c4572a" stroke-width="2"></line><text x="${pl + 138}" y="${ly + 1}">Sıcaklık (°C; 1 °C = 2 mm)</text>` +
+      `<rect x="${pl + 330}" y="${ly - 9}" width="12" height="12" rx="3" fill="#fbe8cf"></rect><text x="${pl + 348}" y="${ly + 1}">Kurak ay</text></svg>`;
+    $('#chartOmbro').innerHTML = s;
+    $('#ombroNot').innerHTML = `${v.ad}: ${nf(v.alan_km2, 0)} km², ortalama ${nf(v.z_ort, 0)} m. Yıllık yağış ${nf(v.P, 0)} mm, ortalama sıcaklık ${nf(v.T_ort, 1)} °C. ` +
+      `<b>${v.kurak_aylar.length} kurak ay</b> (${v.kurak_aylar.join(', ')}; Bagnouls–Gaussen, P ≤ 2T). Modifiye Fournier İndeksi ${nf(v.MFI, 0)}.`;
+  };
+  ciz('havza');
+}
+
+/* ---------- R duyarlılığı: Renard–Freimund ve Arnoldus (MFI) */
+function renderR() {
+  const d = S.hk;
+  if (!d || !d.R_duyarliligi || !$('#rKutu')) return;
+  $('#rKutu').hidden = false;
+  const i = d.iklim, sc = d.R_duyarliligi.senaryo, s0 = sc.S0, s5 = sc.S5;
+  $('#rOzet').innerHTML = [
+    `<b>Yağışın aşındırıcılığı orta:</b> Modifiye Fournier İndeksi ${nf(i.MFI, 0)} (havza içinde ${nf(i.MFI_aralik[0], 0)}–${nf(i.MFI_aralik[1], 0)}); CORINE sınıflamasında “orta”. Yağış kışa toplanmış, yaz kurak.`,
+    `<b>İki formül, beş kat fark:</b> R, Renard–Freimund ile ${nf(i.R_rf, 0)}, Arnoldus (MFI) ile ${nf(i.R_mfi, 0)} MJ mm ha⁻¹ h⁻¹ yıl⁻¹.`,
+    `<b>Mutlak miktar belirsiz:</b> akarsuya ulaşan sediment yılda ${nf(s0.ihracat_t_Rmfi / 1000, 1)}–${nf(s0.ihracat_t_Rrf / 1000, 1)} bin t; ortalama toprak kaybı ${nf(s0.usle_ort_Rmfi, 1)}–${nf(s0.usle_ort_Rrf, 1)} t/ha/yıl.`,
+    `<b>Karşılaştırma sağlam:</b> S5’in azaltımı her iki R ile de aynı (%${nf(100 - s5.goreli_Rrf, 1)} ve %${nf(100 - s5.goreli_Rmfi, 1)}); senaryo sıralaması değişmiyor.`,
+    `<b>Sonuç:</b> senaryolar karşılaştırmalı okunmalı; mutlak değerler için yerel yağış şiddeti (pluviograf) verisiyle kalibrasyon gerekli.`
+  ].map((t) => `<li>${t}</li>`).join('');
+  $('#rTablo').innerHTML = '<thead><tr><th>Senaryo</th><th>R<sub>RF</sub>, bin t/yıl</th><th>R<sub>MFI</sub>, bin t/yıl</th><th>S0 = 100 (RF / MFI)</th></tr></thead><tbody>' +
+    SCN.filter((c) => sc[c]).map((c) => `<tr><td><i class="sw" style="background:${SCN_COL[c]};margin-right:6px"></i>${SCN_AD[c]}</td><td>${nf(sc[c].ihracat_t_Rrf / 1000, 1)}</td><td>${nf(sc[c].ihracat_t_Rmfi / 1000, 1)}</td><td>${nf(sc[c].goreli_Rrf, 1)} / ${nf(sc[c].goreli_Rmfi, 1)}</td></tr>`).join('') + '</tbody>';
+}
+
 /* ---------- GEE uygulaması ve indirmeler */
 function renderApp() {
   const url = S.ayar.gee_app_url;
@@ -410,6 +489,7 @@ function renderDownloads(birimPath, ozetPath) {
   if (birimPath) items.push([birimPath, 'NbS uygulama birimleri (GeoJSON)']);
   if (ozetPath) items.push([ozetPath, 'Özet sonuçlar (JSON)']);
   if (S.sdr) items.push(['data/sdr.json', 'Sediment ihracatı, InVEST SDR (JSON)']);
+  if (S.hk) items.push(['data/havza_karakteri.json', 'Morfometri, iklim ve R duyarlılığı (JSON)']);
   (S.ayar.indirmeler || []).forEach((d) => items.push([d.yol, d.ad]));
   $('#dlList').innerHTML = items.map(([p, n]) => `<li><a href="${p}" download>${n}</a><span>${p.split('/').pop()}</span></li>`).join('') || '<li>Henüz dosya yok.</li>';
   const c = S.ozet.calistirma;
