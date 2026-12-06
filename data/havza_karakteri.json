@@ -1,5 +1,5 @@
 {
- "surum": "2026-12-06",
+ "surum": "2026-12-07",
  "morfometri": {
   "tanim": {
    "sinir": "HydroBASINS sev. 9 (çalışma alanı)",
@@ -305,60 +305,60 @@
   "bg_kural": "kurak ay: P ≤ 2T (Bagnouls ve Gaussen 1957)"
  },
  "R_duyarliligi": {
-  "yontem": "SDR ve USLE çıktıları R ile hücre bazında orantılı olduğundan R_mfi/R_rf oranıyla ölçeklendi (InVEST SDR, pencere NDVI, eşik 1.000)",
+  "yontem": "SDR ve USLE çıktıları R ile hücre bazında orantılı olduğundan R_mfi/R_rf oranıyla ölçeklendi (InVEST SDR, pencere NDVI, eşik 1.000; K: Cebel vd. 2013, bölgesel)",
   "senaryo": {
    "S0": {
-    "ihracat_t_Rrf": 79849,
-    "ihracat_t_Rmfi": 16170,
+    "ihracat_t_Rrf": 155677,
+    "ihracat_t_Rmfi": 31524,
     "goreli_Rrf": 100.0,
     "goreli_Rmfi": 100.0,
-    "usle_ort_Rrf": 14.64,
-    "usle_ort_Rmfi": 2.96
+    "usle_ort_Rrf": 28.76,
+    "usle_ort_Rmfi": 5.82
    },
    "S1": {
-    "ihracat_t_Rrf": 79177,
-    "ihracat_t_Rmfi": 16032,
-    "goreli_Rrf": 99.2,
+    "ihracat_t_Rrf": 154330,
+    "ihracat_t_Rmfi": 31248,
+    "goreli_Rrf": 99.1,
     "goreli_Rmfi": 99.1,
-    "usle_ort_Rrf": 14.61,
-    "usle_ort_Rmfi": 2.96
+    "usle_ort_Rrf": 28.71,
+    "usle_ort_Rmfi": 5.81
    },
    "S2": {
-    "ihracat_t_Rrf": 53959,
-    "ihracat_t_Rmfi": 10886,
-    "goreli_Rrf": 67.6,
-    "goreli_Rmfi": 67.3,
-    "usle_ort_Rrf": 10.4,
-    "usle_ort_Rmfi": 2.1
+    "ihracat_t_Rrf": 108774,
+    "ihracat_t_Rmfi": 21955,
+    "goreli_Rrf": 69.9,
+    "goreli_Rmfi": 69.6,
+    "usle_ort_Rrf": 21.13,
+    "usle_ort_Rmfi": 4.26
    },
    "S3": {
-    "ihracat_t_Rrf": 75164,
-    "ihracat_t_Rmfi": 15220,
-    "goreli_Rrf": 94.1,
-    "goreli_Rmfi": 94.1,
-    "usle_ort_Rrf": 13.67,
-    "usle_ort_Rmfi": 2.77
+    "ihracat_t_Rrf": 145766,
+    "ihracat_t_Rmfi": 29514,
+    "goreli_Rrf": 93.6,
+    "goreli_Rmfi": 93.6,
+    "usle_ort_Rrf": 26.66,
+    "usle_ort_Rmfi": 5.39
    },
    "S4": {
-    "ihracat_t_Rrf": 79445,
-    "ihracat_t_Rmfi": 16087,
-    "goreli_Rrf": 99.5,
-    "goreli_Rmfi": 99.5,
-    "usle_ort_Rrf": 14.62,
-    "usle_ort_Rmfi": 2.96
+    "ihracat_t_Rrf": 154705,
+    "ihracat_t_Rmfi": 31325,
+    "goreli_Rrf": 99.4,
+    "goreli_Rmfi": 99.4,
+    "usle_ort_Rrf": 28.7,
+    "usle_ort_Rmfi": 5.81
    },
    "S5": {
-    "ihracat_t_Rrf": 48545,
-    "ihracat_t_Rmfi": 9786,
-    "goreli_Rrf": 60.8,
-    "goreli_Rmfi": 60.5,
-    "usle_ort_Rrf": 9.4,
-    "usle_ort_Rmfi": 1.89
+    "ihracat_t_Rrf": 97272,
+    "ihracat_t_Rmfi": 19618,
+    "goreli_Rrf": 62.5,
+    "goreli_Rmfi": 62.2,
+    "usle_ort_Rrf": 18.92,
+    "usle_ort_Rmfi": 3.81
    }
   }
  },
  "peyzaj_sdr": {
-  "not_": "InVEST SDR (S0 ve S5, pencere NDVI); karakter alanları tiplere göre toplandı. Paylar alt havza toplamına göre (%).",
+  "not_": "InVEST SDR (S0 ve S5, pencere NDVI; K: Cebel vd. 2013, bölgesel); karakter alanları tiplere göre toplandı. Paylar alt havza toplamına göre (%).",
   "tipler": [
    {
     "no": 1,
@@ -366,10 +366,10 @@
     "kisa": "Yüksek sırtlar",
     "renk": "#b9a9c9",
     "alan_payi": 5.5,
-    "S0_ihracat_payi": 35.9,
-    "S5_azalim_payi": 57.5,
-    "S0_ihracat_t_ha": 8.54,
-    "S5_azalim_yuzde": 63.0
+    "S0_ihracat_payi": 34.4,
+    "S5_azalim_payi": 54.5,
+    "S0_ihracat_t_ha": 15.96,
+    "S5_azalim_yuzde": 59.5
    },
    {
     "no": 2,
@@ -377,9 +377,9 @@
     "kisa": "Dağ ormanı",
     "renk": "#2f5d3a",
     "alan_payi": 30.9,
-    "S0_ihracat_payi": 26.6,
-    "S5_azalim_payi": 12.5,
-    "S0_ihracat_t_ha": 1.14,
+    "S0_ihracat_payi": 27.6,
+    "S5_azalim_payi": 13.5,
+    "S0_ihracat_t_ha": 2.3,
     "S5_azalim_yuzde": 18.4
    },
    {
@@ -388,10 +388,10 @@
     "kisa": "Yayla mozaiği",
     "renk": "#b5cf7f",
     "alan_payi": 2.6,
-    "S0_ihracat_payi": 2.8,
-    "S5_azalim_payi": 0.8,
-    "S0_ihracat_t_ha": 1.4,
-    "S5_azalim_yuzde": 10.8
+    "S0_ihracat_payi": 3.3,
+    "S5_azalim_payi": 0.9,
+    "S0_ihracat_t_ha": 3.23,
+    "S5_azalim_yuzde": 10.5
    },
    {
     "no": 4,
@@ -399,10 +399,10 @@
     "kisa": "Alçak orman/maki",
     "renk": "#4f9a8a",
     "alan_payi": 26.3,
-    "S0_ihracat_payi": 15.3,
+    "S0_ihracat_payi": 14.8,
     "S5_azalim_payi": 10.9,
-    "S0_ihracat_t_ha": 0.77,
-    "S5_azalim_yuzde": 27.9
+    "S0_ihracat_t_ha": 1.45,
+    "S5_azalim_yuzde": 27.6
    },
    {
     "no": 5,
@@ -410,10 +410,10 @@
     "kisa": "Etek mozaiği",
     "renk": "#d2a86a",
     "alan_payi": 11.4,
-    "S0_ihracat_payi": 10.9,
-    "S5_azalim_payi": 11.7,
-    "S0_ihracat_t_ha": 1.26,
-    "S5_azalim_yuzde": 42.0
+    "S0_ihracat_payi": 10.2,
+    "S5_azalim_payi": 11.5,
+    "S0_ihracat_t_ha": 2.31,
+    "S5_azalim_yuzde": 42.2
    },
    {
     "no": 6,
@@ -421,10 +421,10 @@
     "kisa": "Ova tarımı",
     "renk": "#efe0a1",
     "alan_payi": 20.8,
-    "S0_ihracat_payi": 6.1,
-    "S5_azalim_payi": 6.3,
-    "S0_ihracat_t_ha": 0.38,
-    "S5_azalim_yuzde": 40.9
+    "S0_ihracat_payi": 8.2,
+    "S5_azalim_payi": 8.5,
+    "S0_ihracat_t_ha": 1.02,
+    "S5_azalim_yuzde": 38.6
    },
    {
     "no": 7,
@@ -432,12 +432,12 @@
     "kisa": "Kentsel",
     "renk": "#b2473e",
     "alan_payi": 2.5,
-    "S0_ihracat_payi": 2.4,
+    "S0_ihracat_payi": 1.4,
     "S5_azalim_payi": 0.3,
-    "S0_ihracat_t_ha": 1.24,
-    "S5_azalim_yuzde": 5.7
+    "S0_ihracat_t_ha": 1.41,
+    "S5_azalim_yuzde": 7.7
    }
   ],
-  "ortalama_t_ha": 1.32
+  "ortalama_t_ha": 2.57
  }
 }

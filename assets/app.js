@@ -37,13 +37,13 @@ const PCRIT = {
 };
 const FAZ_COL = ['#cfe8ee', '#c8553d', '#e5835c', '#f0ad7d', '#f6d2a4', '#fbecd6'];
 const FAZ_AD = ['Eşik altı / koruma', 'Çok yüksek', 'Yüksek', 'Orta', 'Düşük', 'Çok düşük'];
-// Senaryo numaraları (GEE v18.1): S0 mevcut, S1 riparyan, S2 yamaç, S3 agroforestry, S4 sulak alan, S5 bütünleşik (dördü birlikte)
+// Senaryo numaraları (GEE v18.1 ve sonrası): S0 mevcut, S1 riparyan, S2 yamaç, S3 agroforestry, S4 sulak alan, S5 bütünleşik (dördü birlikte)
 const SCN = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5'];
 const SCN_AD = { S0: 'S0 mevcut durum', S1: 'S1 riparyan', S2: 'S2 yamaç', S3: 'S3 agroforestry', S4: 'S4 sulak alan', S5: 'S5 bütünleşik' };
 const SCN_COL = { S0: '#b8c4c0', S1: '#4f9d84', S2: '#e9a15b', S3: '#cdb44e', S4: '#5ba3cf', S5: '#9b6fb0' };
 // v18.0 numaralamasıyla (S3 bütünleşik, S4 agroforestry, S5 sulak alan) hazırlanmış ozet.json dosyalarını yeni numaralara çevirir
 function ozetNormalize(o) {
-  if (!o || o.numaralama === 'v18.1') return o || {};
+  if (!o || /^v18\.[1-9]/.test(o.numaralama || '')) return o || {};   // v18.1 ve sonrası yeni numaralamayı kullanır
   const m = { S3: 'S5', S4: 'S3', S5: 'S4' }, km = { s3: 's5', s4: 's3', s5: 's4' };
   if (o.senaryo) { const y = {}; Object.keys(o.senaryo).forEach((k) => { y[m[k] || k] = o.senaryo[k]; }); o.senaryo = y; }
   (o.kapsam || []).forEach((r, i) => { const y = {}; Object.keys(r).forEach((k) => { y[km[k] || k] = r[k]; }); o.kapsam[i] = y; });
