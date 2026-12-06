@@ -106,14 +106,18 @@ async function main() {
   console.log('cap', cap, 's2 görüntü', s2n);
 
   // Aday alan özetleri (ha, 10 m'de) – makaledeki değerlerle karşılaştırma için
-  const ha = await hesapla(ee.Image.pixelArea().divide(1e4).addBands(tur).reduceRegion({ reducer: ee.Reducer.sum().group(1), geometry: geom, scale: 10, maxPixels: 1e10, tileScale: 8 })).catch((e) => ({ hata: String(e.message) }));
+  const ha = await hesapla(ee.Image.pixelArea().divide(1e4).addBands(tur).reduceRegion({ reducer: ee.Reducer.sum().group(1), geometry: geom, scale: 30, maxPixels: 1e10, tileScale: 16 })).catch((e) => ({ hata: String(e.message) }));
 
   await indir(dem.toFloat(), 'dem_srtm');
   await indir(R.toFloat(), 'R');
   await indir(K.toFloat(), 'K');
   await indir(ndvi.toFloat(), 'ndvi_pencere');
   await indir(wc.toByte(), 'worldcover');
-  await indir(tur.reproject({ crs: wc.projection() }), 'tur');   // 10 m'de hesaplanıp 30 m ızgaraya örneklenir
+  // Atanmış aday maskeleri ayrı ayrı (bellek): yerelde tur = 1 riparyan > 2 yamaç > 3 agroforestry > 4 sulak alan önceliğiyle birleştirilir
+  await indir(ripRaw.toByte(), 'aday_rip');
+  await indir(uplRaw.and(notRip).toByte(), 'aday_upl');
+  await indir(agroRaw.and(notRip).toByte(), 'aday_agro');
+  await indir(wetRaw.and(notRip).toByte(), 'aday_wet');
   await indir(ndviYil.toFloat(), 'ndvi_2025').catch((e) => console.log('UYARI: ndvi_2025 alınamadı (duyarlılık analizi atlanır):', e.message));
   fs.writeFileSync(path.join(CIKTI, 'bilgi.json'), JSON.stringify({ pencere: [PENCERE_SON, GUN], cap, s2_goruntu: s2n, akarsu: akarsuKaynak, aday_ha: ha, ayar: AYAR,
     izgara: { crs: CRS, transform: TR, boyut: BOYUT }, uretim: new Date().toISOString() }, null, 1));
