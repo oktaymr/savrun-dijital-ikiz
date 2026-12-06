@@ -1,0 +1,54 @@
+{
+ "pencere": [
+  "2026-12-05",
+  30
+ ],
+ "cap": 0.8709080914842874,
+ "s2_goruntu": 13,
+ "akarsu": "projects/oktayyl/assets/akarsu",
+ "aday_ha": {
+  "groups": [
+   {
+    "group": 0,
+    "sum": 48180.204284114836
+   },
+   {
+    "group": 1,
+    "sum": 298.7458064790614
+   },
+   {
+    "group": 2,
+    "sum": 2679.1065295740677
+   },
+   {
+    "group": 3,
+    "sum": 7754.272830143362
+   },
+   {
+    "group": 4,
+    "sum": 1197.2181879425418
+   }
+  ]
+ },
+ "ayar": {
+  "bufW": 30,
+  "coreW": 20,
+  "agriW": 20,
+  "hMax": 3,
+  "settleBuf": 0,
+  "FLOODPLAIN_M": 500
+ },
+ "izgara": {
+  "crs": "EPSG:32636",
+  "transform": [
+   30,
+   0,
+   755100,
+   0,
+   -30,
+   4195950
+  ],
+  "boyut": "1408x2259"
+ },
+ "uretim": "2026-12-06T11:16:02.642Z"
+}
