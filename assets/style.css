@@ -291,3 +291,4 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(62, 142, 126, .25);
 .sdr-ozet b { color: var(--ink); }
 .video-fig { margin: 0 0 28px; padding: 12px; }
 .video-fig video { display: block; width: 100%; height: auto; border-radius: 14px; background: #eaf6f1; }
+.video-fig .kredi { display: block; font-size: .8rem; margin-top: 4px; }

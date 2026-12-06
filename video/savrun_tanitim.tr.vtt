@@ -1,0 +1,117 @@
+WEBVTT
+
+1
+00:00:01.000 --> 00:00:02.802
+Savrun Çayı Dijital İkizi.
+
+2
+00:00:02.852 --> 00:00:08.429
+Uydu verisi ve bulut hesaplamayla, erozyon ve taşkın riskini birlikte okuyoruz.
+
+3
+00:00:10.579 --> 00:00:14.282
+Savrun, Ceyhan Havzası'nın, dağdan ovaya inen bir kolu.
+
+4
+00:00:14.332 --> 00:00:18.581
+Yüz on altı alt havza içinde en geniş yükselti aralığına sahip;
+
+5
+00:00:18.631 --> 00:00:21.038
+bu yüzden pilot alan olarak seçildi.
+
+6
+00:00:23.188 --> 00:00:30.700
+Sentinel-2 uydu görüntüleri, yağış, yükselti, toprak ve arazi örtüsü verileri, Google Earth Engine'de birleşiyor.
+
+7
+00:00:30.750 --> 00:00:35.586
+Buradan toprak kaybı, taşkın duyarlılığı ve senaryo sonuçları üretiliyor.
+
+8
+00:00:37.736 --> 00:00:42.257
+RUSLE modeline göre toprak en çok kuzeydeki dik yamaçlarda kaybediliyor.
+
+9
+00:00:42.307 --> 00:00:50.575
+Dört müdahale birlikte uygulandığında, ortalama kayıp hektar başına kırk bir virgül yedi tondan, yirmi altı virgül bir tona iniyor.
+
+10
+00:00:52.725 --> 00:00:54.778
+Dört doğa tabanlı çözüm sınandı:
+
+11
+00:00:54.828 --> 00:01:04.436
+akarsu kenarında riparyan restorasyon, yamaçta doğal gençleştirme, eğimli tarlada agroforestry ve kontur tarımı, ovada ise sulak alan restorasyonu.
+
+12
+00:01:06.586 --> 00:01:13.218
+Dört çözüm birlikte uygulandığında, potansiyel toprak kaybı yüzde otuz yedi virgül altı azalıyor.
+
+13
+00:01:13.268 --> 00:01:17.214
+Etkinin dörtte üçü, yamaçta doğal gençleştirmeden geliyor.
+
+14
+00:01:17.264 --> 00:01:20.796
+Taşkın duyarlılığındaki değişim ise sınırlı kalıyor.
+
+15
+00:01:22.946 --> 00:01:24.746
+Uygulama beş faza ayrıldı.
+
+16
+00:01:24.796 --> 00:01:31.932
+İlk faz, aday alanın yalnızca beşte birini kaplıyor, ama olası etkinin yüzde yirmi dokuzunu sağlıyor.
+
+17
+00:01:31.982 --> 00:01:35.276
+İlk iki faz bu payı yüzde elli ikiye çıkarıyor.
+
+18
+00:01:37.426 --> 00:01:40.201
+Aşınan toprağın ne kadarı dereye ulaşıyor?
+
+19
+00:01:40.251 --> 00:01:45.581
+InVEST modeline göre, yılda yaklaşık seksen bin ton sediment akarsuya taşınıyor.
+
+20
+00:01:45.631 --> 00:01:49.549
+Dört çözüm birlikte, bu miktarı yüzde otuz dokuz azaltıyor;
+
+21
+00:01:49.599 --> 00:01:53.517
+kayalık alanlar hariç tutulursa azalma yaklaşık yüzde otuz.
+
+22
+00:01:55.667 --> 00:01:58.869
+Alt havza, on üç peyzaj karakter alanına ayrıldı.
+
+23
+00:01:58.919 --> 00:02:05.441
+Blok diyagram, müdahalelerin Kadirli çevresinde, peyzajın dokusunu nasıl değiştirdiğini gösteriyor.
+
+24
+00:02:07.591 --> 00:02:12.633
+Sitedeki izleme katmanları her gece uydu verisiyle yeniden hesaplanıyor.
+
+25
+00:02:12.683 --> 00:02:17.655
+Bitki örtüsü, yağış, yüzey suyu ve taşkın duyarlılığı güncel tutuluyor.
+
+26
+00:02:19.805 --> 00:02:21.873
+Bu sonuçlar modele dayanıyor;
+
+27
+00:02:21.923 --> 00:02:23.772
+henüz sahada doğrulanmadı.
+
+28
+00:02:23.822 --> 00:02:26.109
+Tüm veriler ve kaynak kodu açık.
+
+29
+00:02:26.159 --> 00:02:30.637
+Savrun Çayı Dijital İkizi'ni, web sitemizde keşfedebilirsiniz.
