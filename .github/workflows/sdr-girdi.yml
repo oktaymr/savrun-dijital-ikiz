@@ -1,0 +1,48 @@
+# InVEST SDR girdilerini (R, K, NDVI, S5 aday alanları, SRTM, WorldCover) GEE v18.1 tanımlarıyla üretir.
+# Yalnızca elle çalıştırılır; çıktılar "sdr-girdi" dalına yazılır (site etkilenmez).
+name: SDR girdileri (GEE)
+
+on:
+  workflow_dispatch:
+    inputs:
+      pencere_son:
+        description: 'NDVI penceresinin bitiş günü (v18.1 çalıştırma tarihi)'
+        default: '2026-12-05'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sdr-girdi
+  cancel-in-progress: true
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Girdileri üret
+        env:
+          EE_ANAHTAR: ${{ secrets.EE_ANAHTAR }}
+          EE_PROJE: ${{ vars.EE_PROJE || 'ee-oktaymeric3' }}
+          PENCERE_SON: ${{ inputs.pencere_son }}
+        run: |
+          printf '%s' "$EE_ANAHTAR" > "$RUNNER_TEMP/anahtar.json"
+          cd canli-servis
+          npm ci --omit=dev --no-audit --no-fund > "$RUNNER_TEMP/npm.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/npm.log"; exit 1; }
+          set +e
+          EE_ANAHTAR_DOSYASI="$RUNNER_TEMP/anahtar.json" CIKTI="$GITHUB_WORKSPACE/_sdr" node sdr-girdi.js
+          DURUM=$?
+          rm -f "$RUNNER_TEMP/anahtar.json"
+          exit $DURUM
+      - name: sdr-girdi dalına yaz
+        run: |
+          cd _sdr
+          git init -q -b sdr-girdi
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "SDR girdileri ($(date -u +%F))"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sdr-girdi
