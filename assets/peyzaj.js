@@ -34,6 +34,18 @@
   }
   const toprakHtml = (x) => x.toprak ? `<p class="note" style="margin:0">Toprak (büyük toprak grubu, TUCBS)</p>${ortuCubuk(x.toprak, TOPRAK_RENK)}${x.toprak_not ? `<p class="note">${esc(x.toprak_not)}</p>` : ''}` : '';
   const toprakKisa = (x) => x.toprak ? Object.entries(x.toprak).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${esc(k)} %${sayi(v, 0)}`).join(', ') : '';
+  const kSay = (k) => (k === null || k === undefined) ? 'EPIC (OpenLandMap)' : sayi(k, 3);
+  const toprakDetay = (p) => `<p class="kod">Büyük toprak grubu · ${esc(p.kod)}</p><h3><span class="sw" style="background:${p.renk}"></span>${esc(p.sinif)}</h3>
+    <dl><dt>Alan</dt><dd>${sayi(p.alan_km2, p.alan_km2 < 1 ? 2 : 1)} km² (%${sayi(p.oran, p.oran < 1 ? 2 : 1)})</dd>
+    <dt>Aşınabilirlik <i>K</i></dt><dd>${kSay(p.K)}${p.K !== null ? ' <span class="note">t·ha·h·ha⁻¹·MJ⁻¹·mm⁻¹</span>' : ''}</dd>
+    <dt>Hidrolojik toprak grubu</dt><dd>${esc(p.hsg)}</dd></dl>
+    ${p.tipler && p.tipler.length ? `<p class="note" style="margin:0">Görüldüğü karakter tipleri (yaklaşık pay)</p><p>${p.tipler.map(([n, a, v]) => `${n}. ${esc(a)} %${sayi(v, 0)}`).join(' · ')}</p>` : ''}
+    <p class="note">${p.K === null ? 'Yerleşim alanlarında K, OpenLandMap kum, kil ve organik karbon verisinden EPIC (Williams) denklemiyle hesaplanır.' : 'K değeri Cebel vd. (2013) Tarsus bölgesi büyük toprak grubu değeridir; yüksek K toprağın yağışla daha kolay aşındığını gösterir.'}</p>`;
+  const toprakGenel = (fs) => `<p class="kod">Toprak</p><h3>Büyük toprak grupları</h3>
+    <p class="note">TUCBS büyük toprak grupları haritası. RUSLE ve InVEST SDR hesaplarındaki <i>K</i> faktörü bu gruplardan alınmıştır. Bir gruba tıklayın.</p>
+    <div class="table-wrap"><table class="pz-toprak-tablo"><thead><tr><th>Grup</th><th>%</th><th><i>K</i></th></tr></thead><tbody>${fs.map((f) => f.properties).sort((x, y) => y.oran - x.oran)
+      .map((p) => `<tr data-kod="${esc(p.kod)}"><td><span class="sw" style="background:${p.renk}"></span>${esc(p.kisa)}</td><td>${p.oran < 0.1 ? '< 0,1' : sayi(p.oran)}</td><td>${p.K === null ? 'EPIC' : sayi(p.K, 3)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Kaynak: TUCBS (Tarım ve Orman Bakanlığı); <i>K</i>: Cebel vd. (2013).</p>`;
   function harita(oz, gTip, gAlan, perf) {
     const tipVq = perf.tip_gorsel_kalite || [];
     const detay = $('#pzDetay');
@@ -78,7 +90,9 @@
     // tip kartları
     const kartlar = $('#pzTipler');
     kartlar.innerHTML = oz.tipler.map((t) => `<button class="pz-tip" data-tip="${t.no}"><b><span class="sw" style="background:${t.renk}"></span>${t.no}. ${esc(t.kisa)}</b><small>${sayi(t.alan_km2, 0)} km² · ${sayi(t.yukselti[1], 0)} m · eğim ${sayi(t.egim_ort, 0)}°</small></button>`).join('');
-    $('#pzLegend').innerHTML = oz.tipler.map((t) => `<span><i class="sw" style="background:${t.renk}"></i>${esc(t.kisa)}</span>`).join('');
+    const tipLejant = oz.tipler.map((t) => `<span><i class="sw" style="background:${t.renk}"></i>${esc(t.kisa)}</span>`).join('');
+    let toprakLejant = '';
+    $('#pzLegend').innerHTML = tipLejant;
 
     if (typeof L === 'undefined') { detay.innerHTML = '<p class="note">Harita kütüphanesi yüklenemedi.</p>'; return; }
     const map = L.map('pzMap', { scrollWheelZoom: true, wheelPxPerZoomLevel: 90, zoomSnap: 0.5, zoomDelta: 0.5 });
@@ -86,7 +100,7 @@
     const uydu = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri, Maxar' });
     let secili = null;
     const stil = (f) => ({ color: '#2b3a36', weight: 0.6, fillColor: f.properties.renk, fillOpacity: 0.62 });
-    const vurgula = (lyr) => { if (secili) secili.setStyle({ weight: secili.feature.properties.kod ? 1 : 0.6, color: '#2b3a36' }); secili = lyr; if (lyr) { lyr.setStyle({ weight: 2.6, color: '#111' }); lyr.bringToFront(); } };
+    const vurgula = (lyr) => { if (secili) secili.setStyle(secili.feature.properties.sinif ? { weight: 0.4, color: '#4a4a44' } : { weight: secili.feature.properties.kod ? 1 : 0.6, color: '#2b3a36' }); secili = lyr; if (lyr) { lyr.setStyle({ weight: 2.6, color: '#111' }); lyr.bringToFront(); } };
     const tipKatman = L.geoJSON(gTip, { style: stil, onEachFeature: (f, l) => l.on('click', () => { vurgula(l); detay.innerHTML = tipHtml(oz.tipler[f.properties.tip - 1]); kartSec(f.properties.tip); }) });
     const alanKatman = L.geoJSON(gAlan, {
       style: (f) => Object.assign(stil(f), { weight: 1 }),
@@ -95,26 +109,55 @@
         l.on('click', () => { vurgula(l); const a = oz.alanlar.find((x) => x.kod === f.properties.kod); if (a) detay.innerHTML = alanHtml(a); kartSec(f.properties.tip); });
       },
     });
+    let toprakKatman = null, toprakVeri = null;
+    fetch(D + 'toprak_gruplari.geojson').then((r) => { if (!r.ok) throw new Error('toprak'); return r.json(); }).then((g) => {
+      toprakVeri = g;
+      toprakLejant = g.features.map((f) => f.properties).sort((x, y) => y.oran - x.oran)
+        .map((p) => `<span><i class="sw" style="background:${p.renk}"></i>${esc(p.kisa)}</span>`).join('');
+      toprakKatman = L.geoJSON(g, {
+        style: (f) => ({ color: '#4a4a44', weight: 0.4, fillColor: f.properties.renk, fillOpacity: 0.75 }),
+        onEachFeature: (f, l) => {
+          l.bindTooltip(`${f.properties.kisa} · K ${f.properties.K === null ? 'EPIC' : sayi(f.properties.K, 3)}`, { sticky: true });
+          l.on('click', () => { vurgula(l); detay.innerHTML = toprakDetay(f.properties); });
+        },
+      });
+      if (S_mod === 'toprak') goster('toprak');
+    }).catch(() => { const b = document.querySelector('.pz-seg-btn[data-pz="toprak"]'); if (b) b.disabled = true; });
+    let S_mod = 'tip';
+    function goster(m) {
+      S_mod = m; segAyarla(m); vurgula(null);
+      [tipKatman, alanKatman, toprakKatman].forEach((k) => { if (k && map.hasLayer(k)) map.removeLayer(k); });
+      if (m === 'toprak') {
+        $('#pzLegend').innerHTML = toprakLejant;
+        if (!toprakKatman) { detay.innerHTML = '<p class="note">Toprak haritası yükleniyor…</p>'; return; }
+        toprakKatman.addTo(map); detay.innerHTML = toprakGenel(toprakVeri.features);
+        detay.querySelectorAll('tr[data-kod]').forEach((tr) => tr.addEventListener('click', () => {
+          toprakKatman.eachLayer((l) => { if (l.feature.properties.kod === tr.dataset.kod) { vurgula(l); detay.innerHTML = toprakDetay(l.feature.properties); map.fitBounds(l.getBounds(), { padding: [20, 20], maxZoom: 12 }); } });
+        }));
+      } else {
+        $('#pzLegend').innerHTML = tipLejant;
+        (m === 'alan' ? alanKatman : tipKatman).addTo(map);
+      }
+    }
     tipKatman.addTo(map);
     map.fitBounds(tipKatman.getBounds(), { padding: [10, 10] });
     L.control.layers({ 'Açık gri': gri, 'Uydu': uydu }, null, { position: 'topright' }).addTo(map);
     function kartSec(no) { kartlar.querySelectorAll('.pz-tip').forEach((b) => b.classList.toggle('is-on', +b.dataset.tip === no)); }
     kartlar.querySelectorAll('.pz-tip').forEach((b) => b.addEventListener('click', () => {
       const no = +b.dataset.tip; kartSec(no); detay.innerHTML = tipHtml(oz.tipler[no - 1]);
-      if (map.hasLayer(alanKatman)) { map.removeLayer(alanKatman); tipKatman.addTo(map); segAyarla('tip'); }
+      if (S_mod !== 'tip') goster('tip');
       tipKatman.eachLayer((l) => { if (l.feature.properties.tip === no) { vurgula(l); map.fitBounds(l.getBounds(), { padding: [20, 20], maxZoom: 12 }); } });
     }));
     function segAyarla(m) { document.querySelectorAll('.pz-seg-btn').forEach((x) => x.classList.toggle('is-on', x.dataset.pz === m)); }
     document.querySelectorAll('.pz-seg-btn').forEach((b) => b.addEventListener('click', () => {
-      segAyarla(b.dataset.pz); vurgula(null);
-      if (b.dataset.pz === 'alan') { map.removeLayer(tipKatman); alanKatman.addTo(map); } else { map.removeLayer(alanKatman); tipKatman.addTo(map); }
+      goster(b.dataset.pz);
     }));
     function alanSec(kod) {
       alanKart.querySelectorAll('.pz-alan').forEach((b) => b.classList.toggle('is-on', b.dataset.kod === kod));
     }
     alanKart.querySelectorAll('.pz-alan').forEach((b) => b.addEventListener('click', () => {
       const kod = b.dataset.kod; const a = oz.alanlar.find((x) => x.kod === kod);
-      if (!map.hasLayer(alanKatman)) { map.removeLayer(tipKatman); alanKatman.addTo(map); segAyarla('alan'); }
+      if (S_mod !== 'alan') goster('alan');
       alanKatman.eachLayer((l) => { if (l.feature.properties.kod === kod) { vurgula(l); map.fitBounds(l.getBounds(), { padding: [20, 20], maxZoom: 12 }); } });
       detay.innerHTML = alanHtml(a); kartSec(a.tip); alanSec(kod);
       $('#pzMap').scrollIntoView({ behavior: 'smooth', block: 'center' });

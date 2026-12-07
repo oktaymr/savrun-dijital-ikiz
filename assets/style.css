@@ -242,6 +242,14 @@ input[type=range]:focus-visible { box-shadow: 0 0 0 3px rgba(62, 142, 126, .25);
 .pz-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
 .pz-seg-btn, .pz-tab { border: 0; background: transparent; color: var(--ink-2); padding: 7px 14px; font: inherit; font-size: .84rem; cursor: pointer; }
 .pz-seg-btn.is-on, .pz-tab.is-on { background: var(--primary); color: #fff; }
+.pz-seg-btn:disabled { opacity: .45; cursor: default; }
+.pz-toprak-tablo { width: 100%; font-size: .84rem; border-collapse: collapse; }
+.pz-toprak-tablo th, .pz-toprak-tablo td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+.pz-toprak-tablo th:first-child, .pz-toprak-tablo td:first-child { text-align: left; }
+.pz-toprak-tablo td:first-child { white-space: normal; padding-left: 26px; text-indent: -20px; }
+.pz-toprak-tablo tbody tr { cursor: pointer; }
+.pz-toprak-tablo tbody tr:hover { background: rgba(0,0,0,.04); }
+.pz-toprak-tablo .sw { margin-right: 6px; }
 .pz-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--mint); border-radius: 999px; padding: 4px; margin-bottom: 10px; }
 .pz-tab { border-radius: 999px; }
 .pz-mapbox { height: 520px; }
