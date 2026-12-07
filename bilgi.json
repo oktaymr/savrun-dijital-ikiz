@@ -1,0 +1,131 @@
+{
+ "pencere": [
+  "2026-11-07T12:00:00Z",
+  "2026-12-07T00:00:00Z",
+  30
+ ],
+ "cap": 0.8708481910732949,
+ "s2_goruntu": 13,
+ "akarsu": "projects/oktayyl/assets/akarsu",
+ "aday_ha": {
+  "koridor": 757,
+  "rip": 153.7,
+  "upl": 3227.7,
+  "agro": 8198,
+  "wet": 1313.1,
+  "birlesik": 12761.7,
+  "upl_atanmis": 3220.5,
+  "agro_atanmis": 8132.3,
+  "wet_atanmis": 1255.2
+ },
+ "pencere_denetimi": [
+  {
+   "bas": "2026-11-07T12:00:00Z",
+   "son": "2026-12-07T00:00:00Z",
+   "s2_goruntu": 13,
+   "s2_tarihler": [
+    "2026-11-12",
+    "2026-11-15",
+    "2026-11-20",
+    "2026-11-25",
+    "2026-11-30",
+    "2026-12-05"
+   ],
+   "alan_ha": {
+    "koridor": 757,
+    "rip": 153.7,
+    "upl": 3227.7,
+    "agro": 8198,
+    "wet": 1313.1,
+    "birlesik": 12761.7,
+    "upl_atanmis": 3220.5,
+    "agro_atanmis": 8132.3,
+    "wet_atanmis": 1255.2
+   },
+   "azami_sapma_ha": 0.46
+  },
+  {
+   "bas": "2026-11-07T12:00:00Z",
+   "son": "2026-12-07T12:00:00Z",
+   "s2_goruntu": 13,
+   "s2_tarihler": [
+    "2026-11-12",
+    "2026-11-15",
+    "2026-11-20",
+    "2026-11-25",
+    "2026-11-30",
+    "2026-12-05"
+   ],
+   "alan_ha": {
+    "koridor": 757,
+    "rip": 153.7,
+    "upl": 3227.7,
+    "agro": 8198,
+    "wet": 1313.1,
+    "birlesik": 12761.7,
+    "upl_atanmis": 3220.5,
+    "agro_atanmis": 8132.3,
+    "wet_atanmis": 1255.2
+   },
+   "azami_sapma_ha": 0.46
+  },
+  {
+   "bas": "2026-11-07T00:00:00Z",
+   "son": "2026-12-07T00:00:00Z",
+   "s2_goruntu": 13,
+   "s2_tarihler": [
+    "2026-11-12",
+    "2026-11-15",
+    "2026-11-20",
+    "2026-11-25",
+    "2026-11-30",
+    "2026-12-05"
+   ],
+   "alan_ha": {
+    "koridor": 757,
+    "rip": 153.7,
+    "upl": 3227.7,
+    "agro": 8198,
+    "wet": 1313.1,
+    "birlesik": 12761.7,
+    "upl_atanmis": 3220.5,
+    "agro_atanmis": 8132.3,
+    "wet_atanmis": 1255.2
+   },
+   "azami_sapma_ha": 0.46
+  }
+ ],
+ "beklenen_ha": {
+  "koridor": 757,
+  "rip": 154,
+  "upl": 3228,
+  "agro": 8198,
+  "wet": 1313,
+  "birlesik": 12762,
+  "upl_atanmis": 3220,
+  "agro_atanmis": 8132,
+  "wet_atanmis": 1255
+ },
+ "ayar": {
+  "bufW": 30,
+  "coreW": 20,
+  "agriW": 20,
+  "hMax": 3,
+  "settleBuf": 0,
+  "FLOODPLAIN_M": 500,
+  "surum": "v18.6"
+ },
+ "izgara": {
+  "crs": "EPSG:32636",
+  "transform": [
+   30,
+   0,
+   755100,
+   0,
+   -30,
+   4195950
+  ],
+  "boyut": "1408x2259"
+ },
+ "uretim": "2026-12-07T19:11:39.226Z"
+}
