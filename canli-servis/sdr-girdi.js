@@ -31,11 +31,13 @@ const STREAM_ASSET = 'projects/oktayyl/assets/akarsu';
 const AYAR = { bufW: 30, coreW: 20, agriW: 20, hMax: 3, settleBuf: 0, FLOODPLAIN_M: 500, surum: 'v18.6' };
 
 const hesapla = (o) => new Promise((res, rej) => o.evaluate((v, e) => (e ? rej(new Error(e)) : res(v))));
-const urlAl = (img, ad) => new Promise((res, rej) => img.getDownloadURL({ name: ad, crs: CRS, crs_transform: TR, dimensions: BOYUT, format: 'GEO_TIFF' },
+// GEE uygulamasının “Dışa aktar” sekmesinden EPSG:32637 / 30 m ile indirilen Savrun GeoTIFF'lerinin ızgarası (makale Şekil 8 ile aynı)
+const IZGARA_37 = { crs: 'EPSG:32637', crs_transform: [30, 0, 226320, 0, -30, 4191240], dimensions: '1319x1989' };
+const urlAl = (img, ad, iz) => new Promise((res, rej) => img.getDownloadURL(Object.assign({ name: ad, format: 'GEO_TIFF' }, iz || { crs: CRS, crs_transform: TR, dimensions: BOYUT }),
   (u, e) => (e ? rej(new Error(e)) : res(u))));
 
-async function indir(img, ad) {
-  const url = await urlAl(img, ad);
+async function indir(img, ad, iz) {
+  const url = await urlAl(img, ad, iz);
   for (let d = 1; d <= 5; d++) {
     const h = {}; const tok = ee.data.getAuthToken && ee.data.getAuthToken(); if (tok) h.Authorization = tok;
     let r;
@@ -153,6 +155,10 @@ async function main() {
   await indir(uplRaw.and(notRip).toByte(), 'aday_upl');
   await indir(agroRaw.and(notRip).toByte(), 'aday_agro');
   await indir(wetRaw.and(notRip).toByte(), 'aday_wet');
+  // Atanmış (ayrık) tür, uygulamanın dışa aktarım ızgarasında: portföy birimleriyle kesişince “NbS portföy · Müdahale türü (1–4)” rasterını verir
+  await indir(tur.clip(geom).toByte(), 'tur_32637', IZGARA_37);
+  // Aynı ızgarada NDVI: S0/S5 C·P katmanları yerelde uygulamanın applyRules kurallarıyla üretilir (makale Şekil 5)
+  await indir(ndvi.clip(geom).toFloat(), 'ndvi_32637', IZGARA_37);
   await indir(ndviYil.toFloat(), 'ndvi_2025').catch((e) => console.log('UYARI: ndvi_2025 alınamadı (duyarlılık analizi atlanır):', e.message));
   fs.writeFileSync(path.join(CIKTI, 'bilgi.json'), JSON.stringify({ pencere: [secilen.kayit.bas, secilen.kayit.son, GUN], cap, s2_goruntu: s2n, akarsu: akarsuKaynak,
     aday_ha: secilen.kayit.alan_ha, pencere_denetimi: denetim, beklenen_ha: Object.fromEntries(BEKLENEN_AD.map((k, i) => [k, BEKLENEN[i]])), ayar: AYAR,
