@@ -1,6 +1,6 @@
 /* Savrun Dijital İkiz – site betiği (v18: bütünleşik NbS öncelik ve faz planı).
    Veri: data/ klasöründeki gerçek GEE çıktıları; yoksa data/ornek/ (sentetik, ÖRNEK etiketiyle).
-   Sıralama algoritması GEE uygulamasındaki (v18.0) pctRank / ripOrder / rankType ile birebir aynıdır. */
+   Sıralama algoritması GEE uygulamasındaki (v18.6; v18.0’dan beri değişmedi) pctRank / ripOrder / rankType ile birebir aynıdır. */
 'use strict';
 
 const TYPES = [
@@ -126,7 +126,7 @@ function renderKPIs() {
   $('#kpis').innerHTML = items.map(([v, l]) => `<div class="kpi"><div class="kpi-v">${v}</div><div class="kpi-l">${l}</div></div>`).join('');
 }
 
-/* ---------- Sıralama (GEE v18.0 ile aynı) */
+/* ---------- Sıralama (GEE v18.6 ile aynı) */
 function pctRank(vals) {
   const n = vals.length, out = new Array(n);
   const idx = vals.map((v, j) => [v, j]).sort((a, b) => a[0] - b[0]);
@@ -350,7 +350,7 @@ function renderScenarios() {
   const fs = SCN.map((c) => (s[c] ? s[c].fsi : null)).filter((x) => x != null);
   const fmin = fs.length ? Math.max(0, Math.min(...fs) - 0.02) : 0;
   $('#chartFsi').innerHTML = barSVG(SCN.map((c) => ({ label: SCN_AD[c], v: s[c] ? s[c].fsi : null, color: SCN_COL[c] })), { min: fmin, max: fs.length ? Math.max(...fs) : 1, dec: 3 }) +
-    (fs.length ? `<p class="note">Eksen ${nf(fmin, 2)}’den başlar; farklar küçük olduğu için yakınlaştırılmıştır.</p>` : '');
+    (fs.length ? `<p class="note">Eksen ${nf(fmin, 2)} değerinden başlar; farklar küçük olduğu için yakınlaştırılmıştır.</p>` : '');
   $('#chartArea').innerHTML = barSVG(SCN.filter((c) => c !== 'S0').map((c) => ({ label: SCN_AD[c], v: s[c] ? s[c].alan_ha : null, color: SCN_COL[c] })), { unit: ' ha', dec: 0 });
   const kap = S.ozet.kapsam || [];
   $('#chartScope').innerHTML = kap.length ? barSVG(kap.map((k) => ({ label: String(k.kapsam).replace('Yalnızca ', '').replace(' (üst sınır)', ''), v: k.s5, color: '#9b6fb0' })), { max: 100, dec: 1 }) : '<p class="note">Veri bekleniyor (ozet.json → kapsam).</p>';
@@ -392,9 +392,9 @@ function renderSdr() {
   $('#sdrOzet').innerHTML = [
     `<b>Mevcut durum:</b> yılda yaklaşık ${nf(s0.toprak_kaybi_t / 1000, 0)} bin t toprak aşınıyor; bunun ${nf(s0.sediment_ihracati_t / 1000, 0)} bin t’u (%${nf(100 * d.sdr_orani_S0, 0)}) akarsuya ulaşıyor.`,
     `<b>Bütünleşik NbS (S5):</b> akarsuya ulaşan sediment %${nf(100 - s5.goreli_ihracat, 0)} azalıyor (yılda ≈ ${nf(azS5 / 1000, 0)} bin t). Bu, toprak kaybındaki azalmadan (%${nf(100 - s5.goreli_kayip_sdr, 0)}) fazladır: müdahaleler aşınan toprağın akarsuya ulaşmasını da kesiyor.`,
-    `<b>Nerede:</b> azalmanın %${nf(ilk2Pay, 0)}’si iki karakter alanında (${ilk2.map((a) => a.kod + ' ' + a.ad).join(', ')}): seyrek örtülü dik yamaçlarda doğal gençleştirme.`,
-    `<b>Sağlamlık:</b> akarsu eşiği 300–3.000 hücre arasında değiştiğinde S5, S0’ın %${nf(Math.min(es['300'], es['3000']), 0)}–${nf(Math.max(es['300'], es['3000'], es['1000']), 0)}’i arasında kalıyor.`,
-    kn.azalimdaki_pay_yuzde ? `<b>Temkin:</b> TUCBS’de toprak sınıfı verilmemiş (büyük olasılıkla kaya/çıplak) alanlar havzanın %${nf(kn.alan_yuzde, 0)}’si ama S5 azalımının %${nf(kn.azalimdaki_pay_yuzde, 0)}’i bu alanlarda; bunlar hariç tutulursa azalma ≈ %${nf(100 - kn.haric_S5_goreli_ihracat, 0)} olur.` : '',
+    `<b>Nerede:</b> iki karakter alanı (${ilk2.map((a) => a.kod + ' ' + a.ad).join(', ')}) azalmanın %${nf(ilk2Pay, 0)} kadarını sağlıyor: seyrek örtülü dik yamaçlarda doğal gençleştirme.`,
+    `<b>Sağlamlık:</b> akarsu eşiği 300–3.000 hücre arasında değiştiğinde S5’in göreli sediment ihracatı (S0 = 100) ${nf(Math.min(es['300'], es['3000'], es['1000']), 0)}–${nf(Math.max(es['300'], es['3000'], es['1000']), 0)} arasında kalıyor.`,
+    kn.azalimdaki_pay_yuzde ? `<b>Temkin:</b> TUCBS’de toprak sınıfı verilmemiş (büyük olasılıkla kaya/çıplak) alanların payı havza alanında yalnızca %${nf(kn.alan_yuzde, 0)}, S5 azalımında ise %${nf(kn.azalimdaki_pay_yuzde, 0)}; bunlar hariç tutulursa azalma ≈ %${nf(100 - kn.haric_S5_goreli_ihracat, 0)} olur.` : '',
     `<b>Riparyan ve sulak alan:</b> S1 ve S4’ün etkisi küçük görünüyor; aday alanları dar ve SDR, kıyı şeridinin sediment tutmasını ve dere yatağı aşınmasını tam temsil etmiyor.`
   ].filter(Boolean).map((t) => `<li>${t}</li>`).join('');
   $('#sdrNote').textContent = 'Mutlak değerler kalibre edilmemiştir; senaryolar karşılaştırmalı okunmalıdır. ' + (d.mutlak_not || '');
@@ -407,7 +407,7 @@ function renderHavza() {
   if (!d) { tb.innerHTML = '<tr><td class="note">Veri bulunamadı (data/havza_karakteri.json).</td></tr>'; return; }
   const m = d.morfometri, e = m.esik || {}, e1 = e['1000'] || {}, e3 = e['300'] || {}, e30 = e['3000'] || {};
   const sat = [
-    ['Alan, A', nf(m.A_km2, 1) + ' km²', ''],
+    ['Alan, A', nf(m.A_km2, 1) + ' km²', m.A_vektor_utm36_km2 ? `GEE alanı; vektör sınır UTM 36N’de ${nf(m.A_vektor_utm36_km2, 1)} km²` : ''],
     ['Çevre, P', nf(m.P_km, 1) + ' km', ''],
     ['Havza uzunluğu, L<sub>b</sub>', nf(m.Lb_km, 1) + ' km', 'çıkıştan en uzak sınır noktasına'],
     ['Uzama oranı, R<sub>e</sub>', nf(m.Re, 2), m.Re < 0.5 ? 'çok uzun ve dar' : m.Re < 0.7 ? 'uzun' : 'yuvarlağa yakın'],
@@ -428,7 +428,7 @@ function renderHavza() {
   tb.innerHTML = '<thead><tr><th>Parametre</th><th>Değer</th><th>Okuma</th></tr></thead><tbody>' +
     sat.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td class="okuma">${c}</td></tr>`).join('') + '</tbody>';
   $('#morfNot').innerHTML = `SRTM 1″ (30 m), D8 akış yönü. D<sub>d</sub>, derece ve R<sub>b</sub> ${nf(e1.esik_km2, 1)} km² akarsu eşiğinde (aralık ${nf(e3.esik_km2, 2)}–${nf(e30.esik_km2, 1)} km²). ` +
-    `Ova kesiminde SRTM akış yönleri sınırla tam örtüşmüyor: ana çıkışa akan SRTM havzası ${nf(m.A_srtm_km2, 0)} km² (sınırın %${nf(100 * m.sinirin_srtm_kapsami, 0)}’i). Kirpich küçük havzalar için türetildi; T<sub>c</sub> yalnızca büyüklük sırası verir.`;
+    `Ova kesiminde SRTM akış yönleri sınırla tam örtüşmüyor: ana çıkışa akan SRTM havzası ${nf(m.A_srtm_km2, 0)} km² (sınırın %${nf(100 * m.sinirin_srtm_kapsami, 0)} kadarı). Kirpich küçük havzalar için türetildi; T<sub>c</sub> yalnızca büyüklük sırası verir.`;
   const k = d.iklim.kusak, sel = $('#ombroKusak');
   sel.innerHTML = Object.entries(k).map(([id, v]) => `<option value="${id}">${v.ad}</option>`).join('');
   sel.addEventListener('change', () => ciz(sel.value));
@@ -480,23 +480,28 @@ function renderPzSdr() {
   SER.forEach(([, ad, c]) => { s += `<rect x="${lx}" y="${ly - 9}" width="11" height="11" fill="${c}" style="rx:3px"></rect><text x="${lx + 15}" y="${ly}">${ad}</text>`; lx += ad.length * 6.3 + 30; });
   box.innerHTML = s + '</svg>';
   const t1 = T.find((t) => t.no === 1), ova = T.filter((t) => t.no === 5 || t.no === 6);
+  // yüksek sırtlar tipinin karakter alanları (SDR karakter alanı tablosu; adları tipin kısa adıyla başlar): en büyük iki alanın azalımdaki payı
+  const kaT1 = ((S.sdr && S.sdr.karakter_alanlari) || []).filter((a) => String(a.ad).startsWith(t1.kisa)).sort((a, b) => b.S5_ihracat_azalim_t - a.S5_ihracat_azalim_t);
+  const k2 = kaT1.slice(0, 2), kT = kaT1.reduce((t, a) => t + a.S5_ihracat_azalim_t, 0), k2Pay = kT > 0 ? 100 * k2.reduce((t, a) => t + a.S5_ihracat_azalim_t, 0) / kT : 0;
   $('#pzSdrOzet').innerHTML = [
-    `<b>Küçük alan, büyük pay:</b> yüksek dağ sırtları alt havzanın yalnızca %${nf(t1.alan_payi, 1)}’i, ama akarsuya ulaşan sedimentin %${nf(t1.S0_ihracat_payi, 0)}’ı buradan geliyor (${nf(t1.S0_ihracat_t_ha, 1)} t/ha/yıl; ortalamanın ${nf(t1.S0_ihracat_t_ha / d.ortalama_t_ha, 0)} katı).`,
-    `<b>Etki de orada:</b> bütünleşik NbS’nin (S5) sediment azalımının %${nf(t1.S5_azalim_payi, 0)}’i bu tipte; neredeyse tamamı kuzeydeki iki karakter alanında (KA-3 ve KA-4).`,
-    `<b>Ova ve etek:</b> en geniş aday alan (agroforestry, sulak alan) ova ve etek tarım peyzajlarında, ama azalımdaki payları birlikte %${nf(ova.reduce((a, t) => a + t.S5_azalim_payi, 0), 0)}.`,
+    `<b>Küçük alan, büyük pay:</b> yüksek dağ sırtlarının payı alt havza alanında yalnızca %${nf(t1.alan_payi, 1)}, akarsuya ulaşan sedimentte ise %${nf(t1.S0_ihracat_payi, 0)} (${nf(t1.S0_ihracat_t_ha, 1)} t/ha/yıl; ortalamanın yaklaşık ${nf(t1.S0_ihracat_t_ha / d.ortalama_t_ha, 0)} katı).`,
+    `<b>Etki de orada:</b> bütünleşik NbS’nin (S5) sediment azalımında bu tipin payı %${nf(t1.S5_azalim_payi, 0)}` + (k2.length === 2 ? `; bu azalımın %${nf(k2Pay, 0)} kadarı kuzeydeki iki karakter alanında (${k2.map((a) => a.kod).join(' ve ')}).` : '.'),
+    `<b>Ova ve etek:</b> en geniş aday alan (agroforestry, sulak alan) ova ve etek tarım peyzajlarında, ama azalımdaki payları birlikte yalnızca %${nf(ova.reduce((a, t) => a + t.S5_azalim_payi, 0), 0)}.`,
     `<b>Temkin:</b> yüksek sırtların bir bölümü kayalık yüzey; model bunları aşınabilir toprak gibi ele aldığından buradaki azalım abartılı olabilir (bkz. <a href="#sdr">SDR</a>).`
   ].map((x) => `<li>${x}</li>`).join('');
   $('#pzSdrNot').textContent = 'InVEST SDR, S0 ve S5; karakter alanları tiplere göre toplandı. Paylar alt havza toplamına göre.';
 }
 
 /* ---------- R duyarlılığı: Renard–Freimund ve Arnoldus (MFI) */
+// CORINE (1992) MFI sınıfları: < 60 çok düşük, 60–90 düşük, 90–120 orta, 120–160 yüksek, > 160 çok yüksek
+const mfiSinif = (m) => (m < 60 ? 'çok düşük' : m < 90 ? 'düşük' : m < 120 ? 'orta' : m < 160 ? 'yüksek' : 'çok yüksek');
 function renderR() {
   const d = S.hk;
   if (!d || !d.R_duyarliligi || !$('#rKutu')) return;
   $('#rKutu').hidden = false;
   const i = d.iklim, sc = d.R_duyarliligi.senaryo, s0 = sc.S0, s5 = sc.S5;
   $('#rOzet').innerHTML = [
-    `<b>Yağışın aşındırıcılığı orta:</b> Modifiye Fournier İndeksi ${nf(i.MFI, 0)} (havza içinde ${nf(i.MFI_aralik[0], 0)}–${nf(i.MFI_aralik[1], 0)}); CORINE sınıflamasında “orta”. Yağış kışa toplanmış, yaz kurak.`,
+    `<b>MFI’ya göre aşındırıcılık ${mfiSinif(i.MFI)}:</b> Modifiye Fournier İndeksi ${nf(i.MFI, 0)} (havza içinde ${nf(i.MFI_aralik[0], 0)}–${nf(i.MFI_aralik[1], 0)}); CORINE (1992) sınıflamasında “${mfiSinif(i.MFI)}”. Yağış kışa toplanmış, yaz kurak.`,
     `<b>İki formül, beş kat fark:</b> R, Renard–Freimund ile ${nf(i.R_rf, 0)}, Arnoldus (MFI) ile ${nf(i.R_mfi, 0)} MJ mm ha⁻¹ h⁻¹ yıl⁻¹.`,
     `<b>Mutlak miktar belirsiz:</b> akarsuya ulaşan sediment yılda ${nf(s0.ihracat_t_Rmfi / 1000, 1)}–${nf(s0.ihracat_t_Rrf / 1000, 1)} bin t; ortalama toprak kaybı ${nf(s0.usle_ort_Rmfi, 1)}–${nf(s0.usle_ort_Rrf, 1)} t/ha/yıl.`,
     `<b>Karşılaştırma sağlam:</b> S5’in azaltımı her iki R ile de aynı (%${nf(100 - s5.goreli_Rrf, 1)} ve %${nf(100 - s5.goreli_Rmfi, 1)}); senaryo sıralaması değişmiyor.`,

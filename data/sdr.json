@@ -1,5 +1,5 @@
 {
- "_aciklama": "InVEST SDR 3.21 (Natural Capital Project) ile sediment ihracatı. Girdiler GEE v18.2 tanımlarıyla (R: CHIRPS 2000–2024, Renard & Freimund 1994; K: TUCBS Büyük Toprak Grupları + Cebel vd. (2013) K değerleri, Tarsus bölgesi aşınabilirlik dağılımına göre düzeltilmiş (Doğan vd. 2000), yerleşim alanlarında OpenLandMap/EPIC; C: Sentinel-2 NDVI, 30 günlük pencere, bitiş 2026-12-05; P ve ΔNDVI: v18.2 senaryo kuralları) 30 m UTM ızgarasında üretilmiştir. LS ve akış bağlantısı SDR içinde SRTM 30 m DEM’den hesaplanır (MFD). Mutlak değerler kalibre edilmemiştir.",
+ "_aciklama": "InVEST SDR 3.21 (Natural Capital Project) ile sediment ihracatı. Girdiler GEE v18.6 tanımlarıyla (R: CHIRPS 2000–2024, Renard & Freimund 1994; K: TUCBS Büyük Toprak Grupları + Cebel vd. (2013) K değerleri, Tarsus bölgesi aşınabilirlik dağılımına göre düzeltilmiş (Doğan vd. 2000), yerleşim alanlarında OpenLandMap/EPIC; C: Sentinel-2 NDVI, 30 günlük pencere 2026-11-07 – 2026-12-07 (13 görüntü, 2026-11-12 – 2026-12-05); P ve ΔNDVI: v18.6 senaryo kuralları) 30 m UTM ızgarasında üretilmiştir. Aday alanlar GEE uygulamasının raporuyla denetlenmiştir (en büyük fark 0,46 ha). LS ve akış bağlantısı SDR içinde SRTM 30 m DEM’den hesaplanır (MFD). Mutlak değerler kalibre edilmemiştir.",
  "parametreler": {
   "akarsu_esigi_hucre": 1000,
   "k": 2,
@@ -11,197 +11,215 @@
   "ndvi_ust_sinir": 0.871
  },
  "aday_ha_30m": {
-  "riparyan": 299,
-  "yamac": 2679,
-  "agroforestry": 7754,
-  "sulak_alan": 1197
+  "riparyan": 150,
+  "yamac": 3235,
+  "agroforestry": 8135,
+  "sulak_alan": 1264
  },
  "senaryo": {
   "S0": {
-   "toprak_kaybi_t": 1666097,
-   "sediment_ihracati_t": 155677,
-   "birikim_t": 1362979,
+   "toprak_kaybi_t": 1699755,
+   "sediment_ihracati_t": 157208,
+   "birikim_t": 1390874,
    "goreli_kayip_sdr": 100.0,
    "goreli_ihracat": 100.0
   },
   "S1": {
-   "toprak_kaybi_t": 1663221,
-   "sediment_ihracati_t": 154330,
-   "birikim_t": 1361490,
-   "goreli_kayip_sdr": 99.8,
-   "goreli_ihracat": 99.1
+   "toprak_kaybi_t": 1698625,
+   "sediment_ihracati_t": 156469,
+   "birikim_t": 1390504,
+   "goreli_kayip_sdr": 99.9,
+   "goreli_ihracat": 99.5
   },
   "S2": {
-   "toprak_kaybi_t": 1224200,
-   "sediment_ihracati_t": 108774,
-   "birikim_t": 1038542,
-   "goreli_kayip_sdr": 73.5,
-   "goreli_ihracat": 69.9
+   "toprak_kaybi_t": 1143463,
+   "sediment_ihracati_t": 99008,
+   "birikim_t": 979247,
+   "goreli_kayip_sdr": 67.3,
+   "goreli_ihracat": 63.0
   },
   "S3": {
-   "toprak_kaybi_t": 1544296,
-   "sediment_ihracati_t": 145766,
-   "birikim_t": 1257034,
+   "toprak_kaybi_t": 1575057,
+   "sediment_ihracati_t": 147162,
+   "birikim_t": 1283642,
    "goreli_kayip_sdr": 92.7,
    "goreli_ihracat": 93.6
   },
   "S4": {
-   "toprak_kaybi_t": 1662743,
-   "sediment_ihracati_t": 154705,
-   "birikim_t": 1360956,
+   "toprak_kaybi_t": 1696240,
+   "sediment_ihracati_t": 156244,
+   "birikim_t": 1388703,
    "goreli_kayip_sdr": 99.8,
    "goreli_ihracat": 99.4
   },
   "S5": {
-   "toprak_kaybi_t": 1096167,
-   "sediment_ihracati_t": 97272,
-   "birikim_t": 928361,
-   "goreli_kayip_sdr": 65.8,
-   "goreli_ihracat": 62.5
+   "toprak_kaybi_t": 1014120,
+   "sediment_ihracati_t": 87822,
+   "birikim_t": 868915,
+   "goreli_kayip_sdr": 59.7,
+   "goreli_ihracat": 55.9
   }
  },
- "sdr_orani_S0": 0.093,
+ "sdr_orani_S0": 0.092,
  "akarsu_esigi_duyarliligi_S5_goreli_ihracat": {
-  "300": 58.3,
-  "3000": 62.3,
-  "1000": 62.5
+  "300": 51.5,
+  "3000": 56.2,
+  "1000": 55.9
+ },
+ "K_duyarliligi": {
+  "_aciklama": "S0 sediment ihracatı ve S5 göreli ihracatı (S0 = 100) farklı K kaynaklarıyla; havza ortalaması K (t·ha·h·ha⁻¹·MJ⁻¹·mm⁻¹).",
+  "bolgesel": {
+   "K_ort": 0.0404,
+   "S0_ihracat_t": 157208,
+   "S5_goreli_ihracat": 55.9
+  },
+  "ulusal": {
+   "K_ort": 0.0374,
+   "S0_ihracat_t": 149114,
+   "S5_goreli_ihracat": 55.4
+  },
+  "epic": {
+   "K_ort": 0.0184,
+   "S0_ihracat_t": 80412,
+   "S5_goreli_ihracat": 55.1
+  }
  },
  "kaya_notu": {
-  "alan_yuzde": 2.0,
-  "azalimdaki_pay_yuzde": 18.1,
-  "haric_S5_goreli_ihracat": 69.3,
-  "aciklama": "TUCBS Büyük Toprak Grupları’nda sınıf verilmemiş (büyük olasılıkla kaya/çıplak) alanlar havzanın %2’si; S5 ihracat azalımının %18’i bu alanlarda. Bu alanlardaki azalım hariç tutulursa S5 ihracatı S0’ın ≈%69’u olur."
+  "alan_yuzde": 1.9,
+  "azalimdaki_pay_yuzde": 16.2,
+  "haric_S5_goreli_ihracat": 63.0,
+  "aciklama": "TUCBS Büyük Toprak Grupları’nda sınıf verilmemiş (büyük olasılıkla kaya/çıplak) alanlar havzanın yaklaşık %2 kadarını oluşturur; S5 ihracat azalımındaki payları %16. Bu alanlardaki azalım hariç tutulursa S5 ihracat azalımı ≈ %37 olur."
  },
  "karakter_alanlari": [
   {
    "kod": "KA-1",
    "ad": "Yüksek sırtlar I",
    "alan_ha": 553,
-   "S0_ihracat_t": 8241,
-   "S0_ihracat_t_ha": 14.9,
-   "S5_ihracat_azalim_yuzde": 0.0,
-   "S5_ihracat_azalim_t": 0,
-   "S5_kayip_azalim_yuzde": 0.0
+   "S0_ihracat_t": 7969,
+   "S0_ihracat_t_ha": 14.41,
+   "S5_ihracat_azalim_yuzde": 75.9,
+   "S5_ihracat_azalim_t": 6046,
+   "S5_kayip_azalim_yuzde": 71.5
   },
   {
    "kod": "KA-2",
    "ad": "Yayla mozaiği I",
    "alan_ha": 1077,
-   "S0_ihracat_t": 3743,
-   "S0_ihracat_t_ha": 3.48,
-   "S5_ihracat_azalim_yuzde": 5.9,
-   "S5_ihracat_azalim_t": 221,
-   "S5_kayip_azalim_yuzde": 2.9
+   "S0_ihracat_t": 3494,
+   "S0_ihracat_t_ha": 3.24,
+   "S5_ihracat_azalim_yuzde": 19.1,
+   "S5_ihracat_azalim_t": 666,
+   "S5_kayip_azalim_yuzde": 14.7
   },
   {
    "kod": "KA-3",
    "ad": "Yüksek sırtlar II",
    "alan_ha": 1745,
-   "S0_ihracat_t": 25078,
-   "S0_ihracat_t_ha": 14.37,
-   "S5_ihracat_azalim_yuzde": 77.6,
-   "S5_ihracat_azalim_t": 19464,
-   "S5_kayip_azalim_yuzde": 75.3
+   "S0_ihracat_t": 24062,
+   "S0_ihracat_t_ha": 13.79,
+   "S5_ihracat_azalim_yuzde": 79.8,
+   "S5_ihracat_azalim_t": 19211,
+   "S5_kayip_azalim_yuzde": 78.2
   },
   {
    "kod": "KA-4",
    "ad": "Yüksek sırtlar III",
    "alan_ha": 1037,
-   "S0_ihracat_t": 19894,
-   "S0_ihracat_t_ha": 19.19,
-   "S5_ihracat_azalim_yuzde": 61.4,
-   "S5_ihracat_azalim_t": 12216,
-   "S5_kayip_azalim_yuzde": 61.4
+   "S0_ihracat_t": 19909,
+   "S0_ihracat_t_ha": 19.2,
+   "S5_ihracat_azalim_yuzde": 76.0,
+   "S5_ihracat_azalim_t": 15124,
+   "S5_kayip_azalim_yuzde": 73.3
   },
   {
    "kod": "KA-5",
    "ad": "Yayla mozaiği II",
    "alan_ha": 490,
-   "S0_ihracat_t": 1318,
-   "S0_ihracat_t_ha": 2.69,
-   "S5_ihracat_azalim_yuzde": 23.5,
-   "S5_ihracat_azalim_t": 310,
-   "S5_kayip_azalim_yuzde": 15.5
+   "S0_ihracat_t": 1180,
+   "S0_ihracat_t_ha": 2.41,
+   "S5_ihracat_azalim_yuzde": 25.3,
+   "S5_ihracat_azalim_t": 298,
+   "S5_kayip_azalim_yuzde": 17.9
   },
   {
    "kod": "KA-6",
    "ad": "Dağ ormanı",
    "alan_ha": 18593,
-   "S0_ihracat_t": 42692,
-   "S0_ihracat_t_ha": 2.3,
-   "S5_ihracat_azalim_yuzde": 18.4,
-   "S5_ihracat_azalim_t": 7834,
-   "S5_kayip_azalim_yuzde": 14.1
+   "S0_ihracat_t": 44883,
+   "S0_ihracat_t_ha": 2.41,
+   "S5_ihracat_azalim_yuzde": 21.4,
+   "S5_ihracat_azalim_t": 9583,
+   "S5_kayip_azalim_yuzde": 16.9
   },
   {
    "kod": "KA-7",
    "ad": "Alçak orman/maki I",
    "alan_ha": 588,
-   "S0_ihracat_t": 949,
-   "S0_ihracat_t_ha": 1.62,
-   "S5_ihracat_azalim_yuzde": 8.4,
-   "S5_ihracat_azalim_t": 79,
-   "S5_kayip_azalim_yuzde": 7.9
+   "S0_ihracat_t": 1538,
+   "S0_ihracat_t_ha": 2.62,
+   "S5_ihracat_azalim_yuzde": 6.3,
+   "S5_ihracat_azalim_t": 97,
+   "S5_kayip_azalim_yuzde": 6.1
   },
   {
    "kod": "KA-8",
    "ad": "Alçak orman/maki II",
    "alan_ha": 15281,
-   "S0_ihracat_t": 21999,
-   "S0_ihracat_t_ha": 1.44,
-   "S5_ihracat_azalim_yuzde": 28.5,
-   "S5_ihracat_azalim_t": 6262,
-   "S5_kayip_azalim_yuzde": 24.4
+   "S0_ihracat_t": 23001,
+   "S0_ihracat_t_ha": 1.51,
+   "S5_ihracat_azalim_yuzde": 27.2,
+   "S5_ihracat_azalim_t": 6248,
+   "S5_kayip_azalim_yuzde": 23.4
   },
   {
    "kod": "KA-9",
    "ad": "Etek mozaiği I",
    "alan_ha": 3312,
-   "S0_ihracat_t": 6578,
-   "S0_ihracat_t_ha": 1.99,
-   "S5_ihracat_azalim_yuzde": 42.2,
-   "S5_ihracat_azalim_t": 2775,
-   "S5_kayip_azalim_yuzde": 39.5
+   "S0_ihracat_t": 6202,
+   "S0_ihracat_t_ha": 1.87,
+   "S5_ihracat_azalim_yuzde": 41.7,
+   "S5_ihracat_azalim_t": 2588,
+   "S5_kayip_azalim_yuzde": 39.3
   },
   {
    "kod": "KA-10",
    "ad": "Etek mozaiği II",
    "alan_ha": 1987,
-   "S0_ihracat_t": 6147,
-   "S0_ihracat_t_ha": 3.09,
-   "S5_ihracat_azalim_yuzde": 42.1,
-   "S5_ihracat_azalim_t": 2589,
-   "S5_kayip_azalim_yuzde": 37.0
+   "S0_ihracat_t": 5952,
+   "S0_ihracat_t_ha": 3.0,
+   "S5_ihracat_azalim_yuzde": 41.0,
+   "S5_ihracat_azalim_t": 2439,
+   "S5_kayip_azalim_yuzde": 36.2
   },
   {
    "kod": "KA-11",
    "ad": "Kentsel",
    "alan_ha": 1526,
-   "S0_ihracat_t": 2155,
-   "S0_ihracat_t_ha": 1.41,
-   "S5_ihracat_azalim_yuzde": 7.7,
-   "S5_ihracat_azalim_t": 167,
-   "S5_kayip_azalim_yuzde": 6.0
+   "S0_ihracat_t": 2357,
+   "S0_ihracat_t_ha": 1.54,
+   "S5_ihracat_azalim_yuzde": 7.1,
+   "S5_ihracat_azalim_t": 168,
+   "S5_kayip_azalim_yuzde": 5.7
   },
   {
    "kod": "KA-12",
    "ad": "Ova tarımı",
    "alan_ha": 12521,
-   "S0_ihracat_t": 12728,
+   "S0_ihracat_t": 12760,
    "S0_ihracat_t_ha": 1.02,
-   "S5_ihracat_azalim_yuzde": 38.6,
-   "S5_ihracat_azalim_t": 4917,
-   "S5_kayip_azalim_yuzde": 33.5
+   "S5_ihracat_azalim_yuzde": 39.4,
+   "S5_ihracat_azalim_t": 5030,
+   "S5_kayip_azalim_yuzde": 35.0
   },
   {
    "kod": "KA-13",
    "ad": "Etek mozaiği III",
    "alan_ha": 1544,
-   "S0_ihracat_t": 3090,
-   "S0_ihracat_t_ha": 2.0,
-   "S5_ihracat_azalim_yuzde": 42.5,
-   "S5_ihracat_azalim_t": 1312,
-   "S5_kayip_azalim_yuzde": 38.1
+   "S0_ihracat_t": 2875,
+   "S0_ihracat_t_ha": 1.86,
+   "S5_ihracat_azalim_yuzde": 41.5,
+   "S5_ihracat_azalim_t": 1193,
+   "S5_kayip_azalim_yuzde": 37.2
   }
  ]
 }

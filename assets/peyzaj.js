@@ -8,19 +8,19 @@
 
   // Karakter tiplerinin kısa tanımları (istatistiklerden yorumlanmıştır)
   const TANIM = {
-    1: 'Havzayı kuzeyde çevreleyen Toros sırtları. Dik, açık çayırlar ve kayalık–seyrek örtü baskın; ağaç örtüsü dağınık. Geniş panoramik görüş sunar. Yamaçta doğal gençleştirme adaylarının büyük bölümü (yaklaşık 1.900 ha) bu seyrek örtülü dik çayırlardadır.',
+    1: 'Havzayı kuzeyde çevreleyen Toros sırtları. Dik, açık çayırlar ve kayalık–seyrek örtü baskın; ağaç örtüsü dağınık. Geniş panoramik görüş sunar. Yamaçta doğal gençleştirme adaylarının büyük bölümü (yaklaşık 2.100 ha) bu seyrek örtülü dik çayırlardadır.',
     2: 'Kapalı orman örtüsüyle kaplı, sırt–dar vadi ardışıklığından oluşan dağlık kuşak; havzanın su üreten bölümü. Örtü zaten büyük ölçüde doğal olduğundan müdahale gereksinimi düşüktür: öncelik korumadır.',
     3: 'Yüksek kotlarda vadi tabanları ve yayla düzlüklerinde çayır, orman ve küçük tarım parsellerinin oluşturduğu mozaik. Çeşitliliği nedeniyle potansiyel görsel kalitesi en yüksek tiptir; küçük ölçekli agroforestry ve gençleştirme adayları içerir.',
     4: 'Ovaya bakan alçak ve orta yükseklikteki ormanlık/makilik yamaçlar. Yamaçlar baskın, ağaç örtüsü yüksek; orman açıklıklarındaki eğimli tarım alanları agroforestry adayıdır.',
     5: 'Ova kenarındaki tepelik geçiş kuşağı: tarım, orman ve çayır parçalarının iç içe geçtiği mozaik. Eğimli tarım nedeniyle agroforestry adaylarının yoğunlaştığı, yerleşimlerden çok görülen bir peyzajdır.',
-    6: 'Kadirli Ovası’nın düz, açık ve geniş ölçekli tarım peyzajı. Agroforestry ve sulak alan adaylarının en büyük bölümü buradadır. Bugün potansiyel görsel kalitesi en düşük tip; bütünleşik senaryoda en büyük artış burada görülür.',
+    6: 'Kadirli Ovası’nın düz, açık ve geniş ölçekli tarım peyzajı. Agroforestry ve sulak alan adaylarının en büyük bölümü buradadır. Bugün potansiyel görsel kalitesi kent dışındaki en düşük tip; bütünleşik senaryoda en büyük artış burada görülür.',
     7: 'Kadirli kenti ve yakın çevresi. Yapılaşma baskın; senaryoların etkisi kent kenarındaki akarsu koridoruyla sınırlıdır.',
   };
   const ORTU_RENK = { 'ağaç': '#3e7d3a', 'çalı': '#a7b65c', 'çayır/mera': '#cfd97a', 'tarım': '#e8c25a', 'yapılaşma': '#c0392b', 'çıplak/seyrek': '#bfb5a3', 'su': '#3b7dc4' };
   const TOPRAK_RENK = { 'Kahverengi Orman': '#86b9d6', 'Alüvyal': '#9b9fdb', 'Kırmızı Akdeniz': '#d9725f', 'Kireçsiz Kahverengi Orman': '#93c18c', 'Kolüvyal': '#a39d92',
     'Kireçsiz Kahverengi': '#eea04e', 'Kırmızı Kahverengi Akdeniz': '#c9cf4f', 'Kırmızı Kahverengi': '#6f9a35', 'Bazaltik': '#7b5aa8', 'Yerleşim': '#e4e2dc', 'Sınıflandırılmamış (kaya, çıplak)': '#cfccc4' };
   const D = 'data/peyzaj/';
-  const al = (f) => fetch(D + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
+  const al = (f) => fetch(D + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
 
   Promise.all([al('peyzaj_karakter_ozet.json'), al('peyzaj_karakter_tipleri.geojson'), al('peyzaj_karakter_alanlari.geojson'), al('kesitler.json'), al('performans_gorsel.json')])
     .then(([oz, gTip, gAlan, kes, perf]) => { harita(oz, gTip, gAlan, perf); kesitler(kes); tablolar(perf); })
@@ -58,7 +58,7 @@
         <dt>Ortalama eğim</dt><dd>${sayi(t.egim_ort)}°</dd><dt>Görsel kalite S0 → S5</dt><dd>${sayi(v.s0, 2)} → ${sayi(v.s5, 2)}</dd>
         <dt>Yerleşimlerden görünen</dt><dd>%${sayi(v.gorunurluk, 0)}</dd></dl>
         <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(t.ortu)}${toprakHtml(t)}
-        <p>${TANIM[t.no] || ''}</p><p class="note">Landform: ${lf}</p><p class="note">S5 aday alanı (yaklaşık): ${nbs}</p>`;
+        <p>${TANIM[t.no] || ''}</p><p class="note">Landform: ${lf}</p><p class="note">S5 aday alanı (GEE v18.6, 30 m): ${nbs}</p>`;
     };
     const mudHtml = (a) => {
       const m = Object.entries(a.s5_ha || {}).filter(([, x]) => x >= 1).sort((x, y) => y[1] - x[1]).map(([k, x]) => `${esc(k)} ${sayi(x, 0)} ha`).join(' · ');
@@ -71,7 +71,7 @@
         <dt>Yükselti (%5–%95)</dt><dd>${sayi(a.yukselti[0], 0)}–${sayi(a.yukselti[2], 0)} m</dd><dt>Ortalama eğim</dt><dd>${sayi(a.egim_ort)}°</dd>
         ${a.vq ? `<dt>Görsel kalite S0 → S5</dt><dd>${sayi(a.vq[0], 2)} → ${sayi(a.vq[1], 2)}</dd><dt>Yerleşimlerden görünen</dt><dd>%${sayi(a.gorunur, 0)}</dd>` : ''}</dl>
         <p class="note" style="margin:0">Arazi örtüsü</p>${ortuCubuk(a.ortu)}${toprakHtml(a)}<p>${esc(a.tanim || TANIM[a.tip] || '')}</p>
-        ${a.mudahale ? `<p class="note"><b>Senaryo (S5):</b> ${esc(a.mudahale)}</p>` : ''}<p class="note">S5 müdahale alanı (yaklaşık): ${mudHtml(a)}</p>`;
+        ${a.mudahale ? `<p class="note"><b>Senaryo (S5):</b> ${esc(a.mudahale)}</p>` : ''}<p class="note">S5 müdahale alanı (GEE v18.6, 30 m): ${mudHtml(a)}</p>`;
     };
     // alan kartları
     const alanKart = $('#pzAlanlar');
@@ -179,7 +179,7 @@
     // açıklama
     const lej = ['<span class="grup">Gövde: karakter tipi</span>'].concat(K.tip.map((t) => `<span><i class="sw" style="background:${t.renk}"></i>${esc(t.ad)}</span>`))
       .concat(['<span class="grup">S0 arazi örtüsü</span>'], Object.entries(K.wc).filter(([k]) => k !== '80').map(([, v]) => `<span><i class="sw" style="background:${v[1]}"></i>${esc(v[0])}</span>`))
-      .concat(['<span class="grup">S5 müdahale (yaklaşık konum)</span>'], Object.values(K.s5).map((v) => `<span><i class="sw" style="background:${v[1]}"></i>${esc(v[0])}</span>`))
+      .concat(['<span class="grup">S5 müdahale (GEE v18.6)</span>'], Object.values(K.s5).map((v) => `<span><i class="sw" style="background:${v[1]}"></i>${esc(v[0])}</span>`))
       .concat(['<span><b style="color:#2a6fb0">▼</b> akarsu geçişi</span>']);
     $('#pzKesitLej').innerHTML = lej.join('');
 
@@ -260,9 +260,9 @@
     });
     $('#pzPerf').innerHTML = '<thead><tr><th>Gösterge</th><th>S0</th><th>S5</th><th>Fark</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
     const g = P.gorsel;
-    $('#pzPerfNot').innerHTML = `Toprak kaybı ve FSI senaryo modelinden; diğerleri müdahalelerin 30 m’lik yaklaşık yerleşimiyle hesaplanan peyzaj göstergeleridir. Shannon çeşitliliğindeki artışın bir kısmı yeni örtü sınıflarının (agroforestry, sulak alan) eklenmesinden kaynaklanır. Müdahale alanının %${sayi(g.mudahale_gorunen_payi, 0)}’i en az bir yerleşimden görülmektedir (havzanın tamamında %${sayi(g.havzanin_gorunen_payi, 0)}).`;
+    $('#pzPerfNot').innerHTML = `Toprak kaybı ve FSI senaryo modelinden; diğerleri GEE v18.6’nın 30 m’lik atanmış müdahale pikselleriyle (tüm aday alan) hesaplanan peyzaj göstergeleridir. Shannon çeşitliliğindeki artışın bir kısmı yeni örtü sınıflarının (agroforestry, sulak alan) eklenmesinden kaynaklanır. En az bir yerleşimden görülen alanın payı müdahale alanında %${sayi(g.mudahale_gorunen_payi, 0)}, havzanın tamamında %${sayi(g.havzanin_gorunen_payi, 0)}.`;
     $('#pzGorsel').innerHTML = '<thead><tr><th>Karakter tipi</th><th>S0</th><th>S5</th><th>Görünür</th><th>Artış</th></tr></thead><tbody>' +
       P.tip_gorsel_kalite.map((t) => `<tr><td>${esc(t.tip)}</td><td>${sayi(t.s0, 2)}</td><td>${sayi(t.s5, 2)}</td><td>%${sayi(t.gorunurluk, 0)}</td><td>+${sayi(t.s5 - t.s0, 2)}</td></tr>`).join('') + '</tbody>';
-    $('#pzGorselNot').innerHTML = `Potansiyel görsel kalite 0–1 (S0 dağılımına göre ölçekli). “Görünür”: tipin en az bir yerleşimden (${g.gozcu_sayisi} yerleşim merkezi, 10 km) görülen alan payı. Bütünleşik senaryoyla havzanın %${sayi(g.kalite_artan_pay, 0)}’inde gösterge artmaktadır.`;
+    $('#pzGorselNot').innerHTML = `Potansiyel görsel kalite 0–1 (S0 dağılımına göre ölçekli). “Görünür”: tipin en az bir yerleşimden (${g.gozcu_sayisi} yerleşim merkezi, 10 km) görülen alan payı. Bütünleşik senaryoyla gösterge havza alanının %${sayi(g.kalite_artan_pay, 0)} kadarında artmaktadır` + (g.kalite_azalan_pay > 0 ? `; azaldığı alanın payı %${sayi(g.kalite_azalan_pay, 1)}.` : '.');
   }
 })();

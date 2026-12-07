@@ -2,17 +2,17 @@
  "performans": {
   "Göreli potansiyel toprak kaybı (S0 = 100)": [
    100,
-   62.4,
-   "makale, Çizelge 5"
+   61.8,
+   "GEE v18.6 senaryo tablosu"
   ],
   "Ortalama taşkın duyarlılığı (FSI)": [
-   0.391,
-   0.383,
-   "makale, Çizelge 5"
+   0.42,
+   0.415,
+   "GEE v18.6 senaryo tablosu"
   ],
   "Odunsu örtü (ağaç + çalı + S1/S2), %": [
    55.3,
-   60.7,
+   60.6,
    ""
   ],
   "Ağaçlandırılmış tarım (agroforestry), %": [
@@ -27,7 +27,7 @@
   ],
   "Akarsu kıyısında (30 m) doğal bitkili şerit, %": [
    69.7,
-   82.1,
+   83.1,
    ""
   ],
   "Ortalama doğallık (hemerobi, 0–1)": [
@@ -42,7 +42,7 @@
   ],
   "Odunsu örtü en büyük yama indeksi (LPI), %": [
    50.5,
-   55.9,
+   55.6,
    ""
   ],
   "Ortalama potansiyel görsel kalite (0–1)": [
@@ -54,31 +54,31 @@
  "gorsel": {
   "gozcu_sayisi": 78,
   "havzanin_gorunen_payi": 36.7,
-  "mudahale_gorunen_payi": 60.9,
-  "kalite_artan_pay": 74.1,
-  "kalite_azalan_pay": 0.0
+  "mudahale_gorunen_payi": 60.8,
+  "kalite_artan_pay": 74.7,
+  "kalite_azalan_pay": 0.2
  },
  "tip_gorsel_kalite": [
   {
    "tip": "Yüksek sırtlar",
    "s0": 0.628,
-   "s5": 0.732,
+   "s5": 0.721,
    "dogallik_s0": 0.529,
-   "dogallik_s5": 0.61,
+   "dogallik_s5": 0.613,
    "gorunurluk": 1.5
   },
   {
    "tip": "Dağ ormanı",
    "s0": 0.644,
-   "s5": 0.659,
+   "s5": 0.658,
    "dogallik_s0": 0.638,
-   "dogallik_s5": 0.644,
+   "dogallik_s5": 0.643,
    "gorunurluk": 0.4
   },
   {
    "tip": "Yayla mozaiği",
    "s0": 0.702,
-   "s5": 0.743,
+   "s5": 0.744,
    "dogallik_s0": 0.575,
    "dogallik_s5": 0.591,
    "gorunurluk": 1.1
@@ -86,33 +86,33 @@
   {
    "tip": "Alçak orman/maki",
    "s0": 0.638,
-   "s5": 0.661,
+   "s5": 0.664,
    "dogallik_s0": 0.622,
-   "dogallik_s5": 0.634,
+   "dogallik_s5": 0.633,
    "gorunurluk": 27.9
   },
   {
    "tip": "Etek mozaiği",
    "s0": 0.663,
-   "s5": 0.75,
+   "s5": 0.755,
    "dogallik_s0": 0.496,
-   "dogallik_s5": 0.559,
+   "dogallik_s5": 0.556,
    "gorunurluk": 60.0
   },
   {
    "tip": "Ova tarımı",
    "s0": 0.287,
-   "s5": 0.491,
+   "s5": 0.488,
    "dogallik_s0": 0.359,
-   "dogallik_s5": 0.466,
+   "dogallik_s5": 0.465,
    "gorunurluk": 96.7
   },
   {
    "tip": "Kentsel",
    "s0": 0.207,
-   "s5": 0.236,
+   "s5": 0.242,
    "dogallik_s0": 0.162,
-   "dogallik_s5": 0.181,
+   "dogallik_s5": 0.182,
    "gorunurluk": 91.6
   }
  ],

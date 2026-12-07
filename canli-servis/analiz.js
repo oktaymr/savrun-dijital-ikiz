@@ -1,5 +1,5 @@
 'use strict';
-// Savrun Dijital İkiz – canlı analiz. Formüller GEE uygulaması v18.0 ile aynıdır (computeWindow, fsiOf, cFactor, erken uyarı).
+// Savrun Dijital İkiz – canlı analiz. Formüller GEE uygulaması v18.6 ile aynıdır (computeWindow, fsiOf, cFactor, erken uyarı).
 // Her çağrı "son N gün" penceresini sistem saatine göre kaydırır; sonuçlar sunucuda önbelleğe alınır.
 
 const CLIM_START_YEAR = 2001;
@@ -58,7 +58,7 @@ function kur(ee, ayar = {}) {
     return { lo: ee.Number(ee.Algorithms.If(p.contains(name + '_p2'), p.get(name + '_p2'), 0)), hi: ee.Number(ee.Algorithms.If(p.contains(name + '_p98'), p.get(name + '_p98'), 1)) };
   }
   function applyNorm(img, p) { return img.subtract(p.lo).divide(p.hi.subtract(p.lo).max(1e-6)).clamp(0, 1); }
-  const pCN = normParams(CN, 'CN', ceyhanGeom);
+  const pCN = { lo: ee.Number(50), hi: ee.Number(100) };   // GEE v18.3+: CN sabit 50–100 aralığında ölçeklenir (persentil yerine)
   const staticFsi = applyNorm(TWI, normParams(TWI, 'TWI', ceyhanGeom)).multiply(W.TWI)
     .add(applyNorm(P95, normParams(P95, 'P95', ceyhanGeom)).multiply(W.P95))
     .add(applyNorm(DY, normParams(DY, 'DY', ceyhanGeom)).multiply(W.DY))
@@ -74,7 +74,9 @@ function kur(ee, ayar = {}) {
     const s2all = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(geom).filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 40));
     const s2r = s2all.filterDate(wStart, wEnd);
     const s2use = ee.ImageCollection(ee.Algorithms.If(s2r.size().gt(0), s2r, s2all.filterDate(wEnd.advance(-90, 'day'), wEnd))).map(maskS2);
-    const comp = s2use.median().clip(geom);
+    // GEE v18.4: 90 günlük yedek pencere de boşsa bantsız median() hata verir; tamamen maskeli boş görüntü eklenir (görüntü varsa sonuç değişmez)
+    const s2bos = ee.Image.constant([0, 0, 0, 0]).rename(['B8', 'B4', 'B3', 'B2']).toUint16().updateMask(0);
+    const comp = s2use.select(['B8', 'B4', 'B3', 'B2']).merge(ee.ImageCollection([s2bos])).median().clip(geom);
     const ndvi = comp.normalizedDifference(['B8', 'B4']).rename('NDVI');
     const rgb = comp.select(['B4', 'B3', 'B2']);
     // Arazi örtüsü: Dynamic World (Sentinel-2'den, 10 m); dönemde en sık görülen sınıf. Görüntü yoksa son 90 gün.
@@ -87,11 +89,13 @@ function kur(ee, ayar = {}) {
     const fsi = fsiOf(ndvi).clip(geom);
     // CHIRPS gecikmesi kadar iki pencere birlikte kaydırılır (güncel ve önceki dönem ayrı günleri kapsar; GEE v18.1 ile aynı)
     const rainLag = ee.Number(Date.now()).subtract(lastC.advance(1, 'day').millis()).max(0);
-    const rEnd = ee.Date(wEnd.millis().subtract(rainLag));
+    const rEnd0 = ee.Date(wEnd.millis().subtract(rainLag)).advance(12, 'hour');
+    const rEnd = ee.Date.fromYMD(rEnd0.get('year'), rEnd0.get('month'), rEnd0.get('day'));   // GEE v18.4: UTC gün başına yuvarlanır (CHIRPS günlükleri 00:00'da başlar)
     const rStart = rEnd.advance(-days, 'day');
     const rWin = chirps.filterDate(rStart, rEnd);
     const rain = rWin.sum().clip(geom).rename('RAIN');
-    const sDoy = rStart.getRelative('day', 'year').add(1), eDoy = rEnd.getRelative('day', 'year').add(1);
+    // GEE v18.4: rWin yarı açık [rStart, rEnd) → son gün rEnd − 1; iklim de tam 'days' gün toplanır
+    const sDoy = rStart.getRelative('day', 'year').add(1), eDoy = rEnd.advance(-1, 'day').getRelative('day', 'year').add(1);
     const thisYear = new Date().getFullYear();
     const clim = chirps.filterDate(CLIM_START_YEAR + '-01-01', thisYear + '-01-01')
       .filter(ee.Filter.calendarRange(sDoy, eDoy, 'day_of_year')).sum().divide(thisYear - CLIM_START_YEAR);
@@ -108,9 +112,13 @@ function kur(ee, ayar = {}) {
   function erkenUyari(nowE, fsi) {
     const gfs = ee.ImageCollection('NOAA/GFS0P25').select('total_precipitation_surface');
     const recent = gfs.filterDate(nowE.advance(-4, 'day'), nowE.advance(5, 'day'));
-    const latest = ee.Number(recent.aggregate_max('creation_time'));
+    const gfsN = recent.size();                                          // GEE v18.3: GFS akışı kesikse boş toplam yerine 0
+    const latest = ee.Number(ee.Algorithms.If(gfsN.gt(0), recent.aggregate_max('creation_time'), 0));
     const cycle = recent.filter(ee.Filter.eq('creation_time', latest));
-    const tot = (h) => cycle.filter(ee.Filter.inList('forecast_hours', ee.List.sequence(6, h, 6))).sum().clip(geom).rename('F' + h);
+    const tot = (h) => {
+      const c = cycle.filter(ee.Filter.inList('forecast_hours', ee.List.sequence(6, h, 6)));
+      return ee.Image(ee.Algorithms.If(c.size().gt(0), c.sum(), ee.Image.constant(0))).clip(geom).rename('F' + h);
+    };
     const f24 = tot(24), f48 = tot(48), f72 = tot(72);
     const smap = ee.ImageCollection('NASA/SMAP/SPL4SMGP/008');
     const wet15 = smap.filterBounds(geom).filterDate(nowE.advance(-15, 'day'), nowE).select('sm_rootzone_wetness');

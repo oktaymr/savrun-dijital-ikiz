@@ -1,5 +1,5 @@
 'use strict';
-// RUSLE K faktörü (GEE v18.2 rusleParts ile aynı).
+// RUSLE K faktörü (GEE v18.6 rusleParts ile aynı).
 // Savrun Çayı Alt Havzası içinde: TUCBS Büyük Toprak Grupları haritası (savrun_toprak varlığı) + Cebel vd. (2013) K değerleri,
 //   Tarsus Araştırma Enstitüsü bölgesi (Adana, K.Maraş, Hatay, Mersin, Antalya) aşınabilirlik sınıfı dağılımlarına göre düzeltilmiş.
 // Varlık dışında (Ceyhan'ın geri kalanı) ve yerleşim sınıfında: Williams (EPIC) – OpenLandMap kum/kil/organik karbon.
@@ -17,9 +17,9 @@ function kEpic(ee) {
   const oc = ee.Image('OpenLandMap/SOL/SOL_ORGANIC-CARBON_USDA-6A1C_M/v02').select('b0').multiply(0.5);   // % = b0 × 0,5
   const silt = ee.Image(100).subtract(sand).subtract(clay).max(0);
   return ee.Image().expression(
-    '(0.2 + 0.3 * exp(-0.256 * S * (1 - Si / 100))) * pow(Si / (Cl + Si), 0.3)' +
+    '(0.2 + 0.3 * exp(-0.256 * S * (1 - Si / 100))) * pow(Si / CS, 0.3)' +
     ' * (1 - 0.25 * OC / (OC + exp(3.72 - 2.95 * OC)))' +
-    ' * (1 - 0.7 * (1 - S / 100) / ((1 - S / 100) + exp(-5.51 + 22.9 * (1 - S / 100)))) * 0.1317', { S: sand, Si: silt, Cl: clay, OC: oc });
+    ' * (1 - 0.7 * (1 - S / 100) / ((1 - S / 100) + exp(-5.51 + 22.9 * (1 - S / 100)))) * 0.1317', { S: sand, Si: silt, CS: clay.add(silt).max(1e-6), OC: oc });   // GEE v18.4: kil + silt ≥ 1e-6 (0/0 → NaN önlenir)
 }
 
 // varlik: varlikDenetle() sonucu (okunabiliyorsa varlık kimliği, değilse null)
