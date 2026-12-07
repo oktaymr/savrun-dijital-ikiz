@@ -1,13 +1,17 @@
-# InVEST SDR girdilerini (R, K, NDVI, S5 aday alanları, SRTM, WorldCover) GEE v18.1 tanımlarıyla üretir.
+# InVEST SDR girdilerini (R, K, NDVI, S1–S5 aday alanları, SRTM, WorldCover) GEE v18.6 tanımlarıyla üretir.
+# Aday alanlar uygulama raporundaki değerlerle birebir tutmazsa iş hata verir ve sdr-girdi dalı değişmez.
 # Yalnızca elle çalıştırılır; çıktılar "sdr-girdi" dalına yazılır (site etkilenmez).
 name: SDR girdileri (GEE)
 
 on:
   workflow_dispatch:
     inputs:
-      pencere_son:
-        description: 'NDVI penceresinin bitiş günü (v18.1 çalıştırma tarihi)'
-        default: '2026-12-05'
+      pencereler:
+        description: 'Aday NDVI pencereleri, JSON [["başlangıç","bitiş"],...] (boş: betikteki 7.12.2026 adayları)'
+        default: ''
+      beklenen:
+        description: 'Uygulama raporundaki alanlar, ha (boş: betikteki 7.12.2026 değerleri)'
+        default: ''
 
 permissions:
   contents: write
@@ -29,7 +33,8 @@ jobs:
         env:
           EE_ANAHTAR: ${{ secrets.EE_ANAHTAR }}
           EE_PROJE: ${{ vars.EE_PROJE || 'ee-oktaymeric3' }}
-          PENCERE_SON: ${{ inputs.pencere_son }}
+          PENCERELER: ${{ inputs.pencereler }}
+          BEKLENEN: ${{ inputs.beklenen }}
         run: |
           printf '%s' "$EE_ANAHTAR" > "$RUNNER_TEMP/anahtar.json"
           cd canli-servis
