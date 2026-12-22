@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
-<link rel="stylesheet" href="assets/style.css?v=20261222a">
+<link rel="stylesheet" href="assets/style.css?v=20261222b">
 </head>
 <body>
 <header class="topbar" id="topbar">
@@ -165,8 +165,8 @@
       <p class="section-lead">“Dijital ikiz” sözcüğü sık ve gevşek kullanılıyor. Kritzinger ve ark. (2018) sınıflaması, model ile gerçek sistem arasındaki veri akışına bakar. Bu çalışma bugün <b>dijital gölge + senaryo modeli</b> düzeyinde bir <b>dijital ikiz prototipidir</b>.</p>
       <div class="cards3 ikiz">
         <article class="card ikiz-k ok"><span class="ikiz-d">Var</span><h3>1 · Dijital model</h3><p class="note">Veri elle girilir; model tek seferlik çalışır.</p><p><b>Bizde:</b> RUSLE, taşkın duyarlılığı (FSI) ve InVEST SDR ile S0–S5 senaryoları, fazlı uygulama planı.</p></article>
-        <article class="card ikiz-k ok"><span class="ikiz-d">Var</span><h3>2 · Dijital gölge</h3><p class="note">Gerçek dünyadan modele otomatik ve sürekli veri akışı.</p><p><b>Bizde:</b> NDVI, arazi örtüsü, toprak kaybı, yağış, yüzey suyu ve FSI katmanları her gece Sentinel-2, CHIRPS ve diğer uydu verileriyle yenileniyor (<a href="#canli">Canlı izleme</a>).</p></article>
-        <article class="card ikiz-k yol"><span class="ikiz-d">Yol haritası</span><h3>3 · Dijital ikiz</h3><p class="note">Çift yönlü: model kararları sahaya, saha sonuçları modele döner.</p><ol><li><b>Kalibrasyon:</b> DSİ akım gözlem istasyonları, Aslantaş Barajı sediman ölçümleri, Sentinel-1 taşkın haritaları.</li><li><b>Uygulama izleme:</b> NbS uygulanan parseller uydudan izlenir; <i>C</i> faktörü ve senaryolar kendiliğinden güncellenir.</li><li><b>Döngüyü kapatmak:</b> izleme sonuçlarına göre fazlar yeniden sıralanır (uyarlamalı yönetim).</li></ol></article>
+        <article class="card ikiz-k ok"><span class="ikiz-d">Var</span><h3>2 · Dijital gölge</h3><p class="note">Gerçek dünyadan modele otomatik ve sürekli veri akışı.</p><p><b>Bizde:</b> NDVI, arazi örtüsü, toprak kaybı, yağış, yüzey suyu ve FSI katmanları her gün Sentinel-2, CHIRPS ve diğer uydu verileriyle yenileniyor (<a href="#canli">Canlı izleme</a>).</p></article>
+        <article class="card ikiz-k yol"><span class="ikiz-d">Yol haritası</span><h3>3 · Dijital ikiz</h3><p class="note">Çift yönlü: model kararları sahaya, saha sonuçları modele döner.</p><ol><li><b>Kalibrasyon:</b> DSİ akım ve sediment gözlem istasyonları, Sentinel-1 taşkın haritaları.</li><li><b>Uygulama izleme:</b> NbS uygulanan parseller uydudan izlenir; <i>C</i> faktörü ve senaryolar kendiliğinden güncellenir.</li><li><b>Döngüyü kapatmak:</b> izleme sonuçlarına göre fazlar yeniden sıralanır (uyarlamalı yönetim).</li></ol></article>
       </div>
     </div>
   </div>
@@ -258,7 +258,7 @@
 
     <h3 class="sub" id="pz-sediment">Sediment hangi peyzajdan geliyor?</h3>
     <div class="grid2">
-      <div class="card"><h3>Karakter tiplerinin payı (%)</h3><div id="chartPzSdr" class="chart"></div><p class="note" id="pzSdrNot"></p></div>
+      <div class="card"><h3>Karakter alanlarının tiplere göre payı (%)</h3><div id="chartPzSdr" class="chart"></div><p class="note" id="pzSdrNot"></p></div>
       <div class="card"><h3>Öne çıkanlar</h3><ul class="sdr-ozet" id="pzSdrOzet"></ul></div>
     </div>
 
@@ -301,7 +301,7 @@
       <div class="card"><h3>İndir</h3><ul class="dl" id="dlList"></ul><p class="note" id="runInfo"></p></div>
       <div class="card">
         <h3>Kullanılan veri setleri</h3>
-        <p class="small">Sentinel-1/2 (Copernicus), CHIRPS, MERIT Hydro, SRTM, ESA WorldCover (CC BY 4.0), OpenLandMap, MODIS, WorldPop (CC BY 4.0), JRC Global Surface Water, NOAA GFS, NASA SMAP, HydroSHEDS, TUCBS Büyük Toprak Grupları (K: Cebel vd. 2013). Sediment ihracatı: InVEST SDR 3.21 (Natural Capital Project). Altlık haritalar © OpenStreetMap katkıcıları, © Esri.</p>
+        <p class="small">Sentinel-1/2 (Copernicus), CHIRPS, MERIT Hydro, SRTM, Copernicus GLO-30, ESA WorldCover (CC BY 4.0), Dynamic World (Google, WRI; CC BY 4.0), ERA5-Land (Copernicus), OpenLandMap, MODIS, WorldPop (CC BY 4.0), JRC Global Surface Water, NOAA GFS, NASA SMAP, HydroSHEDS, TUCBS Büyük Toprak Grupları (K: Cebel vd. 2013). Sediment ihracatı: InVEST SDR 3.21 (Natural Capital Project). Altlık haritalar © OpenStreetMap katkıcıları, © Esri.</p>
         <p class="small"><b>Uyarı:</b> Araştırma amaçlıdır; resmî erken uyarı değildir. Resmî uyarılar için MGM ve AFAD’ı izleyin. Katsayılar ve eşikler çalışma varsayımıdır; öncelik sıralaması saha doğrulamasının yerine geçmez.</p>
       </div>
     </div>
@@ -312,13 +312,13 @@
 <footer class="footer">
   <div class="wrap footer-in">
     <div><b>Savrun Dijital İkiz</b><br><span class="small">Çukurova Üniversitesi · Fen Bilimleri Enstitüsü · Peyzaj Mimarlığı Anabilim Dalı</span></div>
-    <div class="small"><span id="citation">Atıf: Adı Soyadı (2026). Kırsal havzalarda erozyon ve taşkın risklerinin azaltılmasında dijital ikiz tabanlı peyzaj onarımı: Ceyhan Havzası örneği. Yüksek lisans tezi.</span><br><span id="fotoKredi"></span></div>
+    <div class="small"><span id="citation">Atıf: Kırsal havzalarda erozyon ve taşkın risklerinin azaltılmasında dijital ikiz tabanlı peyzaj onarımı: Ceyhan Havzası örneğinde Google Earth Engine destekli bir karar destek kurgusu (2026). Yüksek lisans tezi, Çukurova Üniversitesi Fen Bilimleri Enstitüsü.</span><br><span id="fotoKredi"></span></div>
   </div>
 </footer>
 
 <script src="assets/vendor/leaflet.js"></script>
-<script src="assets/app.js?v=20261222a"></script>
-<script src="assets/canli.js?v=20261222a"></script>
-<script src="assets/peyzaj.js?v=20261222a"></script>
+<script src="assets/app.js?v=20261222b"></script>
+<script src="assets/canli.js?v=20261222b"></script>
+<script src="assets/peyzaj.js?v=20261222b"></script>
 </body>
 </html>

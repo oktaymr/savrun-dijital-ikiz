@@ -469,6 +469,8 @@ function renderHavza() {
 }
 
 /* ---------- Peyzaj karakter tipleri × SDR */
+// SDR karakter alanı tablosunun toplam alanı (km²)
+const kaToplam = () => ((S.sdr && S.sdr.karakter_alanlari) || []).reduce((t, a) => t + a.alan_ha, 0) / 100;
 function renderPzSdr() {
   const box = $('#chartPzSdr'), d = S.hk && S.hk.peyzaj_sdr;
   if (!box) return;
@@ -499,7 +501,10 @@ function renderPzSdr() {
     `<b>Ova ve etek:</b> en geniş aday alan (agroforestry, sulak alan) ova ve etek tarım peyzajlarında, ama azalımdaki payları birlikte yalnızca %${nf(ova.reduce((a, t) => a + t.S5_azalim_payi, 0), 0)}.`,
     `<b>Temkin:</b> yüksek sırtların bir bölümü kayalık yüzey; model bunları aşınabilir toprak gibi ele aldığından buradaki azalım abartılı olabilir (bkz. <a href="#sdr">SDR</a>).`
   ].map((x) => `<li>${x}</li>`).join('');
-  $('#pzSdrNot').textContent = 'InVEST SDR, S0 ve S5; karakter alanları tiplere göre toplandı. Paylar alt havza toplamına göre.';
+  // Paylar birleştirilmiş 13 karakter alanından gelir; tip kartları ise bütün hücreleri sayar. En çok ayrışan tip örnek olarak yazılır.
+  const ornek = T.find((t) => t.no === 3), toplamKm2 = kaToplam();
+  $('#pzSdrNot').textContent = 'InVEST SDR, S0 ve S5. Paylar, 13 karakter alanının tiplere göre toplamıdır. Küçük parçalar çevresindeki karakter alanına katıldığı için buradaki alanlar yukarıdaki tip kartlarından farklıdır' +
+    (ornek && toplamKm2 ? ` (${ornek.kisa} burada ${nf(ornek.alan_payi * toplamKm2 / 100, 0)} km²).` : '.');
 }
 
 /* ---------- R duyarlılığı: Renard–Freimund ve Arnoldus (MFI) */

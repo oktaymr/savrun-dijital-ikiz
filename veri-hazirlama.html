@@ -5,30 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Veri Hazırlama</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/style.css?v=20261204d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23073039'/%3E%3Cpath d='M44 6c4 12-10 16-9 27 1 9-15 12-17 25' stroke='%2354d3ea' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261222b">
 <style>
-  .vh h2 { margin-top: 0; }
-  .vh .step { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--primary); color: var(--card); font-weight: 700; margin-right: 8px; }
+  .vh { padding-top: 48px; }
+  .vh .wrap { max-width: 1140px; }
+  .vh .card { margin-top: 48px; }
+  .vh h2 { display: flex; align-items: baseline; gap: 14px; font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 10px; text-wrap: wrap; }
+  .vh h2 .step { flex: none; color: var(--vurgu); min-width: .7em; }
+  .vh h3 { margin-top: 28px; }
   .chk { list-style: none; padding: 0; margin: 0; }
-  .chk li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .94rem; }
-  .chk .ok { color: #2f8f5b; font-weight: 700; } .chk .warn { color: #b07d12; font-weight: 700; } .chk .bad { color: #c0563f; font-weight: 700; }
-  .chk small { display: block; color: var(--mute); margin-top: 2px; }
-  textarea { width: 100%; min-height: 150px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--card); color: var(--ink); }
-  .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .chk li { padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .chk .ok { color: #1c7044; font-weight: 700; } .chk .warn { color: #7a5600; font-weight: 700; } .chk .bad { color: #a83a1a; font-weight: 700; }
+  .chk small { display: block; font-size: .875rem; color: var(--mute); margin-top: 2px; overflow-wrap: anywhere; }
+  textarea, .vh input:not([type=range]) { width: 100%; border: 1px solid var(--mute); border-radius: var(--radius); background: #fff; color: var(--ink); }
+  textarea { min-height: 160px; padding: 12px; font: .875rem/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  .vh input { min-height: 44px; margin-top: 4px; padding: 0 12px; font: 400 1rem/1.2 var(--yazi); }
+  .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: end; }
   @media (max-width: 760px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .form-grid label, .full label { font-size: .84rem; color: var(--mute); display: block; }
-  input[type=text], input[type=number], input[type=url] { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: .92rem; }
-  .full { margin-top: 10px; }
-  table.edit input { width: 82px; padding: 5px 6px; text-align: right; }
-  table.edit td, table.edit th { padding: 5px 6px; }
-  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .btn-dark { background: var(--primary); color: var(--card); }
-  .msg { font-size: .9rem; margin-top: 8px; }
-  .filled { background: var(--mint); }
+  .form-grid label, .full label { display: block; font-size: .875rem; line-height: 1.35; color: var(--ink-2); }
+  .full { margin-top: 16px; }
+  .vh table.edit input { width: 88px; margin: 0; padding: 0 8px; text-align: right; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .btn-dark { background: var(--secili); color: var(--secili-yazi); }
+  .topbar .brand { flex: 1 1 0; white-space: normal; line-height: 1.15; } .geri { flex: none; color: #fff; font-weight: 500; white-space: nowrap; padding: 12px 0; text-underline-offset: 4px; }
+  .msg { font-size: .9375rem; margin-top: 10px; }
+  .vh input.filled { background: #d9eff4; }
 </style>
 </head>
 <body>
-<header class="topbar static solid"><div class="wrap topbar-in"><a class="brand" href="index.html"><span class="logo" aria-hidden="true"></span><span>Savrun Dijital İkiz · Veri hazırlama</span></a><nav class="nav" style="display:flex"><a href="index.html">← Siteye dön</a></nav></div></header>
+<header class="topbar static solid"><div class="wrap topbar-in"><a class="brand" href="index.html"><svg class="logo" viewBox="0 0 24 32" aria-hidden="true"><path d="M17 2c3 8-7 9-6 16 1 5-6 6-7 12"/></svg><span>Savrun Dijital İkiz · Veri hazırlama</span></a><a class="geri" href="index.html">← Siteye dön</a></div></header>
 <main class="band vh"><div class="wrap">
   <p class="section-lead">Bu sayfa yalnızca sizin içindir: verileri siteye bağlamadan önce dosyaları hazırlar ve denetler. Hiçbir veri bir sunucuya gönderilmez; her şey tarayıcınızda çalışır.</p>
 
@@ -38,7 +47,7 @@
     <ul class="chk" id="checks"><li>Denetleniyor…</li></ul>
   </div>
 
-  <div class="card" style="margin-top:16px">
+  <div class="card">
     <h2><span class="step">2</span>GEE rapor metnini yapıştırın (isteğe bağlı, zaman kazandırır)</h2>
     <p class="small">GEE uygulamasında <b>Rapor</b> sekmesi → “Rapor metnini üret” → metnin tamamını seçip kopyalayın ve buraya yapıştırın. Senaryo değerleri, belirsizlik bandı, Faz 1 alanı ve ağırlıklar formda otomatik doldurulur (doldurulan kutular mavi görünür). Önce “Senaryo tablosu”, “Belirsizlik” ve “Bütünleşik NbS öncelik” analizlerini çalıştırmış olmanız gerekir.</p>
     <textarea id="rapor" placeholder="CEYHAN HAVZASI – DİJİTAL İKİZ ÖZET RAPORU (…)&#10;— Senaryo tablosu (alt havza ortalaması):&#10;   S0: NDVI 0.41 | C 0.27 | göreli kayıp 100,0 | FSI 0.52&#10;   …"></textarea>
@@ -46,7 +55,7 @@
     <p class="msg" id="parseMsg"></p>
   </div>
 
-  <div class="card" style="margin-top:16px">
+  <div class="card">
     <h2><span class="step">3</span>Özet sonuçlar (ozet.json)</h2>
     <h3>Çalıştırma bilgisi</h3>
     <div class="form-grid">
@@ -56,24 +65,24 @@
       <div><label>Asgari aday alan (ha)<input type="number" step="0.1" id="minha" value="0.5"></label></div>
     </div>
     <div class="full"><label>Senaryo uygulama kapsamı (Karşılaştırma sekmesindeki seçim)<input type="text" id="kapsamAd" value="NbS portföyü: Faz 1–2"></label></div>
-    <h3 style="margin-top:16px">Öne çıkan sayılar</h3>
+    <h3>Öne çıkan sayılar</h3>
     <div class="form-grid">
       <div><label>Alt havza alanı (km²) – Tanı kartı<input type="number" step="any" id="alan"></label></div>
       <div><label>Akarsu uzunluğu (km) – “Akarsu verisini denetle”<input type="number" step="any" id="akarsu"></label></div>
       <div><label>Portföy Faz 1 alanı (ha) – Tablo P1<input type="number" step="any" id="faz1"></label></div>
-      <div><label>S5 (bütünleşik) azalımı (%) – otomatik: 100 − S5 göreli kayıp<input type="number" step="any" id="s3az"></label></div>
+      <div><label>Ana sayfadaki azalım (%) – boşsa 100 − S5 göreli kayıp<input type="number" step="any" id="s3az"></label></div>
     </div>
-    <h3 style="margin-top:16px">Senaryo tablosu (Tablo ve grafikler → Tablo 1)</h3>
+    <h3>Senaryo tablosu (Tablo ve grafikler → Tablo 1)</h3>
     <div class="table-wrap"><table class="edit" id="scTable"></table></div>
-    <h3 style="margin-top:16px">Belirsizlik bandı (Belirsizlik sekmesi)</h3>
+    <h3>Belirsizlik bandı (Belirsizlik sekmesi)</h3>
     <div class="form-grid">
       <div><label>Temkinli<input type="number" step="any" id="b_tem"></label></div>
       <div><label>Beklenen<input type="number" step="any" id="b_baz"></label></div>
       <div><label>İyimser<input type="number" step="any" id="b_iyi"></label></div>
     </div>
-    <h3 style="margin-top:16px">Kapsam karşılaştırması (Çizelge 4.13 – her kapsam için ayrı çalıştırma)</h3>
+    <h3>Kapsam karşılaştırması (Çizelge 4.13 – her kapsam için ayrı çalıştırma)</h3>
     <div class="table-wrap"><table class="edit" id="kapTable"></table></div>
-    <h3 style="margin-top:16px">Kullanılan ağırlıklar (Çizelge 3.8)</h3>
+    <h3>Kullanılan ağırlıklar (Çizelge 3.8)</h3>
     <div class="table-wrap"><table class="edit" id="wTable"></table></div>
     <div class="btnrow">
       <button class="btn btn-dark" id="dlOzet">ozet.json dosyasını indir</button>
@@ -82,7 +91,7 @@
     <p class="msg" id="ozetMsg"></p>
   </div>
 
-  <div class="card" style="margin-top:16px">
+  <div class="card">
     <h2><span class="step">4</span>Site ayarları (ayarlar.json)</h2>
     <div class="full"><label>Yayımlanmış GEE uygulamasının adresi (Apps → Publish sonrası)<input type="url" id="geeUrl" placeholder="https://KULLANICI.projects.earthengine.app/view/savrun-dijital-ikiz"></label></div>
     <div class="full"><label>Canlı servis adresi (Cloud Run “Service URL”)<input type="url" id="servisUrl" placeholder="https://savrun-canli-xxxxxxxx-ew.a.run.app"></label></div>
@@ -94,7 +103,7 @@
     <p class="msg" id="ayarMsg"></p>
   </div>
 
-  <div class="card" style="margin-top:16px">
+  <div class="card">
     <h2><span class="step">5</span>Son adım</h2>
     <p>İndirdiğiniz <code>ozet.json</code> ve <code>ayarlar.json</code> dosyalarını, GEE’den aldığınız <code>nbs_birimleri.geojson</code>, <code>savrun_sinir.geojson</code> ve <code>akarsu.geojson</code> dosyalarıyla birlikte sitenin <code>data/</code> klasörüne koyun (aynı adlı dosyaların üzerine yazın). Sonra bu sayfayı yenileyip 1. adımdaki denetimin hepsinin ✓ olduğunu görün.</p>
   </div>
@@ -102,7 +111,7 @@
 
 <script>
 'use strict';
-// Senaryo numaraları (GEE v18.1): S0 mevcut, S1 riparyan, S2 yamaç, S3 agroforestry, S4 sulak alan, S5 bütünleşik
+// Senaryo numaraları (GEE v18.1 ve sonrası): S0 mevcut, S1 riparyan, S2 yamaç, S3 agroforestry, S4 sulak alan, S5 bütünleşik
 const SCN = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5'];
 const SCN_AD = { S0: 'S0 mevcut durum', S1: 'S1 riparyan', S2: 'S2 yamaç', S3: 'S3 agroforestry', S4: 'S4 sulak alan', S5: 'S5 bütünleşik' };
 const KP_F = ['alan_ha', 's1', 's2', 's3', 's4', 's5', 'fsi'];
@@ -144,7 +153,7 @@ async function runChecks() {
   const ay = await tryJSON('data/ayarlar.json');
   if (ay.status === 'ok') {
     out.push(ay.data.gee_app_url ? line('ok', '✓', 'ayarlar.json okundu; GEE uygulama adresi var.', ay.data.gee_app_url) : line('warn', '⚠', 'ayarlar.json okundu ama GEE uygulama adresi boş.', 'Sitedeki “Canlı uygulama” bölümü talimat gösterir. 4. adımdan doldurabilirsiniz.'));
-    out.push(ay.data.canli_servis_url ? line('ok', '✓', 'Canlı servis adresi var.', ay.data.canli_servis_url + ' — çalışıp çalışmadığını 4. adımdaki “Servisi sına” ile görün.') : line('warn', '⚠', 'Canlı servis adresi boş.', 'Canlı izleme bölümü kurulum notu gösterir. Cloud Run kurulumundan sonra 4. adımdan ekleyin.'));
+    out.push(ay.data.canli_servis_url ? line('ok', '✓', 'Canlı servis adresi var.', ay.data.canli_servis_url + ' — çalışıp çalışmadığını 4. adımdaki “Servisi sına” ile görün.') : line('ok', '✓', 'Canlı servis adresi boş (hazır katmanlar kullanılıyor).', 'Sorun değil: canlı izleme, her gün hazırlanan katmanları gösterir. Bu alan yalnızca isteğe bağlı Cloud Run servisi içindir.'));
     fillAyar(ay.data);
   } else out.push(line('bad', '✖', 'ayarlar.json ' + ay.status + '.', ay.err || 'data/ klasöründe olmalı.'));
 
@@ -172,7 +181,7 @@ async function runChecks() {
   if (oz.status === 'ok') {
     const s = oz.data.senaryo || {}, eks = SCN.filter((c) => !s[c] || s[c].goreli_kayip == null);
     if (oz.data.ornek) out.push(line('bad', '✖', 'ozet.json içinde "ornek": true duruyor.', 'Site bu dosyayı ÖRNEK sayar. 3. adımdaki formdan yeni ozet.json indirin.'));
-    else out.push(line(eks.length ? 'warn' : 'ok', eks.length ? '⚠' : '✓', 'ozet.json okundu.', eks.length ? 'Göreli kaybı boş senaryolar: ' + eks.join(', ') + '.' : 'Beş senaryonun değerleri dolu.'));
+    else out.push(line(eks.length ? 'warn' : 'ok', eks.length ? '⚠' : '✓', 'ozet.json okundu.', eks.length ? 'Göreli kaybı boş senaryolar: ' + eks.join(', ') + '.' : 'Altı senaryonun (S0–S5) değerleri dolu.'));
   } else out.push(line(oz.status === 'bozuk' ? 'bad' : 'warn', oz.status === 'bozuk' ? '✖' : '⚠', 'ozet.json ' + oz.status + '.', oz.status === 'bozuk' ? 'Dosyada yazım (JSON) hatası var: ' + oz.err + '. 3. adımdaki formdan yeniden üretin.' : 'Site şimdilik ÖRNEK özet sayıları gösteriyor. 3. adımdan oluşturun.'));
 
   for (const [f, ad] of [['savrun_sinir', 'Alt havza sınırı'], ['akarsu', 'Akarsu ağı']]) {
@@ -210,7 +219,7 @@ $('#parseBtn').addEventListener('click', () => {
       const c = T.crit.find((x) => x[0].toLowerCase() === mm[1].trim().toLowerCase()); if (c) n += setVal(`w_${T.id}_${c[1]}`, num(mm[2]));
     });
   }
-  // Kapsam karşılaştırması (GEE v18.1 “Kapsam karşılaştırmasını hesapla”): “   Faz 1–2 | alan 4665 | S1 99.7 | … | S5 88.4 | FSI 0.387”
+  // Kapsam karşılaştırması (GEE uygulaması, “Kapsam karşılaştırmasını hesapla”): “   Faz 1–2 | alan 4665 | S1 99.7 | … | S5 88.4 | FSI 0.387”
   const kre = /^\s*(Yalnızca Faz 1|Faz 1–2|Faz 1–3|Faz 1–4|Tüm fazlar \(1–5\)|Tüm aday alan \(üst sınır\))\s*\|\s*alan\s*([\d.,—-]+)\s*\|\s*S1\s*([\d.,—-]+)\s*\|\s*S2\s*([\d.,—-]+)\s*\|\s*S3\s*([\d.,—-]+)\s*\|\s*S4\s*([\d.,—-]+)\s*\|\s*S5\s*([\d.,—-]+)\s*\|\s*FSI\s*([\d.,—-]+)/gm;
   let km;
   while ((km = kre.exec(t))) {
@@ -238,14 +247,18 @@ function buildOzet() {
   const W = {}; TYPES.forEach((T) => { W[String(T.id)] = {}; T.crit.forEach((c) => { W[String(T.id)][c[1]] = g(`w_${T.id}_${c[1]}`) ?? c[2]; }); });
   let s3az = g('s3az'); if (s3az === null && sen.S5.goreli_kayip !== null) s3az = Math.round((100 - sen.S5.goreli_kayip) * 10) / 10;
   const bel = { temkinli: g('b_tem'), baz: g('b_baz'), iyimser: g('b_iyi') };
-  return {
-    numaralama: 'v18.1',
-    calistirma: { tarih: $('#tarih').value || '—', donem_gun: g('donem'), birim_boyutu_m: g('birim'), asgari_aday_ha: g('minha'), faz_yontemi: 'kumulatif_alan', kapsam: $('#kapsamAd').value, agirliklar: W },
-    kpi: { alan_km2: g('alan'), akarsu_km: g('akarsu'), faz1_ha: g('faz1'), butunlesik_azalim_yuzde: s3az },
+  // Forma yüklenen dosyada olup formda karşılığı bulunmayan alanlar (açıklama, kaynak, etiket) korunur
+  const t = window.__ozet || {}, tk = t.kpi || {};
+  const kpi = Object.assign({}, tk, { alan_km2: g('alan'), akarsu_km: g('akarsu'), faz1_ha: g('faz1'), butunlesik_azalim_yuzde: s3az });
+  if (tk.butunlesik_azalim_yuzde !== s3az) delete kpi.butunlesik_etiket;   // etiket eski yüzdeyi anlatıyordu
+  return Object.assign({}, t, {
+    numaralama: 'v18.6',
+    calistirma: Object.assign({}, t.calistirma, { tarih: $('#tarih').value || '—', donem_gun: g('donem'), birim_boyutu_m: g('birim'), asgari_aday_ha: g('minha'), faz_yontemi: 'kumulatif_alan', kapsam: $('#kapsamAd').value, agirliklar: W }),
+    kpi,
     senaryo: sen,
     belirsizlik: (bel.baz === null && bel.temkinli === null && bel.iyimser === null) ? null : bel,
     kapsam: kap
-  };
+  });
 }
 function download(name, obj) {
   const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
@@ -256,15 +269,16 @@ $('#dlOzet').addEventListener('click', () => {
   const o = buildOzet(), bos = SCN.filter((c) => o.senaryo[c].goreli_kayip === null);
   window.__lastOzet = o;
   download('ozet.json', o);
-  $('#ozetMsg').textContent = '✓ ozet.json indirildi. ' + (bos.length ? `Uyarı: ${bos.join(', ')} için göreli kayıp boş; sitede “—” görünür.` : 'Beş senaryonun değerleri dolu.');
+  $('#ozetMsg').textContent = '✓ ozet.json indirildi. ' + (bos.length ? `Uyarı: ${bos.join(', ')} için göreli kayıp boş; sitede “—” görünür.` : 'Altı senaryonun (S0–S5) değerleri dolu.');
 });
 $('#loadEx').addEventListener('click', async () => {
   const r = await tryJSON('data/ozet.json');
   if (r.status !== 'ok') { $('#ozetMsg').textContent = 'data/ozet.json bulunamadı (' + r.status + ').'; return; }
+  window.__ozet = JSON.parse(JSON.stringify(r.data));
   fillOzet(r.data); $('#ozetMsg').textContent = '✓ Mevcut ozet.json forma yüklendi.';
 });
 function fillOzet(o) {
-  if (o.numaralama !== 'v18.1') {                       // v18.0 numaralı dosya: S3 bütünleşik → S5
+  if (!/^v18\.[1-9]/.test(o.numaralama || '')) {         // v18.0 numaralı dosya: S3 bütünleşik → S5 (v18.1 ve sonrası yeni numaralı)
     if (o.senaryo) { const y = {}; Object.keys(o.senaryo).forEach((x) => { y[ESKI[x] || x] = o.senaryo[x]; }); o.senaryo = y; }
     (o.kapsam || []).forEach((r, i) => { const y = {}; Object.keys(r).forEach((x) => { y[ESKI_K[x] || x] = r[x]; }); o.kapsam[i] = y; });
   }

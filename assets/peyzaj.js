@@ -45,7 +45,7 @@
     <p class="note">TUCBS büyük toprak grupları haritası. RUSLE ve InVEST SDR hesaplarındaki <i>K</i> faktörü bu gruplardan alınmıştır. Bir gruba tıklayın.</p>
     <div class="table-wrap"><table class="pz-toprak-tablo"><thead><tr><th>Grup</th><th>%</th><th><i>K</i></th></tr></thead><tbody>${fs.map((f) => f.properties).sort((x, y) => y.oran - x.oran)
       .map((p) => `<tr data-kod="${esc(p.kod)}"><td><span class="sw" style="background:${p.renk}"></span>${esc(p.kisa)}</td><td>${p.oran < 0.1 ? '< 0,1' : sayi(p.oran)}</td><td>${p.K === null ? 'EPIC' : sayi(p.K, 3)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="note">Kaynak: TUCBS (Tarım ve Orman Bakanlığı); <i>K</i>: Cebel vd. (2013).</p>`;
+    <p class="note">Kaynak: TUCBS (Çevre, Şehircilik ve İklim Değişikliği Bakanlığı); <i>K</i>: Cebel vd. (2013).</p>`;
   function harita(oz, gTip, gAlan, perf) {
     const tipVq = perf.tip_gorsel_kalite || [];
     const detay = $('#pzDetay');

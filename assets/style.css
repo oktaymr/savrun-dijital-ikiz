@@ -177,6 +177,7 @@ select option { color: #0b2a32; background: #fff; }
 .rows .deger .up, .rows .deger .down, .rows .deger .flat { font-weight: 500; }
 .rows .fark { color: var(--mute); font-weight: 500; font-size: .875rem; }
 .lv0 { background: #d6efe0; color: #14573a; } .lv1 { background: #ffe9a8; color: #5b4300; } .lv2 { background: #ffc593; color: #6d2f00; } .lv3 { background: #a3221a; color: #fff; }
+.card p.kart-uyari { margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius); background: #ffe9a8; color: #4a3700; font-size: .9063rem; line-height: 1.45; }
 .kart-donem { display: block; font-size: .875rem; font-weight: 400; font-stretch: 100%; color: var(--mute); margin-top: 2px; }
 .taze { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 28px; margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); }
 .taze h3 { margin: 0; }
