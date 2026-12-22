@@ -1,7 +1,7 @@
 # Savrun Dijital İkiz – Canlı Analiz
 
 ## Hızlı katmanlar (önerilen, ücretsiz): her gün önceden üretilir
-Katmanlar ziyaretçi açtığında değil, **her gece 03:17'de** GitHub Actions tarafından GEE'de hesaplanır.
+Katmanlar ziyaretçi açtığında değil, **günde bir kez** GitHub Actions tarafından GEE'de hesaplanır.
 Harita karoları PNG olarak siteye konur. Site bunları hazır okuduğu için katmanlar **anında** açılır.
 Cloud Run ve faturalandırma gerekmez. İş akışı `.github/workflows/site.yml`, üretici betik `karo-uret.js` dosyasındadır.
 Hesaplama `analiz.js` ile birebir aynıdır.
@@ -16,7 +16,7 @@ Hesaplama `analiz.js` ile birebir aynıdır.
    - Değer: indirilen JSON dosyasının **tüm içeriği**.
    - Kaydedin, sonra dosyayı bilgisayardan silin.
 4. **Pages kaynağı:** **Settings → Pages → Source: GitHub Actions**.
-5. **İlk çalıştırma:** **Actions → Site ve canlı katmanlar → Run workflow**. Yaklaşık 10–20 dakika sürer.
+5. **İlk çalıştırma:** **Actions → Site ve canlı katmanlar → Run workflow**. Earth Engine yoğunluğuna göre 3–4 saat sürebilir.
 
 Proje kimliği varsayılan olarak `ee-oktaymeric3`'tür. Değiştirmek için Settings → Secrets and variables → Actions → **Variables** bölümüne `EE_PROJE` ekleyin.
 Katmanlar son üretilen hâliyle `karolar` dalında saklanır. Bu dalda yalnızca son sürüm tutulur, böylece depo şişmez.
@@ -33,15 +33,15 @@ Bu küçük Node.js servisi Google Earth Engine'de (GEE) Savrun alt havzası iç
 |---|---|
 | Uydu görüntüsü (gerçek renk) | Sentinel-2 |
 | Bitki örtüsü (NDVI) ve önceki döneme göre değişimi | Sentinel-2 |
-| Potansiyel toprak kaybı (RUSLE, t/ha/yıl; güncel bitki örtüsüyle) | CHIRPS (R) + OpenLandMap (K) + SRTM/MERIT (LS) + Sentinel-2 (C) |
-| Yağış toplamı ve normale göre anomali | CHIRPS |
+| Potansiyel toprak kaybı (RUSLE, t/ha/yıl; güncel bitki örtüsüyle) | CHIRPS v2 (R) + TUCBS Büyük Toprak Grupları ve Cebel vd. 2013 (K; dışında OpenLandMap) + SRTM/MERIT (LS) + Sentinel-2 (C) |
+| Yağış toplamı ve normale göre anomali | CHIRPS v3 (günlük, IMERG tabanlı) |
 | Olası geçici su alanı | Sentinel-1 radar + JRC kalıcı su maskesi |
 | Taşkın duyarlılığı (FSI) | tezdeki AHS ağırlıklı FSI |
 | 72 saatlik yağış tahmini ve beklenen taşkın baskısı | NOAA GFS + NASA SMAP |
 
 Sayılar (NDVI, ortalama toprak kaybı ve 10 t/ha/yıl üzeri alan, yağış, su alanı, 24/48/72 saatlik tahmin, toprak nemi) ve **erken uyarı düzeyi** (0 Normal … 3 Yüksek dikkat) de hesaplanır. Sonuçlar 3 saat önbellekte tutulur. Bu sürede gelen ziyaretçiler hesaplamayı tekrar başlatmaz.
 
-Hesaplama, GEE betiğindeki (v18) yöntemle aynıdır: aynı ağırlıklar, aynı eşikler (30/60/100 mm) ve aynı seviye artırma kuralı (nem ≥ 0,70, FSI ≥ 0,60).
+Hesaplama, GEE betiğindeki (v18.6) yöntemle aynıdır (tek fark: son dönemin yağışı CHIRPS v3'ten okunur, çünkü v2'nin üretimi Aralık 2026'dan sonra duruyor): aynı ağırlıklar, aynı eşikler (30/60/100 mm) ve aynı seviye artırma kuralı (nem ≥ 0,70, FSI ≥ 0,60).
 
 ---
 

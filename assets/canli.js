@@ -69,7 +69,7 @@
       .catch(() => {
         if (!C.veri) return servisYok();
         // bu dönem henüz üretilmemiş (ör. süre sınırı): son gösterilen döneme geri dön
-        durumNotu(`Son ${C.gun} gün için hazır katman henüz yok; son ${C.veri.gun} gün gösteriliyor. Katmanlar her gece yenilenir.`, true);
+        durumNotu(`Son ${C.gun} gün için hazır katman henüz yok; son ${C.veri.gun} gün gösteriliyor. Katmanlar her gün yenilenir.`, true);
         C.gun = C.veri.gun; $('#canliGun').value = String(C.gun);
       })
       .finally(() => { btn.disabled = false; });
@@ -112,7 +112,9 @@
     C.veri = v;
     const zaman = new Date(v.hesaplandi);
     const saat = isNaN(zaman) ? '' : zaman.toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const yas = (Date.now() - zaman) / 36e5;                 // saat
     if (v.demo) pill('demo', 'Deneme modu · örnek sayılar');
+    else if (v.statik && yas > 48) pill('off', 'Son güncelleme · ' + saat);
     else if (v.statik) pill('on', 'Güncel · ' + saat + ' itibarıyla');
     else pill('on', 'Canlı · ' + saat + ' itibarıyla');
     katmanlariCiz(v.katmanlar || []);
@@ -123,7 +125,6 @@
     const notlar = [];
     if (v.demo) notlar.push('<b>Deneme modu:</b> servis Earth Engine’e bağlanmadan çalışıyor; sayılar rastgele örnektir ve harita katmanı üretilmez.');
     if (v.statik && !v.demo) {
-      const yas = (Date.now() - new Date(v.hesaplandi)) / 36e5;
       if (yas > 48) notlar.push('Katmanlar ' + Math.round(yas / 24) + ' gündür güncellenmedi; otomatik güncelleme çalışmıyor olabilir.');
     }
     if (v.sayi_hatasi) notlar.push('Özet sayılar bu kez hesaplanamadı (' + esc(v.sayi_hatasi) + '); haritalar yine de günceldir.');
@@ -137,12 +138,13 @@
     C.byId = byId;
     C.ust.forEach((l) => C.map.removeLayer(l));
     C.ust = liste.filter((k) => k.ust && k.url).map((k) => L.tileLayer(karoUrl(k), karoAyar({ opacity: 1, zIndex: 650 })).addTo(C.map));
-    const ids = SIRA.filter((id) => byId[id]).concat(liste.filter((k) => !k.ust && SIRA.indexOf(k.id) < 0).map((k) => k.id));
+    // Bu dönem için üretilemeyen katman listeden kaybolmaz; soluk görünür ve seçilemez
+    const ids = SIRA.filter((id) => byId[id] || C.veri.statik).concat(liste.filter((k) => !k.ust && SIRA.indexOf(k.id) < 0).map((k) => k.id));
     if (!C.aktif || !byId[C.aktif]) {
       const lvl = C.veri.uyari ? C.veri.uyari.seviye : 0;
-      C.aktif = lvl >= 1 && byId.baski ? 'baski' : (byId.ndvi ? 'ndvi' : ids[0]);
+      C.aktif = lvl >= 1 && byId.baski ? 'baski' : (byId.ndvi ? 'ndvi' : ids.filter((id) => byId[id])[0]);
     }
-    $('#canliKatmanlar').innerHTML = ids.map((id) => `<button class="lp${id === C.aktif ? ' is-on' : ''}" data-id="${esc(id)}" title="${esc(byId[id].ad)}"${byId[id].url ? '' : ' disabled'}>${esc(KISA[id] || byId[id].ad)}</button>`).join('');
+    $('#canliKatmanlar').innerHTML = ids.map((id) => `<button class="lp${id === C.aktif ? ' is-on' : ''}" data-id="${esc(id)}" title="${esc(byId[id] ? byId[id].ad : 'Bu dönem için son güncellemede üretilemedi')}"${byId[id] && byId[id].url ? '' : ' disabled'}>${esc(KISA[id] || byId[id].ad)}</button>`).join('');
     $('#canliKatmanlar').querySelectorAll('.lp').forEach((b) => b.addEventListener('click', () => { C.aktif = b.dataset.id; katmanSec(); }));
     katmanSec();
   }
@@ -180,12 +182,15 @@
   }
 
   /* ---------- Sayılar */
-  function degisim(simdi, once, d, birim, tersYon) {
-    if (simdi == null || once == null) return '<span class="flat">önceki dönem verisi yok</span>';
-    const fark = simdi - once;
-    if (Math.abs(fark) < Math.pow(10, -d) / 2) return '<span class="flat">önceki döneme göre değişmedi</span>';
+  // ek.fark: iki dönemde de bulutsuz görülen piksellerin ortalama farkı (varsa iki ortalamanın farkı yerine kullanılır)
+  // ek.kisa: satırın başlığı zaten “önceki döneme göre” diyorsa söz yinelenmez
+  const farkBul = (simdi, once, fark) => (fark != null ? fark : (simdi == null || once == null ? null : simdi - once));
+  function degisim(simdi, once, d, birim, tersYon, ek = {}) {
+    const fark = farkBul(simdi, once, ek.fark), son = ek.kisa ? '' : ' önceki döneme göre';
+    if (fark == null) return '<span class="flat">önceki dönem verisi yok</span>';
+    if (Math.abs(fark) < Math.pow(10, -d) / 2) return `<span class="flat">${ek.kisa ? 'değişmedi' : 'önceki döneme göre değişmedi'}</span>`;
     const iyi = tersYon ? fark < 0 : fark > 0;
-    return `<span class="${iyi ? 'up' : 'down'}">${fark > 0 ? '▲' : '▼'} ${num(Math.abs(fark), d)}${birim} önceki döneme göre</span>`;
+    return `<span class="${iyi ? 'up' : 'down'}">${fark > 0 ? '▲' : '▼'} ${num(Math.abs(fark), d)}${birim}${son}</span>`;
   }
   // CHIRPS yağışı GEE'ye gecikmeli gelir; kartta gerçek tarih aralığı yazılır (ör. “1 Eyl – 30 Eyl”)
   function kisaTarih(t) { const d = new Date(String(t) + 'T00:00:00'); return isNaN(d) ? esc(t) : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); }
@@ -197,7 +202,7 @@
       return;
     }
     $('#canliKpi').innerHTML = [
-      kart('Bitki örtüsü (NDVI, ort.)', num(s.ndvi, 2), degisim(s.ndvi, s.ndvi_once, 2, '', false)),
+      kart('Bitki örtüsü (NDVI, ort.)', num(s.ndvi, 2), degisim(s.ndvi, s.ndvi_once, 2, '', false, { fark: s.ndvi_fark })),
       kart(s.yagis_bas ? `Yağış (${kisaTarih(s.yagis_bas)} – ${kisaTarih(s.yagis_son)})` : `Yağış (son ${gun || C.gun} gün)`, num(s.yagis, 0) + ' <small>mm</small>',
         s.anomali == null ? degisim(s.yagis, s.yagis_once, 0, ' mm', false) : `<span class="${s.anomali >= 0 ? 'up' : 'down'}">normalin ${s.anomali >= 0 ? '%' + num(s.anomali, 0) + ' üstünde' : '%' + num(-s.anomali, 0) + ' altında'}</span>`),
       kart('Olası geçici su alanı', num(s.su_km2, 2) + ' <small>km²</small>', '<span class="flat">Sentinel-1 radar, son ' + (gun || C.gun) + ' gün</span>'),
@@ -223,9 +228,9 @@
       <p class="note">Araştırma göstergesidir, resmî uyarı değildir. Resmî uyarılar: MGM ve AFAD.</p>`;
   }
   // Sağdaki bilgi kartı seçili katmana ve döneme göre değişir (katman veya dönem değişince yeniden çizilir)
-  function notrDegisim(simdi, once, d, birim) {
-    if (simdi == null || once == null) return '<span class="flat">önceki dönem verisi yok</span>';
-    const fark = simdi - once;
+  function notrDegisim(simdi, once, d, birim, ortakFark) {
+    const fark = farkBul(simdi, once, ortakFark);
+    if (fark == null) return '<span class="flat">önceki dönem verisi yok</span>';
     if (Math.abs(fark) < Math.pow(10, -d) / 2) return '<span class="flat">değişmedi</span>';
     return `<b>${fark > 0 ? '▲ +' : '▼ −'}${num(Math.abs(fark), d)}${birim}</b>`;
   }
@@ -244,7 +249,7 @@
         r.push([`<span class="sw" style="background:#${DW[k][1]}"></span>${DW[k][0]}`, `<b>%${num(p[k], p[k] < 10 ? 1 : 0)}${km2}</b>${fark}`]);
       });
       if (s.dwn != null) r.push(['Kullanılan Dynamic World görüntüsü', num(s.dwn, 0)]);
-    } else r.push(['Sınıf alanları', 'bir sonraki gece güncellemesinde eklenecek']);
+    } else r.push(['Sınıf alanları', 'bir sonraki güncellemede eklenecek']);
     return { b: 'Arazi örtüsü', r, n: 'Dynamic World, her Sentinel-2 görüntüsü için yapay zekâ ile üretilen 10 m’lik arazi örtüsü sınıflamasıdır; harita, dönemdeki görüntülerde en sık görülen sınıfı gösterir; dönem boyunca bulut nedeniyle hiç görülemeyen pikseller son 120 günün (gerekirse son 1 yılın) baskın sınıfıyla doldurulur. Oklar, önceki ' + gun + ' güne göre pay değişimidir (yüzde puan); kısa dönemdeki değişimler hasat, bulut ve mevsimden etkilenebilir.' };
   }
   function katmanKartCiz() {
@@ -258,16 +263,16 @@
     const KART = {
       uydu: { b: 'Uydu görüntüsü', r: [['Son Sentinel-2 görüntüsü', tarih(s.s2_son)], ['Kullanılan optik görüntü', num(s.s2n, 0)], ['Dönem', 'son ' + gun + ' gün']],
         n: 'Seçilen dönemdeki Sentinel-2 görüntülerinin bulut ve gölgeden arındırılmış piksellerinin ortancasıyla oluşturulan gerçek renkli bileşimdir.' },
-      ndvi: { b: 'Bitki örtüsü (NDVI)', r: [['Ortalama NDVI', num(s.ndvi, 2)], ['Önceki döneme göre', degisim(s.ndvi, s.ndvi_once, 2, '', false)], ['Seyrek örtü (NDVI < 0,3)', km(s.ndvi_seyrek_km2)]],
+      ndvi: { b: 'Bitki örtüsü (NDVI)', r: [['Ortalama NDVI', num(s.ndvi, 2)], ['Önceki döneme göre', degisim(s.ndvi, s.ndvi_once, 2, '', false, { fark: s.ndvi_fark, kisa: true })], ['Seyrek örtü (NDVI < 0,3)', km(s.ndvi_seyrek_km2)]],
         n: 'NDVI 0–1 arasındadır: 0,3’ün altı seyrek örtü veya çıplak toprak, 0,6’nın üstü yoğun bitki örtüsüdür. Değer mevsime göre doğal olarak değişir.' },
-      dndvi: { b: 'Bitki örtüsü değişimi', r: [['Ortalama değişim', s.ndvi != null && s.ndvi_once != null ? notrDegisim(s.ndvi, s.ndvi_once, 2, ' NDVI') : '—'],
+      dndvi: { b: 'Bitki örtüsü değişimi', r: [['Ortalama değişim', s.ndvi != null && s.ndvi_once != null ? notrDegisim(s.ndvi, s.ndvi_once, 2, ' NDVI', s.ndvi_fark) : '—'],
           ['Bu dönem / önceki dönem', `${num(s.ndvi, 2)} / ${num(s.ndvi_once, 2)}`], ['Belirgin azalma (≤ −0,05)', km(s.dndvi_azalan_km2)], ['Belirgin artış (≥ +0,05)', km(s.dndvi_artan_km2)]],
         n: `Son ${gun} gün, önceki ${gun} günle karşılaştırılır. Kırmızı alanlarda bitki örtüsü azalmış (hasat, kuruma, yangın, toprak işleme), yeşil alanlarda artmıştır (yeni ürün, yağış sonrası canlanma).` },
-      erozyon: { b: 'Toprak kaybı (erozyon)', r: [['Ortalama potansiyel kayıp', s.erozyon == null ? '—' : num(s.erozyon, 1) + ' t/ha/yıl'], ['Önceki döneme göre', degisim(s.erozyon, s.erozyon_once, 1, ' t/ha', true)],
+      erozyon: { b: 'Toprak kaybı (erozyon)', r: [['Ortalama potansiyel kayıp', s.erozyon == null ? '—' : num(s.erozyon, 1) + ' t/ha/yıl'], ['Önceki döneme göre', degisim(s.erozyon, s.erozyon_once, 1, ' t/ha/yıl', true, { fark: s.erozyon_fark, kisa: true })],
           ['10 t/ha/yıl üzeri alan', km(s.erozyon_yuksek_km2)]],
         n: 'RUSLE ile, bugünkü bitki örtüsüne (Sentinel-2) göre hesaplanır; yağış, toprak ve eğim uzun dönemlidir. Koruma uygulaması (P) hesaba katılmaz, ölçülmüş kayıp değil göreli bir tahmindir.' },
       yagis: { b: 'Yağış toplamı', r: [['Alan ortalaması', num(s.yagis, 0) + ' mm'], ['Tarih aralığı', yagisAralik], ['Önceki döneme göre', notrDegisim(s.yagis, s.yagis_once, 0, ' mm')], ['En yüksek günlük yağış (ort.)', num(s.en_yuksek_gunluk, 0) + ' mm']],
-        n: 'CHIRPS günlük yağışı GEE’ye yaklaşık 1–2 ay gecikmeyle eklenir; bu nedenle pencere, verinin bittiği tarihe göre kaydırılır ve gerçek tarih aralığı gösterilir.' },
+        n: `${esc(v.yagis_kaynak || 'CHIRPS')} günlük yağışı Google Earth Engine’e aylık olarak ve birkaç hafta gecikmeyle eklenir; bu nedenle pencere, verinin bittiği tarihe göre kaydırılır ve gerçek tarih aralığı gösterilir.` },
       anomali: { b: 'Yağış anomalisi', r: [['Normale göre', s.anomali == null ? '—' : `<b>${s.anomali >= 0 ? '%' + num(s.anomali, 0) + ' fazla' : '%' + num(-s.anomali, 0) + ' az'}</b>`], ['Dönem yağışı', num(s.yagis, 0) + ' mm'], ['Tarih aralığı', yagisAralik]],
         n: 'Normal, aynı takvim aralığının uzun dönem (CHIRPS) ortalamasıdır. Kahverengi alanlar normalden kurak, yeşil-mavi alanlar normalden yağışlıdır.' },
       su: { b: 'Olası geçici su alanı', r: [['Su gibi görünen alan', km(s.su_km2)], ['Kullanılan radar görüntüsü', num(s.s1n, 0)], ['Dönem', 'son ' + gun + ' gün']],
@@ -284,9 +289,20 @@
     const kart = KART[id];
     if (!kart) { el.innerHTML = `<h3>${esc(k ? k.ad : 'Katman')}</h3><p class="muted">Bu katman için özet bilgi yok.</p>`; return; }
     if (!v.sayilar) { el.innerHTML = `<h3>${kart.b}</h3><p class="muted">Özet sayılar bu dönem için hesaplanamadı; harita yine de günceldir.</p>`; return; }
+    // Uydu görüntüsüne dayanan katmanlarda dönemde en az bir kez bulutsuz görülen alan payı
+    const notlar = [];
+    if (['uydu', 'ndvi', 'dndvi', 'erozyon', 'fsi'].includes(id) && s.kapsam != null) {
+      kart.r.push(['Bulutsuz görülen alan', '%' + num(100 * s.kapsam, 0)]);
+      if (s.kapsam < 0.8) notlar.push('Alanın %' + num(100 * (1 - s.kapsam), 0) + ' kadarı bu dönemde bulut veya gölge yüzünden hiç görülemedi; sayılar yalnızca görülen kesimi anlatır.');
+      if (s.s2_donem === 0) notlar.push('Bu dönemde kullanılabilir Sentinel-2 görüntüsü yok; son 90 günün görüntüleri kullanıldı.');
+      if (id !== 'uydu' && id !== 'fsi' && s.ndvi_fark != null) kart.n += ' Değişim, iki dönemde de bulutsuz görülen yerlerde hesaplanır.';
+    }
+    if (k && k.tarih) notlar.push('Harita son güncellemede üretilemedi; ' + tarih(String(k.tarih).slice(0, 10)) + ' tarihli hâli gösteriliyor.');
+    if (k && k.eski_karo) notlar.push(`Harita ${k.karo} parçadan oluşur; ${k.eski_karo} parça bu kez indirilemedi ve önceki güncellemeden alındı.`);
+    if (k && k.eksik_karo) notlar.push(`Haritanın ${k.karo} parçasından ${k.eksik_karo} tanesi indirilemedi; o yerler boş görünür.`);
     const satirlar = kart.r.filter((r) => r[1] != null).map(([a, b]) => `<div><span>${a}</span>${/^<(b|span)/.test(b) ? '<span class="deger">' + b + '</span>' : '<b>' + b + '</b>'}</div>`).join('');
     const etiket = id === 'tahmin' || id === 'baski' ? 'önümüzdeki 72 saat' : 'son ' + gun + ' gün';
-    el.innerHTML = `<h3>${kart.b} <span class="kart-donem">${etiket}</span></h3><div class="rows">${satirlar}</div><p class="note">${kart.n}</p>`;
+    el.innerHTML = `<h3>${kart.b} <span class="kart-donem">${etiket}</span></h3><div class="rows">${satirlar}</div>${notlar.map((t) => `<p class="kart-uyari">${t}</p>`).join('')}<p class="note">${kart.n}</p>`;
   }
   function tazelikCiz(v, saat) {
     const s = v.sayilar || {};
@@ -297,7 +313,7 @@
       satir('Hesaplandı', esc(saat) || '—'),
       satir('Son Sentinel-2', tr(s.s2_son)),
       satir('Kullanılan görüntü', `${num(s.s2n, 0)} optik · ${num(s.s1n, 0)} radar`),
-      satir('Yağış (CHIRPS)', s.yagis_bas ? `${trk(s.yagis_bas)} – ${trk(s.yagis_son)}` : '—'),
+      satir(`Yağış (${esc(v.yagis_kaynak || 'CHIRPS')})`, s.yagis_bas ? `${trk(s.yagis_bas)} – ${trk(s.yagis_son)}` : '—'),
       satir('Tahmin (GFS)', s.gfs_calisma ? esc(s.gfs_calisma) + ' UTC' : '—'),
       satir('Alan', s.alan_km2 ? num(s.alan_km2, 0) + ' km²' : '—')
     ].join('');

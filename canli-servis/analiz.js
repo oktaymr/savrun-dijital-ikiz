@@ -35,13 +35,17 @@ function kur(ee, ayar = {}) {
   const hnd = merit.select('hnd');
   const As = merit.select('upa').multiply(1e6).divide(90);
   const wc = ee.ImageCollection('ESA/WorldCover/v200').first().select('Map');
+  // Yağış iki sürümden okunur. CHIRPS v2: tezdeki sabit katmanlar (R faktörü 2000–2024, P95 2010–2024); GEE uygulamasıyla aynı kalır.
+  // CHIRPS v3 (IMERG tabanlı günlük): son dönemin yağışı ve onun normali. v2'nin üretimi Aralık 2026'dan sonra durduğu için
+  // güncel pencere v2'den okunursa donup kalır. Anomalide dönem ve normal aynı sürümden gelir.
   const chirps = ee.ImageCollection('UCSB-CHG/CHIRPS/DAILY');
+  const yagisGunluk = ee.ImageCollection('UCSB-CHC/CHIRPS/V3/DAILY_SAT');
   const gsw = ee.Image('JRC/GSW1_4/GlobalSurfaceWater').select('occurrence');
   const TWI = As.divide(slopeRad.tan().max(0.001)).log().rename('TWI');
   const DY = ee.Image(1).subtract(hnd.divide(20).clamp(0, 1)).rename('DY');
   const CN = wc.remap([10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100], [70, 70, 79, 81, 92, 91, 80, 100, 90, 90, 70]).rename('CN');
   const P95 = chirps.filterDate('2010-01-01', '2024-12-31').map((i) => i.updateMask(i.gt(1))).reduce(ee.Reducer.percentile([95])).rename('P95');
-  // RUSLE (GEE v18.2 rusleParts ile aynı): R Renard & Freimund (1994), K Savrun'da Cebel vd. (2013) bölgesel / dışında EPIC (toprak-k.js),
+  // RUSLE (GEE v18.6 rusleParts ile aynı): R Renard & Freimund (1994), K Savrun'da Cebel vd. (2013) bölgesel / dışında EPIC (toprak-k.js),
   // LS Moore & Burch; C canlı NDVI'dan (P = 1)
   const Pann = chirps.filterDate('2000-01-01', '2025-01-01').sum().divide(25)       // 2000–2024 ortalama yıllık yağış (= aylık ortalamaların toplamı)
     .reproject({ crs: 'EPSG:4326', scale: 5566 });                                  // CHIRPS'in kendi çözünürlüğünde hesaplanır (karo başına ucuz)
@@ -51,7 +55,7 @@ function kur(ee, ayar = {}) {
   const RKLS = R.multiply(K).multiply(LS).updateMask(wc.neq(80)).rename('RKLS');     // kalıcı su yüzeyi hariç
   const cFactor = (ndvi) => ndvi.clamp(0, 0.85).expression('exp(-2.0 * (n / (1.0 - n)))', { n: ndvi.clamp(0, 0.85) });
   const toprakKaybi = (ndvi) => RKLS.multiply(cFactor(ndvi)).clip(geom).rename('A');
-  const lastC = ee.Date(chirps.limit(1, 'system:time_start', false).first().get('system:time_start'));
+  const lastC = ee.Date(yagisGunluk.limit(1, 'system:time_start', false).first().get('system:time_start'));
 
   function normParams(img, name, g) {
     const p = ee.Dictionary(img.reduceRegion({ reducer: ee.Reducer.percentile([2, 98]), geometry: g, scale: 1000, maxPixels: 1e10, bestEffort: true, tileScale: 4 }));
@@ -87,24 +91,24 @@ function kur(ee, ayar = {}) {
     const dwMod = (gunSay) => dwAll.filterDate(wEnd.advance(-gunSay, 'day'), wEnd).select('label').mode();
     const ortu = dwUse.select('label').mode().unmask(dwMod(120)).unmask(dwMod(365)).clip(geom).rename('ORTU');
     const fsi = fsiOf(ndvi).clip(geom);
-    // CHIRPS gecikmesi kadar iki pencere birlikte kaydırılır (güncel ve önceki dönem ayrı günleri kapsar; GEE v18.1 ile aynı)
+    // CHIRPS gecikmesi kadar iki pencere birlikte kaydırılır (güncel ve önceki dönem ayrı günleri kapsar; GEE v18.6 ile aynı kural)
     const rainLag = ee.Number(Date.now()).subtract(lastC.advance(1, 'day').millis()).max(0);
     const rEnd0 = ee.Date(wEnd.millis().subtract(rainLag)).advance(12, 'hour');
     const rEnd = ee.Date.fromYMD(rEnd0.get('year'), rEnd0.get('month'), rEnd0.get('day'));   // GEE v18.4: UTC gün başına yuvarlanır (CHIRPS günlükleri 00:00'da başlar)
     const rStart = rEnd.advance(-days, 'day');
-    const rWin = chirps.filterDate(rStart, rEnd);
+    const rWin = yagisGunluk.filterDate(rStart, rEnd);
     const rain = rWin.sum().clip(geom).rename('RAIN');
     // GEE v18.4: rWin yarı açık [rStart, rEnd) → son gün rEnd − 1; iklim de tam 'days' gün toplanır
     const sDoy = rStart.getRelative('day', 'year').add(1), eDoy = rEnd.advance(-1, 'day').getRelative('day', 'year').add(1);
     const thisYear = new Date().getFullYear();
-    const clim = chirps.filterDate(CLIM_START_YEAR + '-01-01', thisYear + '-01-01')
+    const clim = yagisGunluk.filterDate(CLIM_START_YEAR + '-01-01', thisYear + '-01-01')
       .filter(ee.Filter.calendarRange(sDoy, eDoy, 'day_of_year')).sum().divide(thisYear - CLIM_START_YEAR);
     const anom = rain.divide(clim.max(1)).subtract(1).multiply(100).clip(geom).rename('ANOM');
     const s1 = ee.ImageCollection('COPERNICUS/S1_GRD').filterBounds(geom).filterDate(wEnd.advance(-Math.max(days, 12), 'day'), wEnd)
       .filter(ee.Filter.eq('instrumentMode', 'IW')).filter(ee.Filter.listContains('transmitterReceiverPolarisation', 'VV')).select('VV');
     const vv = ee.Image(ee.Algorithms.If(s1.size().gt(0), s1.median(), ee.Image.constant(0).rename('VV'))).focalMedian(30, 'circle', 'meters');
     const flood = vv.lt(WATER_DB).and(gsw.unmask(0).lt(50)).and(hnd.lt(15)).and(slopePct.lt(10)).selfMask().clip(geom).rename('FLOOD');
-    return { ndvi, rgb, fsi, rain, anom, flood, ortu, dwn: dwUse.size(), maxD: rWin.max().clip(geom), s2n: s2use.size(), s1n: s1.size(), rStart, rEnd,
+    return { ndvi, rgb, fsi, rain, anom, flood, ortu, dwn: dwUse.size(), maxD: rWin.max().clip(geom), s2n: s2use.size(), s2donem: s2r.size(), s1n: s1.size(), rStart, rEnd,
              s2son: ee.Date(ee.Algorithms.If(s2use.size().gt(0), s2use.aggregate_max('system:time_start'), 0)) };
   }
 
@@ -143,7 +147,7 @@ function kur(ee, ayar = {}) {
     return ee.Number(ee.Algorithms.If(d.size().gt(0), d.values().get(0), 0)).divide(1e6);
   }
 
-  // Tüm canlı ürünleri üretir: { katmanlar: [ {id, ad, img, vis, ...} ], sayilar: ee.Dictionary }
+  // Tüm canlı ürünleri üretir: { katmanlar: [ {id, ad, img, vis, ...} ], sayilar: ee.Dictionary, ekSayilar: ee.Dictionary }
   function canli(gun) {
     const nowJs = new Date(), now = ee.Date(nowJs.getTime());
     const start = now.advance(-gun, 'day'), prevStart = start.advance(-gun, 'day');
@@ -183,7 +187,15 @@ function kur(ee, ayar = {}) {
       fsi_yuksek_km2: areaKm2(cur.fsi.gte(0.6), 300), baski: mean(ew.press, 1000),
       ortu: sinifSayim(cur.ortu, 100), ortu_once: sinifSayim(prev.ortu, 100), dwn: cur.dwn
     });
-    return { katmanlar, sayilar };
+    // Bulut etkisini gösteren ek sayılar; ayrı istenir ki hesaplanamazsa ana sayılar kaybolmasın.
+    // kapsam: dönemde en az bir kez bulutsuz görülen alan payı (0–1); *_fark: iki dönemde de görülen piksellerin ortalama farkı
+    const kapsam = (img) => mean(img.mask().unmask(0, false), 300);
+    const ekSayilar = ee.Dictionary({
+      kapsam: kapsam(cur.ndvi), kapsam_once: kapsam(prev.ndvi),
+      ndvi_fark: mean(dndvi, 300), erozyon_fark: mean(A.subtract(Aonce), 300),
+      s2_donem: cur.s2donem
+    });
+    return { katmanlar, sayilar, ekSayilar, yagisKaynak: 'CHIRPS v3' };
   }
 
   return { canli, geom };

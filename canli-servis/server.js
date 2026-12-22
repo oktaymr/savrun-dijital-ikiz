@@ -31,14 +31,15 @@ async function uret(gun) {
   if (DEMO) return demoVeri(gun);
   await hazir;
   if (eeDurum !== 'hazır') throw new Error('Earth Engine hazır değil: ' + (eeHata || eeDurum));
-  const { katmanlar, sayilar } = A.canli(gun);
-  const [k, s] = await Promise.allSettled([
+  const { katmanlar, sayilar, ekSayilar, yagisKaynak } = A.canli(gun);
+  const [k, s, ek] = await Promise.allSettled([
     Promise.all(katmanlar.map((x) => harita(x.img, x.vis).then((url) => ({ id: x.id, ad: x.ad, grup: x.grup, url, lejant: x.lejant, ust: !!x.ust })))),
-    hesapla(sayilar)
+    hesapla(sayilar),
+    hesapla(ekSayilar)                                      // bulut kapsamı ve ortak piksel farkları; hesaplanamazsa yalnızca bunlar eksik kalır
   ]);
   if (k.status === 'rejected') throw k.reason;
-  const d = s.status === 'fulfilled' ? s.value : null;
-  return { hesaplandi: new Date().toISOString(), gun, demo: false, katmanlar: k.value, sayilar: d, uyari: d ? seviye(d) : null,
+  const d = s.status === 'fulfilled' ? Object.assign({}, s.value, ek.status === 'fulfilled' ? ek.value : null) : null;
+  return { hesaplandi: new Date().toISOString(), gun, demo: false, yagis_kaynak: yagisKaynak, katmanlar: k.value, sayilar: d, uyari: d ? seviye(d) : null,
            sayi_hatasi: s.status === 'rejected' ? String(s.reason && s.reason.message || s.reason) : null };
 }
 
@@ -100,7 +101,7 @@ function demoVeri(gun) {
   const d = { ndvi: r(0.38, 0.46), ndvi_once: r(0.36, 0.44), fsi: r(0.48, 0.56), yagis: r(10, 90), yagis_once: r(10, 90), anomali: r(-40, 60), su_km2: r(0, 2),
               en_yuksek_gunluk: r(5, 40), p95: 32, f24: r(0, 15), f48: r(0, 30), f72: r(0, 45), nem: r(0.4, 0.8), nem_n: 3, s2n: 6, s1n: 4,
               s2_son: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), yagis_bas: new Date(Date.now() - (gun + 3) * 864e5).toISOString().slice(0, 10),
-              yagis_son: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), gfs_calisma: new Date().toISOString().slice(0, 13).replace('T', ' ') + ':00', alan_km2: 742 };
+              yagis_son: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), gfs_calisma: new Date().toISOString().slice(0, 13).replace('T', ' ') + ':00', alan_km2: 600.8 };
   const ad = { uydu: 'Uydu görüntüsü (Sentinel-2, gerçek renk)', ndvi: 'Bitki örtüsü (NDVI)', dndvi: 'Bitki örtüsü değişimi (önceki döneme göre)', yagis: 'Yağış toplamı (son ' + gun + ' gün)',
                anomali: 'Yağış anomalisi (normale göre)', su: 'Olası geçici su alanı (Sentinel-1 radar)', fsi: 'Taşkın duyarlılığı (FSI)', baski: 'Beklenen taşkın baskısı (72 saat)', tahmin: '72 saatlik yağış tahmini (GFS)' };
   return { hesaplandi: new Date().toISOString(), gun, demo: true, katmanlar: Object.keys(ad).map((id) => ({ id, ad: ad[id], grup: DEMO_GRUP[id], url: null, lejant: DEMO_LEJANT[id] || null })),

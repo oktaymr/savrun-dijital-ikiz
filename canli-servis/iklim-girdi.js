@@ -51,7 +51,7 @@ async function main() {
   // Arnoldus (1980): R = Σ 1,735 · 10^(1,5 · log10(p_i² / P) − 0,08188)  [MJ mm ha⁻¹ h⁻¹ yıl⁻¹]
   const us = P.max(0.01).pow(2).divide(Pa).log10().multiply(1.5).subtract(0.08188);
   const Rmfi = ee.Image.constant(10).pow(us).multiply(1.735).reduce(ee.Reducer.sum()).rename('R_mfi');
-  // Mevcut R (Renard ve Freimund 1994; v18.1 ile aynı)
+  // Mevcut R (Renard ve Freimund 1994; v18.6 ile aynı)
   const Rrf = Pa.expression('P <= 850 ? 0.0483 * pow(P, 1.61) : 587.8 - 1.219 * P + 0.004105 * P * P', { P: Pa }).rename('R_rf');
 
   // --- ERA5-Land: aylık ortalama 2 m sıcaklığı (°C), SRTM'ye göre −6,5 °C/km düzeltmesi
