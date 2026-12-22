@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Savrun Dijital İkiz</title>
 <meta name="description" content="Savrun Çayı Alt Havzası için Google Earth Engine destekli canlı izleme, doğa tabanlı çözüm senaryoları ve bütünleşik öncelik planı.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233e8e7e'/%3E%3Cpath d='M10 44c10-14 18 6 28-8s14-6 16-4' stroke='%23d9f2f7' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23073039'/%3E%3Cpath d='M44 6c4 12-10 16-9 27 1 9-15 12-17 25' stroke='%2354d3ea' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
-<link rel="stylesheet" href="assets/style.css?v=20261206e">
+<link rel="stylesheet" href="assets/style.css?v=20261222a">
 </head>
 <body>
 <header class="topbar" id="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="#ust"><span class="logo" aria-hidden="true"></span><span>Savrun Dijital İkiz</span></a>
-    <button class="menu-btn" aria-label="Menü" aria-expanded="false">☰</button>
+    <a class="brand" href="#ust"><svg class="logo" viewBox="0 0 24 32" aria-hidden="true"><path d="M17 2c3 8-7 9-6 16 1 5-6 6-7 12"/></svg><span>Savrun Dijital İkiz</span></a>
+    <button class="menu-btn" aria-label="Menü" aria-expanded="false">Menü</button>
     <nav class="nav">
       <a href="#canli">Canlı izleme</a><a href="#proje">Proje</a><a href="#yontem">Yöntem</a>
       <a href="#oncelik">NbS planı</a><a href="#senaryolar">Senaryolar</a><a href="#peyzaj">Peyzaj</a><a href="#veriler">Veriler</a>
@@ -27,41 +27,40 @@
 
 <main id="ust">
 <section class="hero" id="hero">
-  <div class="hero-bg" aria-hidden="true"></div>
-  <div class="wrap hero-in">
-    <div class="hero-card glass">
-      <div class="live-pill" id="livePill"><span class="dot"></span><span id="livePillTxt">Canlı veri bağlanıyor…</span></div>
-      <h1>Savrun Çayı’nı uydudan <span class="grad">canlı</span> izliyoruz</h1>
-      <p class="lead">Ceyhan Havzası’nda erozyon ve taşkın riskini Google Earth Engine ile her gün güncel uydu verisinden hesaplıyor; doğa tabanlı çözümlerin nerede ve hangi sırayla uygulanacağını gösteriyoruz.</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="#canli">Canlı haritayı aç</a>
-        <a class="btn btn-soft" href="#oncelik">Doğa tabanlı çözüm planı</a>
-        <a class="btn btn-soft" href="#tanitim">▶ Tanıtım videosu</a>
-      </div>
-    </div>
-    <div class="hero-stats" id="canliKpi" aria-live="polite"></div>
+  <div class="hero-resim">
+    <picture><source media="(max-width: 600px)" srcset="img/savrun_3b_dikey.webp"><source media="(max-width: 1440px) and (max-resolution: 1.4dppx)" srcset="img/savrun_3b_k.webp"><img src="img/savrun_3b.webp" alt="Savrun Çayı Alt Havzası’nın güneyden kuzeye bakan üç boyutlu uydu görünümü: önde Kadirli Ovası, arkada Toros yamaçları" width="2560" height="1440" fetchpriority="high"></picture>
+    <div aria-hidden="true"><svg class="iz iz-yatay" viewBox="0 0 2560 1440" preserveAspectRatio="xMidYMax slice"><path class="iz-yan" d="M747 1312L728 1310L715 1304L703 1307L700 1306L684 1306L671 1309L662 1313L643 1314L635 1317L626 1324L612 1336L611 1341L602 1344L593 1346L586 1348L573 1350L567 1351L565 1355L554 1359L552 1363L555 1368L549 1372L544 1372L539 1373L530 1378L523 1380L519 1382L513 1383L504 1389L498 1392L493 1392L489 1394L485 1396L475 1398L470 1402L468 1403M814 1230L804 1233L801 1237L797 1240L796 1244L802 1249L811 1252L808 1257L798 1260L792 1260L789 1262L799 1264L804 1265L802 1269L790 1276L784 1288L777 1296L773 1301L767 1306L752 1311M853 1270L846 1274L847 1279L832 1290L826 1298L818 1302L815 1299L816 1294L808 1295L802 1298L814 1309L791 1309L784 1314L783 1320L761 1321L757 1323L766 1324L754 1326L743 1323L741 1320L734 1321L737 1317L743 1316L746 1312M1574 1046L1569 1046L1564 1044L1560 1045M1783 1001L1782 1005L1777 1006L1776 1010L1780 1012L1780 1014M1579 1046L1574 1046M1633 1044L1630 1041L1626 1042L1623 1042L1618 1040L1615 1041L1607 1039L1600 1041L1596 1040L1590 1041L1586 1042L1582 1045L1579 1046M1634 1044L1633 1044M1633 736L1632 737M1616 746L1612 747L1608 749M1384 696L1382 699L1378 701L1381 704M1750 813L1747 814L1742 813L1739 815L1734 813L1731 815L1730 814M1717 814L1712 815M1709 815L1704 814L1698 812L1693 811L1688 808L1689 804L1682 804M1646 802L1642 801L1638 802L1639 807M1637 808L1631 810L1627 812L1623 814L1621 815M1645 724L1642 726L1640 729M1546 517L1550 520L1554 520L1557 521M1479 540L1480 539M1780 1014L1775 1014L1771 1014L1767 1012L1760 1014L1753 1013L1747 1017L1743 1018L1739 1019L1736 1019L1731 1019L1728 1019L1726 1022L1725 1026L1720 1027L1718 1029L1712 1028L1708 1029L1704 1030L1700 1033L1697 1036L1694 1038L1688 1039L1680 1040L1674 1039L1670 1038L1665 1037L1659 1038L1652 1039L1649 1041L1645 1042L1639 1043L1635 1044L1634 1044M1360 993L1363 996M1318 1005L1327 1002L1325 998L1324 995L1329 992L1333 988L1336 985L1337 984M1394 987L1391 989L1377 998L1372 1000L1368 1001L1366 1004L1365 1008L1362 1009L1361 1010M1490 1092L1500 1094L1510 1093L1514 1093L1519 1092L1523 1090L1537 1092L1543 1093L1547 1095L1551 1097L1551 1104M1537 1028L1540 1025L1544 1022L1549 1019L1552 1016L1565 1013L1573 1010L1577 1007L1581 1005L1588 1001L1592 1000L1601 996L1606 995L1611 993L1615 991L1616 991M1485 976L1488 975L1492 978L1502 976L1507 976L1509 973L1515 972L1522 972L1528 969L1532 969L1528 967L1532 966L1537 967L1543 966L1546 966L1552 964L1550 960L1554 958L1560 956L1565 955L1570 955L1574 954L1578 953L1582 954L1585 952L1588 951L1595 950L1602 950L1606 950L1608 947L1613 946L1620 945L1624 943L1627 942L1630 939L1634 938L1637 940L1641 942L1645 943L1649 944L1653 939L1651 935L1655 934L1654 930L1659 930L1662 930L1659 928L1661 924L1667 922L1668 918L1664 918L1663 918M1551 1105L1555 1108L1557 1112L1561 1117L1565 1119L1570 1121L1575 1121L1579 1120L1583 1121L1587 1121L1592 1120L1606 1120L1610 1122L1616 1123L1620 1123L1626 1125L1632 1125L1638 1127L1640 1130L1643 1134L1647 1136L1654 1139L1658 1139L1664 1138L1671 1137L1680 1135L1683 1132L1692 1131L1697 1130L1703 1129L1707 1129L1712 1129L1719 1130L1725 1130L1739 1130L1743 1128L1753 1127L1761 1127L1766 1127L1778 1123L1782 1122L1786 1122L1792 1124L1795 1121L1799 1118L1804 1118L1811 1120L1818 1120L1822 1119L1825 1116L1829 1116L1833 1113L1838 1112L1844 1110L1849 1110L1852 1108L1854 1106M1551 1104L1551 1105M748 1312L752 1311M746 1312L747 1312M747 1312L748 1312M752 1311L748 1312M748 1312L747 1312M1470 977L1484 976M1484 976L1485 976M1664 917L1668 916L1671 914L1676 911L1679 910L1684 909L1687 908L1689 904L1684 903L1684 900L1681 898L1685 896L1683 893L1687 891L1684 890L1684 886L1688 884L1692 883L1696 882L1700 881L1704 881L1708 880L1709 876L1714 876L1716 873L1714 870M1663 918L1664 917M1361 1010L1357 1012L1358 1014M1361 1010L1361 1010M1354 988L1356 990M1356 990L1356 990M1356 990L1357 991M1357 991L1358 992M1358 992L1360 993M1360 993L1360 993M1363 996L1365 999M1363 996L1363 996M1582 456L1577 462L1571 470L1568 473L1567 477L1564 480L1564 484L1562 487L1565 491L1569 492L1573 495L1576 496L1579 499L1578 502L1580 505L1583 506M1544 484L1548 490L1555 496M1566 502L1569 504M1573 505L1576 507L1581 509L1585 510M1536 468L1541 473L1544 476L1553 489L1556 493L1560 496L1564 497M1571 501L1577 502L1579 503M1550 482L1555 486L1561 491L1565 494L1568 496L1572 499L1576 501L1577 501M1652 718L1648 720L1645 724M1645 724L1645 724M1608 749L1605 752L1605 753M1608 749L1608 749M1411 714L1414 715L1417 720L1420 721L1426 723L1431 723L1436 727L1432 728L1433 736L1435 739L1440 744L1435 746L1439 748L1438 751L1442 754L1440 757L1437 761L1440 763L1437 764L1433 765L1429 765L1425 769L1420 770L1414 772L1410 775L1402 777L1398 777L1402 778L1407 778L1412 781L1416 783L1421 782L1424 787L1428 787L1433 790M1432 791L1427 792L1423 796L1419 798L1416 801L1424 802L1429 804L1436 804L1440 807L1444 806L1448 807L1442 808L1442 812L1443 818L1446 823L1451 825L1460 826L1457 828L1452 830L1457 830L1462 830L1457 833L1461 834L1467 834L1471 833L1467 839L1466 842L1462 843L1464 847L1469 848L1475 848L1468 850L1468 851M1475 852L1479 852L1487 850L1491 850L1489 854L1484 856L1486 860L1490 861L1495 861L1503 860L1507 858L1513 860L1508 864L1516 866L1513 868L1508 869L1503 869L1498 869L1501 872L1498 875L1493 875L1490 875L1487 880L1493 883L1499 885L1506 886L1514 887L1518 888L1519 892L1521 896L1527 897L1530 897L1535 897L1539 899L1545 901L1550 900L1554 902L1551 906L1554 909L1549 909L1554 911L1564 913L1566 913M1339 984L1342 979L1347 976L1347 975M1337 984L1339 984M1564 920L1558 921L1553 923L1545 922L1542 925L1541 929M1557 922L1555 922M1541 929L1542 925L1545 923L1551 923L1555 922L1559 920L1560 920M1535 931L1539 930L1541 929M1540 930L1537 931M1537 931L1535 931M1541 929L1537 931L1535 931M1541 929L1541 929M1522 933L1528 931L1532 931L1532 931M1532 931L1528 932M1528 931L1523 933M1534 931L1528 931L1522 933M1535 931L1534 931M1522 933L1520 934M1500 938L1504 937L1507 937L1511 937L1516 935L1520 934M1518 934L1518 935M1513 936L1512 936M1511 936L1511 937M1507 937L1506 937M1501 937L1500 937M1486 942L1491 942L1494 941L1498 939L1500 938M1478 948L1480 945L1484 945L1481 943L1485 942M712 1245L701 1251L694 1255L678 1257L621 1277M620 1277L602 1284M593 1296L584 1316M621 1277L620 1277M1362 704L1367 705"/><path class="iz-ana" d="M1583 514L1583 515M1574 518L1574 518M1566 913L1563 919L1564 923L1562 927L1558 928L1553 929L1545 930L1540 936L1527 939L1522 940L1516 942L1512 945L1508 947L1500 950L1493 956L1490 960L1486 964L1474 972L1470 975L1468 979L1474 984L1479 986L1483 987L1487 991L1482 996L1478 998L1473 1000L1470 1004L1474 1010L1485 1013L1493 1016L1499 1019L1506 1021L1512 1022L1518 1022L1522 1022L1530 1024L1535 1026L1540 1029L1557 1040L1560 1044L1555 1049L1551 1051L1537 1055L1533 1057L1528 1069L1518 1076L1516 1080L1515 1083L1512 1087L1507 1088L1499 1090L1495 1091L1487 1093L1479 1093L1474 1094L1470 1095L1459 1103L1454 1105L1446 1108L1441 1111L1438 1114L1437 1118L1438 1124L1434 1127L1426 1130L1424 1133L1422 1136L1422 1142L1419 1147L1413 1150L1408 1154L1395 1160L1381 1168L1363 1178L1355 1181L1354 1182M1598 776L1604 778L1609 778L1602 781L1598 782L1602 785L1607 788L1612 789L1614 790M1611 793L1606 793L1601 792L1597 794L1593 795M1605 799L1609 800L1613 800L1618 805L1611 807L1605 808L1601 808M1606 810L1614 814L1620 814L1620 820L1614 820L1610 820L1612 823L1606 824L1610 830L1613 833L1617 835L1623 835L1627 834L1632 834L1635 836L1639 837L1635 839L1629 840L1625 839L1621 840L1617 846L1615 852L1620 856L1625 861L1628 863L1625 865L1618 866L1614 868L1612 872L1609 873L1600 875L1596 876L1592 879L1587 880L1581 882L1582 889L1586 892L1592 894L1597 896L1601 899L1594 900L1587 901L1581 901L1577 903L1566 913M1531 554L1536 552L1541 554L1539 558L1539 561L1544 562L1544 563M1548 569L1552 571M1550 574L1548 575M1553 579L1559 585L1558 589L1558 589M1574 601L1578 602L1582 602L1584 607L1587 610L1590 613L1588 616L1592 619L1588 620L1592 623M1594 626L1597 626M1593 632L1589 635L1589 639L1585 638L1586 642L1582 645L1581 647M1578 652L1573 654L1572 657L1567 660L1568 664L1572 666L1568 670L1568 673M1546 532L1543 534L1544 535M1534 547L1529 549L1525 551L1529 554L1531 554M1354 1182L1350 1183L1340 1184L1327 1187L1318 1189L1312 1192L1303 1194L1295 1198L1292 1203L1292 1207L1288 1210L1282 1212L1277 1213L1267 1217L1245 1224L1230 1233L1226 1235L1220 1238L1208 1240L1188 1242L1174 1243L1169 1244L1165 1247L1161 1251L1158 1257L1154 1259L1150 1261L1143 1261L1130 1263L1122 1265L1117 1265L1109 1263L1104 1262L1099 1262L1091 1262L1074 1266L1068 1268L1063 1268L1055 1271L1048 1275L1044 1279L1039 1290L1040 1299L1039 1301M1568 673L1569 678L1563 681L1563 686L1561 690L1561 694L1560 698L1559 702L1559 703M1566 702L1571 704L1571 708L1566 713L1563 713L1558 714L1560 717L1556 719L1559 722L1560 725L1561 730L1560 733M1580 735L1582 737M1583 739L1587 739L1590 741L1589 742M1593 744L1598 744L1600 748L1592 748M1604 752L1607 756L1596 757L1599 760L1604 761L1607 764L1611 764L1616 764L1610 769L1605 771L1601 773L1598 776M1666 461L1663 464L1660 466L1656 467L1660 469L1663 470L1664 470M1665 471L1666 471"/><g class="iz-yer"><path d="M1575.9 1033.3L2075.9 1183.3"/><circle cx="1575.9" cy="1033.3" r="7"/><text x="2085.9" y="1192.3">Kadirli</text></g><text class="iz-su" x="2395" y="905" text-anchor="middle"><tspan x="2420">Aslantaş</tspan><tspan x="2430" dy="36">Baraj Gölü</tspan></text><text class="iz-dag" x="2160" y="352">Toros Dağları</text></svg><svg class="iz iz-dikey" viewBox="0 0 1080 1500" preserveAspectRatio="xMidYMax slice"><path class="iz-yan" d="M182 1154L170 1153L162 1148L155 1151L143 1150L135 1152L130 1155L118 1155L114 1158L109 1163L102 1171L102 1175L96 1177L92 1178L87 1180L80 1181L76 1182L69 1187L71 1191L68 1196L62 1197L57 1200L53 1201L47 1203L43 1208L40 1210L34 1211L27 1213L24 1217L23 1217M217 1094L211 1097L207 1102L211 1108L217 1111L216 1114L210 1117L206 1117L204 1120L210 1120L213 1123L206 1128L203 1136L200 1142L198 1146L194 1150L185 1154M244 1124L241 1127L241 1130L233 1138L230 1144L226 1147L223 1141L219 1142L215 1144L223 1152L209 1152L205 1156L205 1160L192 1161L195 1163L188 1164L181 1162L175 1160L180 1157L182 1154M714 947L709 946L705 946M860 909L858 913L854 914L856 918L856 921M717 947L714 947M754 945L749 944L746 942L742 943L737 941L732 943L725 943L721 945L717 947M754 945L754 945M789 659L784 662L783 664M789 659L788 659M778 665L774 667L771 668L770 669M603 620L600 624L601 628L598 632M868 734L865 737L862 738L858 737L854 739L851 737L845 739L841 737L837 738L832 736L827 735L824 733L821 730L822 726L817 726L814 726L810 725M807 724L804 723M793 723L789 722L785 723L786 727L780 730L776 732L772 734L772 735M799 647L796 650L794 654L792 657L789 659M743 425L747 425L750 428L754 429L757 430L761 430M688 453L686 457M691 460L695 461L699 462M723 469L727 468M856 921L850 920L847 920L843 920L838 920L833 923L829 925L825 924L822 925L818 924L817 928L814 931L810 933L806 933L801 934L800 938L796 939L791 941L785 942L782 942L776 939L771 940L767 941L762 944L758 945L754 945M572 902L574 905M543 912L549 909L548 903L551 901L554 897L557 894M596 896L593 898L584 906L580 907L577 910L576 913L573 916L572 917M654 985L660 986L667 986L673 985L685 985L689 986L694 989L693 995M691 931L695 928L698 925L702 921L711 919L716 916L720 914L722 911L727 909L732 907L737 904L742 903L745 901L748 900M659 886L663 886L671 887L675 887L678 883L683 884L686 881L691 881L694 878L698 878L702 878L707 876L708 871L712 869L716 868L720 868L724 867L727 866L731 866L735 864L739 865L742 864L746 862L750 860L756 859L759 856L763 854L767 854L770 856L774 857L779 854L781 850L780 846L786 846L784 842L787 840L790 839L791 835L789 835M693 996L696 1000L698 1006L702 1008L706 1008L710 1008L714 1008L718 1008L728 1008L732 1010L736 1010L740 1012L744 1012L748 1013L750 1019L753 1021L756 1023L762 1023L768 1022L774 1020L776 1017L782 1017L786 1016L790 1016L794 1015L797 1016L804 1016L813 1016L817 1014L822 1014L828 1014L839 1010L843 1009L846 1010L850 1009L853 1007L857 1008L861 1009L866 1008L870 1007L873 1005L876 1003L880 1001L887 1000L890 999L891 997M693 995L693 996M183 1154L185 1154M182 1154L182 1154M182 1154L183 1154M185 1154L183 1154M183 1154L182 1154M649 888L659 886M659 886L659 886M789 834L792 832L798 829L803 828L806 826L805 822L807 818L804 817L806 814L808 811L805 810L807 807L810 804L814 804L818 801L821 802L825 800L826 797L830 796L830 792L830 791M789 835L789 834M572 917L569 919L570 920M572 917L572 917M568 898L570 900M570 900L570 900M570 900L570 900M570 900L571 900M571 900L572 902M572 902L572 902M574 905L575 907M574 905L574 905M778 361L773 366L769 373L766 376L765 380L762 383L762 387L760 390L762 393L766 396L770 398L774 400L772 404L773 407L780 410L783 412M745 391L747 396L754 400L757 403M758 405L762 407L766 409L770 411L774 413L779 414L779 415M739 376L742 381L746 385L753 393L755 397L758 400L762 402L767 404L772 405L773 405M750 388L754 390L759 395L762 397L766 400L770 403L772 404M807 638L804 642L801 645L800 646M800 646L799 647M770 669L768 672M770 669L770 669M598 632L602 634M614 638L619 638L623 639L626 642L630 646L634 648L637 648L641 651L639 655L638 660L640 663L643 667L640 670L645 670L643 674L644 677L642 680L640 684L642 687L637 688L633 689L630 692L627 693L622 696L619 698L613 700L617 701L620 704L623 706L627 705L629 710L633 713L629 715L628 719L624 721L622 723L628 725L631 727L637 727L642 729L646 729L641 730L640 734L640 741L643 745L646 748L652 748L647 752L651 752L655 752L650 755L657 756L662 755L656 760L653 764L654 768L658 769L662 769L657 772L662 772L666 771L670 771L674 771L673 774L667 776L669 781L673 781L678 781L681 780L685 778L688 780L685 784L690 786L686 789L682 789L679 789L675 789L678 792L675 794L671 794L668 799L672 802L676 804L681 805L686 806L690 806L691 811L695 815L699 814L703 817L707 818L711 818L714 819L712 823L710 826L713 827L720 829L721 830M558 894L561 889L564 887L564 886M557 894L558 894M719 836L715 836L711 838L706 838L703 841L702 844M714 838L713 838M702 844L703 840L706 838L710 838L714 838L718 836L717 836M698 846L702 844M701 846L700 846M699 846L698 846M702 844L698 846M702 844L702 844M689 848L693 846L697 846L696 846M696 846L693 847M693 846L689 848M697 846L693 846L689 848M698 846L697 846M689 848L687 849M673 852L676 852L680 851L684 850L687 849M686 849L685 850M682 850L681 850M681 851L680 851M678 851L677 851M674 852L673 852M662 856L666 857L670 855L673 853M657 862L658 859L662 856M154 1106L148 1110L144 1113L134 1115L100 1129M100 1130L89 1135M85 1143L82 1157M100 1129L100 1130M586 629L590 630L594 631L598 632"/><path class="iz-ana" d="M824 399L821 402L821 402M808 408L807 409M775 419L775 420M775 422L772 423L767 423L764 426L762 430L761 430M721 830L719 835L719 839L717 842L711 844L705 845L701 851L692 854L688 854L684 856L681 858L678 861L671 864L667 868L664 872L660 876L652 884L649 886L648 890L651 894L654 895L659 898L659 902L656 905L650 908L647 911L649 916L657 919L661 921L666 924L670 926L674 926L678 926L686 928L690 930L692 933L703 942L705 946L701 950L688 954L684 958L681 966L674 972L672 975L669 981L660 983L656 985L652 986L647 986L643 986L633 994L630 996L624 998L620 1001L619 1004L618 1008L616 1012L613 1014L610 1016L606 1020L606 1026L604 1029L600 1032L596 1035L588 1040L578 1046L566 1053L561 1056L560 1057M760 696L764 698L768 698L762 701L762 705L765 708L769 709L767 713L760 712L756 715L762 719L768 720L770 725L765 727L761 728L757 729L761 730L767 734L771 735L770 740L766 740L763 741L760 744L762 750L764 753L771 755L776 754L780 755L777 759L773 759L769 760L765 766L763 771L766 775L769 780L769 784L764 785L761 787L759 791L749 794L744 796L740 799L735 800L735 807L738 810L741 812L745 813L745 817L740 818L734 818L730 820L721 830M728 468L732 467L736 470L734 473L733 477L737 478L736 482L736 483M738 484L741 487L744 489M743 490L740 492L740 496M743 497L747 503L746 507L747 511M751 513L755 519L759 517L764 520L765 524L767 527L770 530L768 533L771 536L767 538L770 541L772 544L776 547L775 548M772 549L769 553L765 554L766 557L762 558L763 562L760 564L758 569L754 572L751 576L748 578L748 582L751 585L748 589L747 592M761 430L760 432M744 441L741 443L746 446L751 448L754 451L753 454M731 460L727 462L724 464L726 468L728 468M560 1057L552 1058L543 1061L537 1062L533 1064L527 1066L522 1069L520 1072L518 1078L513 1079L504 1083L490 1089L481 1095L474 1099L466 1100L454 1102L445 1103L442 1104L437 1109L435 1113L430 1116L426 1116L418 1118L412 1119L404 1118L398 1117L393 1117L383 1120L379 1121L371 1124L366 1127L364 1130L361 1137L362 1144L362 1145M747 592L748 596L743 600L743 604L741 607L740 612L739 615L738 619L743 620L747 622L747 626L743 630L739 631L738 636L734 637L736 640L737 644L737 648L736 652L739 654L744 654L750 654L753 658L758 660L760 663L764 663L764 667L758 668L760 671L767 672L768 675L761 676L766 681L769 684L775 684L769 689L765 691L762 693L760 696M852 351L849 354L847 357L843 358L846 361L850 363L850 366L847 368L850 371L852 373M857 377L858 378"/><g class="iz-yer"><path d="M716.2 936.4L866.2 1126.4"/><circle cx="716.2" cy="936.4" r="7"/><text x="876.2" y="1135.4">Kadirli</text></g></svg></div>
   </div>
-  <a class="scroll-hint" href="#canli" aria-label="Aşağı kaydır">↓</a>
+  <div class="wrap hero-in">
+    <h1>Savrun Çayı’nı uydudan canlı izliyoruz</h1>
+    <p class="lead">Ceyhan Havzası’nda erozyon ve taşkın riskini Google Earth Engine ile her gün güncel uydu verisinden hesaplıyor; doğa tabanlı çözümlerin nerede ve hangi sırayla uygulanacağını gösteriyoruz.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#canli">Canlı haritayı aç</a>
+      <a class="btn btn-cizgi" href="#oncelik">Doğa tabanlı çözüm planı</a>
+      <a class="btn btn-yazi" href="#tanitim">Tanıtım videosu</a>
+    </div>
+  </div>
+  <p class="hero-not">Sentinel-2 görüntüsü (Haziran 2026) ve Copernicus GLO-30 yükseltisi; düşey ölçek 2 kat abartılı.</p>
 </section>
+<div class="serit"><div class="wrap">
+  <div class="live-pill" id="livePill"><span class="dot"></span><span id="livePillTxt">Canlı veri bağlanıyor…</span></div>
+  <div class="hero-stats" id="canliKpi" aria-live="polite"></div>
+</div></div>
 
 <section id="canli" class="band">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Canlı izleme</p>
-        <h2>Alt havzanın bugünkü durumu</h2>
-        <p class="section-lead">Haritalar Google Earth Engine’de “son N gün” penceresiyle yeniden hesaplanır: bitki örtüsü, toprak kaybı (erozyon), yağış, radarla görülen geçici su alanları ve 72 saatlik yağış tahminine dayalı taşkın baskısı.</p>
-      </div>
-      <div class="sec-tools">
-        <label class="pill-select">Dönem
-          <select id="canliGun"><option value="15">Son 15 gün</option><option value="30" selected>Son 30 gün</option><option value="60">Son 60 gün</option></select>
-        </label>
-        <button class="btn btn-soft btn-small" id="canliYenile">↻ Yenile</button>
-      </div>
-    </div>
+    <header class="bas"><h2>Alt havzanın bugünkü durumu</h2><p class="section-lead">Haritalar Google Earth Engine’de “son N gün” penceresiyle yeniden hesaplanır: bitki örtüsü, toprak kaybı (erozyon), yağış, radarla görülen geçici su alanları ve 72 saatlik yağış tahminine dayalı taşkın baskısı.</p></header>
     <div class="live-layout">
+      <div class="live-sec">
+        <div class="sec-tools">
+          <label class="pill-select">Dönem
+            <select id="canliGun"><option value="15">Son 15 gün</option><option value="30" selected>Son 30 gün</option><option value="60">Son 60 gün</option></select>
+          </label>
+          <button class="btn btn-small" id="canliYenile">Yenile</button>
+        </div>
+        <div class="layer-pills" id="canliKatmanlar" role="group" aria-label="Harita katmanı"></div>
+      </div>
       <div class="map-card">
-        <div class="layer-pills" id="canliKatmanlar"></div>
         <div id="canliMap" class="map" role="region" aria-label="Canlı harita"></div>
         <div class="map-foot">
           <div id="canliLejant" class="legend-bar"></div>
@@ -71,18 +70,18 @@
       <aside class="live-side">
         <div class="card warn-card" id="uyariKart"><p class="muted">Erken uyarı hesaplanıyor…</p></div>
         <div class="card warn-card" id="katmanKart" aria-live="polite"><p class="muted">Katman bilgisi hesaplanıyor…</p></div>
-        <div class="card"><h3>Veri tazeliği</h3><ul class="fresh" id="tazelik"><li class="muted">Bekleniyor…</li></ul></div>
       </aside>
     </div>
+    <div class="taze"><h3>Veri tazeliği</h3><ul class="fresh" id="tazelik"><li class="muted">Bekleniyor…</li></ul></div>
     <div id="canliDurum" class="status-note"></div>
   </div>
 </section>
 
-<section id="proje" class="band band-mint">
+<section id="proje" class="band">
   <div class="wrap">
-    <p class="eyebrow">Proje</p>
-    <h2>Sorunu kaynağında çözmek</h2>
-    <p class="section-lead">Kırsal havzalarda toprak kaybı ve ani taşkınlar aynı sürecin iki yüzüdür. Çalışma, doğa tabanlı çözümlerin etkisini uydu verisiyle sınar ve sınırlı kaynağın en çok fayda sağlayacağı yerleri sıralar.</p>
+    <header class="bas"><h2>Sorunu kaynağında çözmek</h2><p class="section-lead">Kırsal havzalarda toprak kaybı ve ani taşkınlar aynı sürecin iki yüzüdür. Çalışma, doğa tabanlı çözümlerin etkisini uydu verisiyle sınar ve sınırlı kaynağın en çok fayda sağlayacağı yerleri sıralar.</p></header>
+    <div class="kpis" id="kpis" aria-label="Tez bulgularından öne çıkanlar"></div>
+    <div class="video-yan">
     <figure class="fig video-fig" id="tanitim">
       <video controls playsinline preload="none" poster="img/tanitim_poster.jpg" width="1920" height="1080" aria-describedby="tanitimYazi">
         <source src="video/savrun_tanitim.mp4?v=4" type="video/mp4">
@@ -90,22 +89,20 @@
       </video>
       <figcaption id="tanitimYazi">Tanıtım videosu (1 dk 48 sn, müzikli): çalışma alanı, yöntem, toprak kaybı, dört doğa tabanlı çözüm, senaryo sonuçları, fazlı plan, akarsuya ulaşan sediment, peyzaj ve canlı izleme. Sonuçlar model tabanlıdır; saha verisiyle doğrulanmamıştır. <span class="kredi">Müzik bu video için özgün olarak sentezlenmiştir.</span></figcaption>
     </figure>
-    <div class="cards3">
-      <article class="card feat">
-        <div class="icon i-sky"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 3-4 6 6" /><circle cx="17" cy="6" r="2" /></svg></div>
+    <div class="parcalar">
+      <article class="feat">
         <h3>Makro tarama</h3>
         <p>Ceyhan Havzası’nın 74 alt havzasında erozyon, taşkın duyarlılığı ve maruziyetli risk hesaplanır; sıralama, pilot alanda sınanan kurgunun aktarılacağı alt havzaları gösterir.</p>
       </article>
-      <article class="card feat">
-        <div class="icon i-mint"><svg viewBox="0 0 24 24"><path d="M12 21c-5-3-8-7-8-11a8 8 0 0116 0c0 4-3 8-8 11z" /><path d="M12 7v8M9 12h6" /></svg></div>
+      <article class="feat">
         <h3>Dijital ikiz senaryoları</h3>
         <p>Riparyan restorasyon, yamaçta gençleştirme, agroforestry ve sulak alan önce tek tek (S1–S4), sonra birlikte (S5) simüle edilir.</p>
       </article>
-      <article class="card feat">
-        <div class="icon i-peach"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9M11 16V5M16 16v-4M20 16v-7" /></svg></div>
+      <article class="feat">
         <h3>Fazlı uygulama planı</h3>
         <p>Her müdahale kendi ölçütleriyle sıralanır ve beş faza ayrılır; her faz dört türün en öncelikli dilimini birlikte içerir.</p>
       </article>
+    </div>
     </div>
     <h3 class="sub" id="neden-savrun">Neden Savrun?</h3>
     <div class="split">
@@ -124,18 +121,15 @@
     </div>
     <h3 class="sub" id="havza-karakteri">Havzanın biçimi ve iklimi</h3>
     <p class="section-lead">Havzanın biçimi, suyun ne kadar sürede toplandığını; iklimi ise toprağın hangi aylarda en korunmasız kaldığını belirler. Morfometriyi SRTM 30 m yükseltisinden, yağışı CHIRPS’ten, sıcaklığı ERA5-Land’den (2000–2024, yükseltiye göre düzeltilmiş) hesapladık.</p>
-    <div class="grid2">
+    <div class="grid2 ust-uste">
       <div class="card"><h3>Morfometrik parametreler</h3><div class="table-wrap"><table id="morfTablo"></table></div><p class="note" id="morfNot"></p></div>
       <div class="card"><div class="panel-head"><h3>Ombrotermik diyagram</h3><select id="ombroKusak" class="mini-select" aria-label="Yükselti kuşağı"></select></div><div id="chartOmbro" class="chart"></div><p class="note" id="ombroNot"></p></div>
     </div>
-    <h3 class="sub">Tez bulgularından öne çıkanlar</h3>
-    <div class="kpis" id="kpis"></div>
   </div>
 </section>
 
-<section id="yontem" class="band">
+<section id="yontem" class="band acik-su">
   <div class="wrap">
-    <p class="eyebrow">Yöntem</p>
     <h2>Nasıl çalışıyor?</h2>
     <div class="tabs" role="tablist">
       <button class="tab is-on" data-tab="t1" role="tab">İş akışı</button>
@@ -144,7 +138,11 @@
       <button class="tab" data-tab="t4" role="tab">Uygulama mimarisi</button>
       <button class="tab" data-tab="t5" role="tab">Dijital ikiz düzeyi</button>
     </div>
-    <div class="tabpane is-on" id="t1"><figure class="fig"><img src="img/is_akisi.png" alt="Kademeli karar destek iş akışı" loading="lazy"><figcaption>Makro ölçekte alt havza taraması; mikro ölçekte uygulanabilir alan, NbS ön eleme, öncelik planı ve senaryolar.</figcaption></figure></div>
+    <div class="tabpane is-on" id="t1"><div class="akis">
+        <section><h3>Aşama 1: Makro ölçek <span>tüm Ceyhan Havzası</span></h3><ol><li><b>1</b><h4>Bulut veri entegrasyonu</h4><p>SRTM, MERIT Hydro, CHIRPS, OpenLandMap, Sentinel-1/2, WorldCover, WorldPop</p></li><li><b>2</b><h4>Makro risk modelleri</h4><p>RUSLE (A) ve taşkın duyarlılık indeksi (FSI)</p></li><li><b>3</b><h4>Alt havza taraması</h4><p>CRI, vadi tabanı FSI ve maruziyetli risk (MRİ) → odak alan seçimi</p></li></ol></section>
+        <section><h3>Aşama 2: Mikro ölçek <span>Savrun Çayı Alt Havzası</span></h3><ol><li><b>4</b><h4>Uygulanabilir alan ve koridor</h4><p>Yerleşim/su dışlanır; vadi tabanını izleyen riparyan koruma koridoru</p></li><li><b>5</b><h4>Bütünleşik NbS öncelik planı</h4><p>4 tür, tür-özgü ölçütler, sıra no ve Faz 1–5 (kararlılık sınaması)</p></li><li><b>6</b><h4>“What-If” NbS senaryoları</h4><p>S1 riparyan, S2 yamaç, S3 agroforestry, S4 sulak alan, S5 bütünleşik (fazlara göre)</p></li><li><b>7</b><h4>Çıktı göstergeleri</h4><p>Göreli toprak kaybı, FSI, uygulanan alan → fazlı peyzaj planlama önerisi</p></li></ol></section>
+        <p><b>İzleme ve güncelleme:</b> NDVI, arazi örtüsü, SAR taşkın izleri, Faz 1 saha doğrulaması, MGM / DSİ gözlemleri ve paydaş katılımıyla ağırlıkların güncellenmesi (gelecek aşama).</p>
+      </div></div>
     <div class="tabpane" id="t2">
       <div class="split">
         <figure class="fig"><img src="img/nbs_oncelik_akis.png" alt="Bütünleşik NbS öncelik sıralaması iş akışı" loading="lazy"></figure>
@@ -162,23 +160,21 @@
       </div>
     </div>
     <div class="tabpane" id="t3"><figure class="fig"><img src="img/enkesit.png" alt="Senaryo zonları kavramsal enkesit" loading="lazy"><figcaption>S1–S5 senaryolarının uygulandığı peyzaj zonları (şematik).</figcaption></figure></div>
-    <div class="tabpane" id="t4"><figure class="fig"><img src="img/mimari.png" alt="Uygulama mimarisi" loading="lazy"><figcaption>Veri → hesaplama (GEE sunucusu) → arayüz → çıktılar.</figcaption></figure></div>
+    <div class="tabpane" id="t4"><div class="mimari"><section><h3>Veri <span>GEE kataloğu</span></h3><ul><li>Sentinel-2 / -1</li><li>CHIRPS yağış</li><li>NOAA GFS tahmin</li><li>SMAP toprak nemi</li><li>MODIS (NDVI, yanık)</li><li>ESA WorldCover</li><li>MERIT Hydro, SRTM</li><li>OpenLandMap toprak</li><li>WorldPop nüfus</li><li>AlphaEarth gömü</li><li>Akarsu ağı (kullanıcı)</li></ul></section><section><h3>Hesaplama <span>GEE sunucusu</span></h3><ul><li>NDVI → C faktörü</li><li>FSI, RUSLE-türü A</li><li>Uygulanabilir alan</li><li>Riparyan koridor</li><li>NbS ön eleme (4 tür)</li><li>NbS öncelik planı (sıra no, Faz 1–5)</li><li>Senaryolar S0–S5</li><li>Hazırlık göstergesi</li><li>Etkilenen nüfus, eğilim</li><li>Belirsizlik bandı</li></ul></section><section><h3>Arayüz <span>GEE App</span></h3><ul><li>Genel bakış</li><li>Karşılaştırma</li><li>Makro tarama</li><li>Doğa temelli çözümler</li><li>Animasyon</li><li>Tablo ve grafikler</li><li>Erken uyarı</li><li>Maruziyet</li><li>Eğilim ve değişim</li><li>Öncelik, belirsizlik</li><li>Dışa aktar, Rapor</li></ul></section><section><h3>Çıktılar</h3><ul><li>Çift ekran harita</li><li>KPI ve yorum</li><li>Tablo, grafik</li><li>Öncelik / faz haritası</li><li>Animasyon, GIF</li><li>GeoTIFF (EPSG:32637)</li><li>CSV, KML, GeoJSON</li><li>PNG, rapor metni</li><li>Paylaşılabilir URL</li></ul></section></div></div>
     <div class="tabpane" id="t5">
       <p class="section-lead">“Dijital ikiz” sözcüğü sık ve gevşek kullanılıyor. Kritzinger ve ark. (2018) sınıflaması, model ile gerçek sistem arasındaki veri akışına bakar. Bu çalışma bugün <b>dijital gölge + senaryo modeli</b> düzeyinde bir <b>dijital ikiz prototipidir</b>.</p>
       <div class="cards3 ikiz">
-        <article class="card ikiz-k ok"><span class="ikiz-d">✓ Var</span><h3>1 · Dijital model</h3><p class="note">Veri elle girilir; model tek seferlik çalışır.</p><p><b>Bizde:</b> RUSLE, taşkın duyarlılığı (FSI) ve InVEST SDR ile S0–S5 senaryoları, fazlı uygulama planı.</p></article>
-        <article class="card ikiz-k ok"><span class="ikiz-d">✓ Var</span><h3>2 · Dijital gölge</h3><p class="note">Gerçek dünyadan modele otomatik ve sürekli veri akışı.</p><p><b>Bizde:</b> NDVI, arazi örtüsü, toprak kaybı, yağış, yüzey suyu ve FSI katmanları her gece Sentinel-2, CHIRPS ve diğer uydu verileriyle yenileniyor (<a href="#canli">Canlı izleme</a>).</p></article>
-        <article class="card ikiz-k yol"><span class="ikiz-d">◔ Yol haritası</span><h3>3 · Dijital ikiz</h3><p class="note">Çift yönlü: model kararları sahaya, saha sonuçları modele döner.</p><ol><li><b>Kalibrasyon:</b> DSİ akım gözlem istasyonları, Aslantaş Barajı sediman ölçümleri, Sentinel-1 taşkın haritaları.</li><li><b>Uygulama izleme:</b> NbS uygulanan parseller uydudan izlenir; <i>C</i> faktörü ve senaryolar kendiliğinden güncellenir.</li><li><b>Döngüyü kapatmak:</b> izleme sonuçlarına göre fazlar yeniden sıralanır (uyarlamalı yönetim).</li></ol></article>
+        <article class="card ikiz-k ok"><span class="ikiz-d">Var</span><h3>1 · Dijital model</h3><p class="note">Veri elle girilir; model tek seferlik çalışır.</p><p><b>Bizde:</b> RUSLE, taşkın duyarlılığı (FSI) ve InVEST SDR ile S0–S5 senaryoları, fazlı uygulama planı.</p></article>
+        <article class="card ikiz-k ok"><span class="ikiz-d">Var</span><h3>2 · Dijital gölge</h3><p class="note">Gerçek dünyadan modele otomatik ve sürekli veri akışı.</p><p><b>Bizde:</b> NDVI, arazi örtüsü, toprak kaybı, yağış, yüzey suyu ve FSI katmanları her gece Sentinel-2, CHIRPS ve diğer uydu verileriyle yenileniyor (<a href="#canli">Canlı izleme</a>).</p></article>
+        <article class="card ikiz-k yol"><span class="ikiz-d">Yol haritası</span><h3>3 · Dijital ikiz</h3><p class="note">Çift yönlü: model kararları sahaya, saha sonuçları modele döner.</p><ol><li><b>Kalibrasyon:</b> DSİ akım gözlem istasyonları, Aslantaş Barajı sediman ölçümleri, Sentinel-1 taşkın haritaları.</li><li><b>Uygulama izleme:</b> NbS uygulanan parseller uydudan izlenir; <i>C</i> faktörü ve senaryolar kendiliğinden güncellenir.</li><li><b>Döngüyü kapatmak:</b> izleme sonuçlarına göre fazlar yeniden sıralanır (uyarlamalı yönetim).</li></ol></article>
       </div>
     </div>
   </div>
 </section>
 
-<section id="oncelik" class="band band-sand">
+<section id="oncelik" class="band koyu">
   <div class="wrap">
-    <p class="eyebrow">Doğa tabanlı çözüm planı</p>
-    <h2>Nereden başlamalı?</h2>
-    <p class="section-lead">Her 500 m hücre dört çeyreğe bölünmüştür: <b>sol üst riparyan</b>, <b>sağ üst yamaç gençleştirme</b>, <b>sol alt agroforestry</b>, <b>sağ alt sulak alan</b>. Renk uygulama fazını (Faz 1 en öncelikli) ya da müdahale türünü gösterir. Ağırlıkları değiştirerek sıralamanın nasıl değiştiğini görebilirsiniz.</p>
+    <header class="bas"><h2>Nereden başlamalı?</h2><p class="section-lead">Her 500 m hücre dört çeyreğe bölünmüştür: <b>sol üst riparyan</b>, <b>sağ üst yamaç gençleştirme</b>, <b>sol alt agroforestry</b>, <b>sağ alt sulak alan</b>. Renk uygulama fazını (Faz 1 en öncelikli) ya da müdahale türünü gösterir. Ağırlıkları değiştirerek sıralamanın nasıl değiştiğini görebilirsiniz.</p></header>
     <div id="ornekBant" class="ornek-bant" hidden>
       <div class="wrap"><b>Örnek veri gösteriliyor.</b> Bu bölümdeki ve senaryolardaki sayılar tasarımı önizlemek içindir; gerçek GEE çıktıları <code>data/</code> klasörüne konunca bu uyarı kalkar.</div>
     </div>
@@ -213,9 +209,7 @@
 
 <section id="senaryolar" class="band">
   <div class="wrap">
-    <p class="eyebrow">Senaryolar</p>
-    <h2>Hangi müdahale ne kazandırır?</h2>
-    <p class="section-lead">Alt havza genelinde göreli toprak kaybı (S0 = 100; RUSLE’ye göre eğim, toprak ve yağışla ağırlıklandırılmış) ve taşkın duyarlılığı (FSI). Küçük bir alanda yapılan müdahale havza ortalamasında küçük görünür; müdahale alanının içinde etki çok daha büyüktür.</p>
+    <header class="bas"><h2>Hangi müdahale ne kazandırır?</h2><p class="section-lead">Alt havza genelinde göreli toprak kaybı (S0 = 100; RUSLE’ye göre eğim, toprak ve yağışla ağırlıklandırılmış) ve taşkın duyarlılığı (FSI). Küçük bir alanda yapılan müdahale havza ortalamasında küçük görünür; müdahale alanının içinde etki çok daha büyüktür.</p></header>
     <div class="grid2">
       <div class="card"><h3>Göreli toprak kaybı (S0 = 100)</h3><div id="chartLoss" class="chart"></div></div>
       <div class="card"><h3>Taşkın duyarlılığı (FSI)</h3><div id="chartFsi" class="chart"></div></div>
@@ -224,14 +218,14 @@
       <div class="card"><h3>Portföy fazları genişledikçe (S5, bütünleşik)</h3><div id="chartScope" class="chart"></div><p class="note" id="belirsizNote"></p></div>
       <div class="card"><h3>Uygulanan alan (ha)</h3><div id="chartArea" class="chart"></div></div>
     </div>
-    <figure class="fig fig-gap"><img src="img/toprak_kaybi_s0_s5.jpg?v=186" alt="S0 ve S5 senaryolarında potansiyel toprak kaybı haritası" loading="lazy" width="1500" height="1375"><figcaption>Potansiyel toprak kaybı (t/ha/yıl): mevcut durum S0 (a) ve tüm aday alanda bütünleşik NbS, S5 (b). Ortalama 83,3 → 52,3 t/ha/yıl; 100 t/ha/yılı aşan alan 11.938 ha → 7.922 ha. K: TUCBS Büyük Toprak Grupları ve Cebel vd. (2013) değerleri, bölgesel aşınabilirlik dağılımına göre düzeltilmiş. Azalım kuzeydeki dik yamaçlarda ve güneydeki tarım alanlarında yoğun.</figcaption></figure>
+    <figure class="fig fig-gap"><img src="img/toprak_kaybi_s0_s5.jpg?v=186" alt="S0 ve S5 senaryolarında potansiyel toprak kaybı haritası" loading="lazy" width="1500" height="1375"><figcaption><span class="rakam"><b>82,2 → 50,9</b> t/ha/yıl, ortalama toprak kaybı (S0 → S5)</span><span class="rakam"><b>11.607 → 7.678</b> ha, 100 t/ha/yılı aşan alan</span>Potansiyel toprak kaybı (t/ha/yıl): mevcut durum S0 (a) ve tüm aday alanda bütünleşik NbS, S5 (b). K: TUCBS Büyük Toprak Grupları ve Cebel vd. (2013) değerleri, bölgesel aşınabilirlik dağılımına göre düzeltilmiş. Azalım kuzeydeki dik yamaçlarda ve güneydeki tarım alanlarında yoğun.</figcaption></figure>
     <h3 class="sub" id="sdr">Aşınan toprağın ne kadarı akarsuya ulaşıyor?</h3>
     <p class="section-lead">Toprak kaybı yamaçta aşınan toprağı gösterir. Bunun bir kısmı yamaç eteklerinde ve bitki örtüsünde tutulur, kalanı akarsuya ulaşır ve su kalitesini, baraj ve kanal dolmasını etkiler. Bu kısmı <b>InVEST SDR</b> (sediment teslim oranı) modeliyle hesapladık. Model, GEE uygulamasıyla aynı yağış, toprak, bitki örtüsü ve senaryo kurallarını kullanır; aşınan toprağın akarsuya giden yol boyunca ne kadarının tutulduğunu akış bağlantısına göre hesaplar.</p>
     <div class="grid2">
       <div class="card"><h3>Toprak kaybı ve akarsuya ulaşan sediment (S0 = 100)</h3><div id="chartSdr" class="chart"></div><p class="note" id="sdrNote"></p></div>
       <div class="card"><h3>Öne çıkanlar</h3><ul class="sdr-ozet" id="sdrOzet"></ul></div>
     </div>
-    <figure class="fig fig-gap"><img src="img/sdr_s0_s5.jpg?v=186" alt="InVEST SDR ile S0 sediment ihracatı, S5 senaryosunda ihracattaki azalma haritası ve senaryoların göreli değerleri" loading="lazy" width="1500" height="1633"><figcaption id="sdrCaption">Akarsuya ulaşan sediment (t/ha/yıl): mevcut durum S0 (a), bütünleşik NbS (S5) ile azalma (b) ve senaryoların göreli toprak kaybı ve sediment ihracatı (c; S0 = 100). InVEST SDR, 30 m.</figcaption></figure>
+    <figure class="fig fig-gap"><img src="img/sdr_s0_s5.jpg?v=186" alt="InVEST SDR ile S0 sediment ihracatı, S5 senaryosunda ihracattaki azalma haritası ve senaryoların göreli değerleri" loading="lazy" width="1500" height="1633"><figcaption id="sdrCaption"><span class="rakam"><b>157,2 → 87,8</b> bin t/yıl, akarsuya ulaşan sediment (S0 → S5)</span>Akarsuya ulaşan sediment (t/ha/yıl): mevcut durum S0 (a), bütünleşik NbS (S5) ile azalma (b) ve senaryoların göreli toprak kaybı ve sediment ihracatı (c; S0 = 100). InVEST SDR, 30 m.</figcaption></figure>
     <div class="grid2" id="rKutu" hidden>
       <div class="card"><h3>Yağış aşındırıcılığı (R): formül seçimi ne kadar etkili?</h3><ul class="sdr-ozet" id="rOzet"></ul></div>
       <div class="card"><h3>İki R ile akarsuya ulaşan sediment</h3><div class="table-wrap"><table id="rTablo"></table></div><p class="note">R’nin iki tahmini: Renard ve Freimund (1994), modelde kullanılan; Arnoldus (1980), Modifiye Fournier İndeksi’nden. Çıktılar R ile orantılı olduğundan hücre bazında ölçeklendi.</p></div>
@@ -240,11 +234,9 @@
   </div>
 </section>
 
-<section id="peyzaj" class="band band-mint">
+<section id="peyzaj" class="band">
   <div class="wrap">
-    <p class="eyebrow">Peyzaj analizi</p>
-    <h2>Peyzajın karakteri ve senaryoların izi</h2>
-    <p class="section-lead">Alt havzayı peyzaj mimarlığı gözüyle okuyoruz: hangi peyzaj tiplerinden oluşuyor, dağdan ovaya kesitte nasıl değişiyor, müdahaleler yerinde neye benzer ve peyzajın görsel ve ekolojik performansını nasıl etkiler. Hepsi uzaktan algılama ve CBS verisinden üretilmiştir.</p>
+    <header class="bas"><h2>Peyzajın karakteri ve senaryoların izi</h2><p class="section-lead">Alt havzayı peyzaj mimarlığı gözüyle okuyoruz: hangi peyzaj tiplerinden oluşuyor, dağdan ovaya kesitte nasıl değişiyor, müdahaleler yerinde neye benzer ve peyzajın görsel ve ekolojik performansını nasıl etkiler. Hepsi uzaktan algılama ve CBS verisinden üretilmiştir.</p></header>
 
     <h3 class="sub">Peyzaj karakter analizi</h3>
     <p class="note pz-lead">Yükselti, eğim, rölyef, landform (vadi, yamaç, sırt, düzlük), akarsuya uzaklık ve arazi örtüsü 240 m hücrelerde birlikte sınıflandırılarak (k-ortalamalar) <b>7 karakter tipi</b> ve bunların coğrafi olarak ayrık parçaları olan <b>13 karakter alanı</b> belirlendi. Haritadaki sınırlar hücre basamakları giderilerek yumuşatılmış ve özgün havza sınırına kırpılmıştır; alan değerleri sınıflandırma hücrelerinden hesaplanmıştır. <b>Toprak</b> sekmesi büyük toprak gruplarını ve erozyon hesabında kullanılan aşınabilirlik (<i>K</i>) değerlerini gösterir. Haritada bir alana tıklayın.</p>
@@ -295,18 +287,15 @@
   </div>
 </section>
 
-<section id="uygulama" class="band band-sky">
+<section id="uygulama" class="band koyu">
   <div class="wrap">
-    <p class="eyebrow">Ayrıntılı analiz</p>
-    <h2>Google Earth Engine uygulaması</h2>
-    <p class="section-lead">Çift ekran karşılaştırma, maruziyet, eğilim, NbS ön eleme ve dışa aktarma gibi tüm araçlar uygulamanın kendisinde.</p>
+    <header class="bas"><h2>Google Earth Engine uygulaması</h2><p class="section-lead">Çift ekran karşılaştırma, maruziyet, eğilim, NbS ön eleme ve dışa aktarma gibi tüm araçlar uygulamanın kendisinde.</p></header>
     <div id="appFrame" class="app-frame"></div>
   </div>
 </section>
 
 <section id="veriler" class="band">
   <div class="wrap">
-    <p class="eyebrow">Veriler</p>
     <h2>Veriler ve kaynaklar</h2>
     <div class="grid2">
       <div class="card"><h3>İndir</h3><ul class="dl" id="dlList"></ul><p class="note" id="runInfo"></p></div>
@@ -328,8 +317,8 @@
 </footer>
 
 <script src="assets/vendor/leaflet.js"></script>
-<script src="assets/app.js?v=20261207a"></script>
-<script src="assets/canli.js?v=20261205c"></script>
-<script src="assets/peyzaj.js?v=20261207a"></script>
+<script src="assets/app.js?v=20261222a"></script>
+<script src="assets/canli.js?v=20261222a"></script>
+<script src="assets/peyzaj.js?v=20261222a"></script>
 </body>
 </html>

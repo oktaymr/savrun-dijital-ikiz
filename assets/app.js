@@ -54,6 +54,17 @@ function ozetNormalize(o) {
 const nf = (x, d = 1) => (x === null || x === undefined || Number.isNaN(Number(x))) ? '—' :
   Number(x).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const $ = (s) => document.querySelector(s);
+
+/* Bütün haritaların ortak altlığı: Copernicus GLO-30'dan üretilen gölgeli kabartma (img/kabartma*.webp) */
+window.savrunKabartma = function (map) {
+  const dis = L.latLngBounds([37.02, 35.35], [38.12, 36.90]), ic = L.latLngBounds([37.24, 35.84], [37.89, 36.42]);
+  const o = { pane: 'tilePane', attribution: 'Kabartma: Copernicus GLO-30' };
+  const g = L.layerGroup([L.imageOverlay('img/kabartma.webp', dis, Object.assign({ zIndex: 1 }, o)), L.imageOverlay('img/kabartma_ic.webp', ic, Object.assign({ zIndex: 2 }, o))]);
+  const sinirla = () => { map.setMaxBounds(dis); map.setMinZoom(Math.min(10, map.getBoundsZoom(dis, true))); };
+  g.on('add', () => { sinirla(); map.on('resize', sinirla); });
+  g.on('remove', () => { map.off('resize', sinirla); map.setMaxBounds(null); map.setMinZoom(0); });
+  return g;
+};
 const typeById = Object.fromEntries(TYPES.map((t) => [t.id, t]));
 const typeByK = Object.fromEntries(TYPES.map((t) => [t.k, t]));
 
@@ -187,16 +198,16 @@ function quadrant(geom, q) {
   return { type: 'Polygon', coordinates: [[[ax[0], ay[0]], [ax[1], ay[0]], [ax[1], ay[1]], [ax[0], ay[1]], [ax[0], ay[0]]]] };
 }
 function initMap(fc, sinir, akarsu) {
-  const map = L.map('map', { scrollWheelZoom: false, preferCanvas: true });
+  const map = L.map('map', { scrollWheelZoom: false, preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5 });
   S.map = map;
   const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap katkıcıları' });
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri, Maxar, Earthstar Geographics' });
   const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenTopoMap (CC-BY-SA), © OpenStreetMap' });
-  const acik = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri, HERE, Garmin, © OpenStreetMap katkıcıları' });
+  const acik = savrunKabartma(map);
   acik.addTo(map);
   const overlays = {};
-  if (sinir) overlays['Alt havza sınırı'] = L.geoJSON(sinir, { style: { color: '#3e8e7e', weight: 2.5, dashArray: '6 4', fill: false } }).addTo(map);
-  if (akarsu) overlays['Akarsu ağı'] = L.geoJSON(akarsu, { style: { color: '#4aa3c7', weight: 1.8, opacity: .9 } }).addTo(map);
+  if (sinir) overlays['Alt havza sınırı'] = L.geoJSON(sinir, { style: { color: '#0b2a32', weight: 2, fillColor: '#ffffff', fillOpacity: .62, interactive: false } }).addTo(map);
+  if (akarsu) overlays['Akarsu ağı'] = L.geoJSON(akarsu, { style: { color: '#1684a3', weight: 1.6, opacity: .95 } }).addTo(map);
   if (!fc || !fc.features) { $('#rankStatus').textContent = 'Birim verisi bulunamadı (data/nbs_birimleri.geojson).'; map.setView([37.55, 36.15], 10); return; }
   S.units = fc.features.map((f, i) => {
     const p = Object.assign({}, f.properties);
@@ -214,7 +225,7 @@ function initMap(fc, sinir, akarsu) {
     onEachFeature: (f, lyr) => { lyr.on('click', () => lyr.bindPopup(popupFor(S.byId[f.properties.id])).openPopup()); }
   }).addTo(map);
   overlays['NbS uygulama birimleri'] = S.layer;
-  L.control.layers({ 'Açık altlık': acik, 'Uydu': sat, 'Sokak': osm, 'Topoğrafya': topo }, overlays, { collapsed: true }).addTo(map);
+  L.control.layers({ 'Kabartma': acik, 'Uydu': sat, 'Sokak': osm, 'Topoğrafya': topo }, overlays, { collapsed: true }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
   map.fitBounds((sinir ? L.geoJSON(sinir) : S.layer).getBounds(), { padding: [10, 10] });
   map.on('focus', () => map.scrollWheelZoom.enable());
@@ -231,7 +242,7 @@ function styleFor(u) {
   if (!u || !S.show[u.tur]) return { opacity: 0, fillOpacity: 0, weight: 0 };
   const c = cur(u), T = typeById[u.tur];
   if (S.colorBy === 'tur') return { color: T.color, weight: 0.4, fillColor: T.color, fillOpacity: c.faz ? 0.35 + 0.5 * (6 - c.faz) / 5 : 0.15 };
-  return { color: c.faz === 1 ? T.color : 'rgba(31,58,52,.25)', weight: c.faz === 1 ? 1.4 : 0.4, fillColor: FAZ_COL[c.faz || 0], fillOpacity: c.faz ? 0.85 : 0.4 };
+  return { color: c.faz === 1 ? T.color : 'rgba(11,42,50,.3)', weight: c.faz === 1 ? 1.4 : 0.4, fillColor: FAZ_COL[c.faz || 0], fillOpacity: c.faz ? 0.85 : 0.4 };
 }
 function popupFor(u) {
   const c = cur(u), T = typeById[u.tur], crit = PCRIT[T.k];
@@ -241,8 +252,8 @@ function popupFor(u) {
     <div>Puan: <b>${c.puan == null || c.puan < 0 ? '—' : nf(c.puan, 3)}</b> · Kararlılık: <b>${c.stab == null ? '—' : '%' + nf(c.stab, 0)}</b></div>
     <div>Aday alan: <b>${nf(u.aday_ha, 2)} ha</b>${u.tur === 1 && u.koridor_ha != null ? ' / koridor ' + nf(u.koridor_ha, 2) + ' ha' : ''}</div>
     <div>Ana etken: <b>${c.driver || '—'}</b></div>
-    <div style="margin:6px 0 2px;color:#5f6f6b">Ölçütlerin yüzdelik sırası (0–100, tür içinde)</div>${bars}
-    <div style="color:#5f6f6b;margin-top:4px">${nf(u.lat, 4)}, ${nf(u.lon, 4)}</div></div>`;
+    <div style="margin:6px 0 2px;color:#55707a">Ölçütlerin yüzdelik sırası (0–100, tür içinde)</div>${bars}
+    <div style="color:#55707a;margin-top:4px">${nf(u.lat, 4)}, ${nf(u.lon, 4)}</div></div>`;
 }
 function buildControls() {
   const W0 = (S.ozet.calistirma && S.ozet.calistirma.agirliklar) || {};
@@ -308,7 +319,7 @@ function renderFazTable() {
     const v = TYPES.map((T) => cell(f, T)), s = v.reduce((a, b) => a + b, 0); cum += s;
     return `<tr><td title="${FAZ_AD[f]}"><span class="faz-pill" style="background:${FAZ_COL[f]};color:${f && f <= 2 ? '#fff' : '#5a3d1c'}">${f}</span></td>${v.map((x) => `<td>${nf(x, 0)}</td>`).join('')}<td><b>${nf(s, 0)}</b></td><td>${grand ? nf(100 * cum / grand, 0) : '—'}</td></tr>`;
   }).join('');
-  $('#fazTable').innerHTML = `<thead><tr><th>Faz</th>${TYPES.map((T) => `<th style="color:${T.color}">${T.k === 'agro' ? 'Agrof.' : T.short}</th>`).join('')}<th>Toplam</th><th>Küm.%</th></tr></thead><tbody>${rows}` +
+  $('#fazTable').innerHTML = `<thead><tr><th>Faz</th>${TYPES.map((T) => `<th><i class="sw" style="background:${T.color}"></i> ${T.k === 'agro' ? 'Agrof.' : T.short}</th>`).join('')}<th>Toplam</th><th>Küm.%</th></tr></thead><tbody>${rows}` +
     `<tr><td>Top.</td>${TYPES.map((T) => `<td>${nf(tot[T.id], 0)}</td>`).join('')}<td><b>${nf(grand, 0)}</b></td><td>100</td></tr></tbody>`;
   $('#fazBars').innerHTML = '<p class="note" style="margin:0 0 4px">Faz 1’in türlere dağılımı (ha)</p>' + barSVG(TYPES.map((T) => ({ label: T.short, v: cell(1, T), color: T.color })), { unit: ' ha', dec: 0 });
 }
@@ -327,15 +338,12 @@ function renderTop() {
 
 /* ---------- Basit SVG grafikler */
 function barSVG(items, o = {}) {
-  const W = 560, rowH = 30, padL = 128, padR = 96, H = items.length * rowH + 10;
   const max = o.max ?? Math.max(1e-9, ...items.map((i) => i.v || 0));
   const min = o.min ?? 0;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img">` + items.map((it, k) => {
-    const y = 6 + k * rowH, w = Math.max(0, (W - padL - padR) * (((it.v ?? min) - min) / (max - min)));
-    return `<text x="${padL - 8}" y="${y + 17}" text-anchor="end">${it.label}</text>
-      <rect x="${padL}" y="${y + 4}" width="${w}" height="${rowH - 10}" rx="4" fill="${it.color || '#4f9d84'}" stroke="none"></rect>
-      <text x="${padL + w + 6}" y="${y + 17}">${it.v == null ? '—' : nf(it.v, o.dec ?? 1) + (o.unit || '')}</text>`;
-  }).join('') + '</svg>';
+  return '<div class="cubuklar">' + items.map((it) => {
+    const w = Math.max(0, 100 * (((it.v ?? min) - min) / (max - min)));
+    return `<div class="cubuk"><span>${it.label}</span><div><i style="width:${w.toFixed(2)}%;background:${it.color || '#4f9d84'}"></i><b>${it.v == null ? '—' : nf(it.v, o.dec ?? 1) + (o.unit || '')}</b></div></div>`;
+  }).join('') + '</div>';
 }
 function renderScenarios() {
   if (!S.ozet.senaryo) {                                        // gerçek veride senaryo sonuçları henüz eklenmemiş olabilir
@@ -371,6 +379,8 @@ function renderSdr() {
   const dar = box.clientWidth > 0 && box.clientWidth < 480;
   const W = dar ? Math.max(320, box.clientWidth) : 560, grupH = 50, padL = dar ? 104 : 128, padR = dar ? 44 : 70, H = sat.length * grupH + 36, bw = W - padL - padR;
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Senaryolara göre göreli toprak kaybı ve akarsuya ulaşan sediment">`;
+  const x100 = padL + bw;
+  svg += `<line x1="${x100}" x2="${x100}" y1="4" y2="${H - 26}" stroke="#9aa5a1" stroke-dasharray="3 3"></line>`;
   sat.forEach((c, k) => {
     const y = 6 + k * grupH;
     svg += `<text x="${padL - 8}" y="${y + 25}" text-anchor="end">${SCN_AD[c]}</text>`;
@@ -379,8 +389,8 @@ function renderSdr() {
       svg += `<rect x="${padL}" y="${yy}" width="${w}" height="16" rx="4" fill="${col}"></rect><text x="${padL + w + 6}" y="${yy + 13}">${nf(v, 1)}</text>`;
     });
   });
-  const x100 = padL + bw, yl = H - 14, lx = dar ? 8 : padL;
-  svg += `<line x1="${x100}" x2="${x100}" y1="4" y2="${H - 26}" stroke="#9aa5a1" stroke-dasharray="3 3"></line>` +
+  const yl = H - 14, lx = dar ? 8 : padL;
+  svg +=
     `<rect x="${lx}" y="${yl - 9}" width="12" height="12" rx="3" fill="${KAY}"></rect><text x="${lx + 18}" y="${yl + 1}">Toprak kaybı</text>` +
     `<rect x="${lx + 112}" y="${yl - 9}" width="12" height="12" rx="3" fill="${IHR}"></rect><text x="${lx + 130}" y="${yl + 1}">Akarsuya ulaşan sediment</text></svg>`;
   box.innerHTML = svg;
@@ -434,23 +444,23 @@ function renderHavza() {
   sel.addEventListener('change', () => ciz(sel.value));
   const ciz = (id) => {
     const v = k[id], P = v.P_ay, T = v.T_ay, AY = ['O', 'Ş', 'M', 'N', 'M', 'H', 'T', 'A', 'E', 'E', 'K', 'A'], AYT = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-    const W = 560, H = 284, pl = 44, pr = 40, pt = 28, pb = 50, bw = (W - pl - pr) / 12;
+    const dar = $('#chartOmbro').clientWidth > 0 && $('#chartOmbro').clientWidth < 480, W = dar ? 350 : 760, H = dar ? 300 : 340, pl = 40, pr = 34, pt = 28, pb = dar ? 72 : 50, bw = (W - pl - pr) / 12;
     const ymax = Math.max(140, Math.ceil(Math.max(...P, ...T.map((t) => 2 * t)) / 20) * 20), ymin = Math.min(0, Math.floor(Math.min(...T.map((t) => 2 * t)) / 20) * 20);
     const Y = (mm) => pt + (H - pt - pb) * (ymax - mm) / (ymax - ymin), X = (i) => pl + bw * (i + 0.5);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${v.ad} için ombrotermik diyagram">`;
     P.forEach((p, i) => { if (p <= 2 * T[i]) s += `<rect x="${pl + bw * i}" y="${pt}" width="${bw}" height="${H - pt - pb}" fill="#fbe8cf" style="rx:0"></rect>`; });
     for (let g = ymin; g <= ymax; g += 20) {
-      s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="#e3ece8"></line><text x="${pl - 6}" y="${Y(g) + 4}" text-anchor="end">${g}</text>` +
+      s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(g)}" y2="${Y(g)}" stroke="#d3dddd"></line><text x="${pl - 6}" y="${Y(g) + 4}" text-anchor="end">${g}</text>` +
         (g % 40 === 0 ? `<text x="${W - pr + 6}" y="${Y(g) + 4}">${g / 2}</text>` : '');
     }
     P.forEach((p, i) => { s += `<rect x="${X(i) - bw * 0.3}" y="${Y(p)}" width="${bw * 0.6}" height="${Math.max(0, Y(0) - Y(p))}" rx="4" fill="#5ba3cf"><title>${AYT[i]}: yağış ${nf(p, 0)} mm, sıcaklık ${nf(T[i], 1)} °C${p <= 2 * T[i] ? ' (kurak)' : ''}</title></rect>`; });
     s += `<polyline fill="none" stroke="#c4572a" stroke-width="2" points="${T.map((t, i) => X(i) + ',' + Y(2 * t)).join(' ')}"></polyline>`;
     T.forEach((t, i) => { s += `<circle cx="${X(i)}" cy="${Y(2 * t)}" r="4" fill="#c4572a" stroke="#fff" stroke-width="2"><title>${AYT[i]}: ${nf(t, 1)} °C</title></circle><text x="${X(i)}" y="${H - pb + 16}" text-anchor="middle">${AY[i]}</text>`; });
     s += `<text x="${pl - 6}" y="${pt - 14}" text-anchor="end">mm</text><text x="${W - pr + 6}" y="${pt - 14}">°C</text>`;
-    const ly = H - 12;
+    const ly = H - (dar ? 34 : 12), kx = dar ? pl : pl + 350, ky = dar ? ly + 22 : ly;
     s += `<rect x="${pl}" y="${ly - 9}" width="12" height="12" rx="3" fill="#5ba3cf"></rect><text x="${pl + 18}" y="${ly + 1}">Yağış (mm)</text>` +
       `<line x1="${pl + 112}" x2="${pl + 132}" y1="${ly - 3}" y2="${ly - 3}" stroke="#c4572a" stroke-width="2"></line><text x="${pl + 138}" y="${ly + 1}">Sıcaklık (°C; 1 °C = 2 mm)</text>` +
-      `<rect x="${pl + 330}" y="${ly - 9}" width="12" height="12" rx="3" fill="#fbe8cf"></rect><text x="${pl + 348}" y="${ly + 1}">Kurak ay</text></svg>`;
+      `<rect x="${kx}" y="${ky - 9}" width="12" height="12" rx="3" fill="#fbe8cf"></rect><text x="${kx + 18}" y="${ky + 1}">Kurak ay</text></svg>`;
     $('#chartOmbro').innerHTML = s;
     $('#ombroNot').innerHTML = `${v.ad}: ${nf(v.alan_km2, 0)} km², ortalama ${nf(v.z_ort, 0)} m. Yıllık yağış ${nf(v.P, 0)} mm, ortalama sıcaklık ${nf(v.T_ort, 1)} °C. ` +
       `<b>${v.kurak_aylar.length} kurak ay</b> (${v.kurak_aylar.join(', ')}; Bagnouls–Gaussen, P ≤ 2T). Modifiye Fournier İndeksi ${nf(v.MFI, 0)}.`;

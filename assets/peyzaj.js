@@ -95,8 +95,8 @@
     $('#pzLegend').innerHTML = tipLejant;
 
     if (typeof L === 'undefined') { detay.innerHTML = '<p class="note">Harita kütüphanesi yüklenemedi.</p>'; return; }
-    const map = L.map('pzMap', { scrollWheelZoom: true, wheelPxPerZoomLevel: 90, zoomSnap: 0.5, zoomDelta: 0.5 });
-    const gri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri, HERE, Garmin, © OpenStreetMap katkıcıları' }).addTo(map);
+    const map = L.map('pzMap', { scrollWheelZoom: true, wheelPxPerZoomLevel: 90, zoomSnap: 0.25, zoomDelta: 0.5 });
+    const gri = window.savrunKabartma(map).addTo(map);
     const uydu = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri, Maxar' });
     let secili = null;
     const stil = (f) => ({ color: '#2b3a36', weight: 0.6, fillColor: f.properties.renk, fillOpacity: 0.62 });
@@ -141,7 +141,7 @@
     }
     tipKatman.addTo(map);
     map.fitBounds(tipKatman.getBounds(), { padding: [10, 10] });
-    L.control.layers({ 'Açık gri': gri, 'Uydu': uydu }, null, { position: 'topright' }).addTo(map);
+    L.control.layers({ 'Kabartma': gri, 'Uydu': uydu }, null, { position: 'topright' }).addTo(map);
     function kartSec(no) { kartlar.querySelectorAll('.pz-tip').forEach((b) => b.classList.toggle('is-on', +b.dataset.tip === no)); }
     kartlar.querySelectorAll('.pz-tip').forEach((b) => b.addEventListener('click', () => {
       const no = +b.dataset.tip; kartSec(no); detay.innerHTML = tipHtml(oz.tipler[no - 1]);
@@ -193,15 +193,15 @@
       const Y = (z) => m.t + (1 - (z - z0) / (z1 - z0)) * (yAlt - m.t);
       const abartma = (p[n - 1][0] * 1000 / (W - m.l - m.r)) / ((z1 - z0) / (yAlt - m.t));
       let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(k.baslik)} kesiti">`;
-      s += `<text x="${m.l}" y="16" font-size="13" font-weight="600" fill="#1f3a34">${ad}–${ad}′  ${esc(k.baslik)}</text>`;
-      s += `<text x="${W - m.r}" y="16" font-size="11" fill="#6b837d" text-anchor="end">${sayi(k.uzunluk_km)} km · düşey abartma ≈ ${sayi(abartma, 0)}×</text>`;
+      s += `<text x="${m.l}" y="16" font-size="13" font-weight="600" fill="#0b2a32">${ad}–${ad}′  ${esc(k.baslik)}</text>`;
+      s += `<text x="${W - m.r}" y="16" font-size="11" fill="#55707a" text-anchor="end">${sayi(k.uzunluk_km)} km · düşey abartma ≈ ${sayi(abartma, 0)}×</text>`;
       // ızgara + y ekseni
       const adim = [50, 100, 200, 250, 500].find((a) => (z1 - z0) / a <= 6) || 1000;
       for (let z = Math.ceil(z0 / adim) * adim + 0; z <= z1; z += adim) {
         if (Object.is(z, -0)) z = 0;
-        s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(z)}" y2="${Y(z)}" stroke="#e3ece8"/><text x="${m.l - 6}" y="${Y(z) + 4}" font-size="10.5" fill="#6b837d" text-anchor="end">${sayi(z, 0)}</text>`;
+        s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(z)}" y2="${Y(z)}" stroke="#d3dddd"/><text x="${m.l - 6}" y="${Y(z) + 4}" font-size="10.5" fill="#55707a" text-anchor="end">${sayi(z, 0)}</text>`;
       }
-      s += `<text transform="translate(12 ${(m.t + yAlt) / 2}) rotate(-90)" font-size="10.5" fill="#6b837d" text-anchor="middle">Yükselti (m)</text>`;
+      s += `<text transform="translate(12 ${(m.t + yAlt) / 2}) rotate(-90)" font-size="10.5" fill="#55707a" text-anchor="middle">Yükselti (m)</text>`;
       // gövde, şeritler (aynı renkli ardışık noktalar tek poligon)
       const parca = (renkF, ciz1) => {
         let i = 0;
@@ -221,15 +221,15 @@
       parca((i) => wcR(p[i][2]), (i, j, r) => `<rect x="${X(p[i][0])}" y="${b1}" width="${Math.max(0.6, X(p[j][0]) - X(p[i][0]))}" height="${bant}" fill="${r}"/>`);
       parca((i) => s5R(p[i][4], p[i][2]), (i, j, r) => `<rect x="${X(p[i][0])}" y="${b2}" width="${Math.max(0.6, X(p[j][0]) - X(p[i][0]))}" height="${bant}" fill="${r}"/>`);
       s += `<rect x="${m.l}" y="${b2}" width="${W - m.l - m.r}" height="${bant}" fill="none" stroke="#d5dfdb"/>`;
-      s += `<text x="${m.l - 6}" y="${b1 + 10}" font-size="10" fill="#3c5a53" text-anchor="end">S0</text><text x="${m.l - 6}" y="${b2 + 10}" font-size="10" fill="#3c5a53" text-anchor="end">S5</text>`;
+      s += `<text x="${m.l - 6}" y="${b1 + 10}" font-size="10" fill="#35525a" text-anchor="end">S0</text><text x="${m.l - 6}" y="${b2 + 10}" font-size="10" fill="#35525a" text-anchor="end">S5</text>`;
       // akarsu geçişleri
       p.forEach((q, i) => { if (q[5] && !(i && p[i - 1][5])) s += `<path d="M${X(q[0]) - 5},${Y(q[1]) - 14}h10l-5,8z" fill="#2a6fb0"/>`; });
       // x ekseni
       const xa = [1, 2, 5, 10].find((a) => p[n - 1][0] / a <= 8) || 20;
       const xy = b2 + bant + 13;
-      for (let d = 0; d <= p[n - 1][0] + 1e-6; d += xa) s += `<text x="${X(d)}" y="${xy}" font-size="10.5" fill="#6b837d" text-anchor="middle">${d} km</text>`;
+      for (let d = 0; d <= p[n - 1][0] + 1e-6; d += xa) s += `<text x="${X(d)}" y="${xy}" font-size="10.5" fill="#55707a" text-anchor="middle">${d} km</text>`;
       s += `<text x="${m.l}" y="${m.t - 2}" font-size="11" font-weight="700" fill="#c0392b">${ad}</text><text x="${W - m.r}" y="${m.t - 2}" font-size="11" font-weight="700" fill="#c0392b" text-anchor="end">${ad}′</text>`;
-      s += `<line id="pzImlec" x1="0" x2="0" y1="${m.t}" y2="${b2 + bant}" stroke="#1f3a34" stroke-dasharray="3 3" visibility="hidden"/><circle id="pzNokta" r="4" fill="#fff" stroke="#1f3a34" stroke-width="1.5" visibility="hidden"/>`;
+      s += `<line id="pzImlec" x1="0" x2="0" y1="${m.t}" y2="${b2 + bant}" stroke="#0b2a32" stroke-dasharray="3 3" visibility="hidden"/><circle id="pzNokta" r="4" fill="#fff" stroke="#0b2a32" stroke-width="1.5" visibility="hidden"/>`;
       s += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${b2 + bant - m.t}" fill="transparent" id="pzAlan"/></svg><div class="ipucu" hidden></div>`;
       kutu.innerHTML = s;
       const svg = kutu.querySelector('svg'), ip = kutu.querySelector('.ipucu'), im = svg.querySelector('#pzImlec'), nk = svg.querySelector('#pzNokta');

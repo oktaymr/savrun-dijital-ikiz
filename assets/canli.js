@@ -21,10 +21,10 @@
   }
 
   function haritaKur() {
-    const map = L.map('canliMap', { scrollWheelZoom: false, zoomControl: true });
-    const acik = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri, HERE, Garmin, © OpenStreetMap katkıcıları' }).addTo(map);
+    const map = L.map('canliMap', { scrollWheelZoom: false, zoomControl: true, zoomSnap: 0.25, zoomDelta: 0.5 });
+    const acik = window.savrunKabartma(map).addTo(map);
     const uydu = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri, Maxar' });
-    L.control.layers({ 'Açık altlık': acik, 'Uydu altlık': uydu }, null, { collapsed: true, position: 'topright' }).addTo(map);
+    L.control.layers({ 'Kabartma': acik, 'Uydu': uydu }, null, { collapsed: true, position: 'topright' }).addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
     map.setView([37.6, 36.3], 10);
     map.on('focus', () => map.scrollWheelZoom.enable());
@@ -32,7 +32,7 @@
     C.map = map;
     // Sınır yerel dosyadan çizilir; servis yokken de harita boş kalmaz
     ['data/savrun_sinir.geojson', 'data/ornek/savrun_sinir.geojson'].reduce((p, yol) => p.catch(() => fetch(yol).then((r) => { if (!r.ok) throw 0; return r.json(); })), Promise.reject())
-      .then((g) => { C.sinir = L.geoJSON(g, { style: { color: '#2f7566', weight: 2, dashArray: '6 4', fill: false }, interactive: false }).addTo(map); map.fitBounds(C.sinir.getBounds(), { padding: [12, 12] }); })
+      .then((g) => { C.sinir = L.geoJSON(g, { style: { color: '#0b2a32', weight: 2, fill: false }, interactive: false }).addTo(map); map.fitBounds(C.sinir.getBounds(), { padding: [12, 12] }); })
       .catch(() => {});
   }
 
@@ -147,7 +147,10 @@
     katmanSec();
   }
   function katmanSec() {
-    document.querySelectorAll('#canliKatmanlar .lp').forEach((b) => b.classList.toggle('is-on', b.dataset.id === C.aktif));
+    document.querySelectorAll('#canliKatmanlar .lp').forEach((b) => {
+      const on = b.dataset.id === C.aktif, kutu = b.parentElement; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
+      if (on && kutu.scrollWidth > kutu.clientWidth) kutu.scrollLeft = b.offsetLeft - kutu.offsetLeft - (kutu.clientWidth - b.offsetWidth) / 2;
+    });
     if (C.katman) { C.map.removeLayer(C.katman); C.katman = null; }
     const k = C.byId && C.byId[C.aktif];
     lejantCiz(k);
