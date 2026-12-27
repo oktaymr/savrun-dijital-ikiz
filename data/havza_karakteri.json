@@ -367,11 +367,11 @@
     "ad": "Yüksek dağ sırtları ve açık çayırlar",
     "kisa": "Yüksek sırtlar",
     "renk": "#b9a9c9",
-    "alan_payi": 5.5,
-    "S0_ihracat_payi": 33.3,
-    "S5_azalim_payi": 58.8,
-    "S0_ihracat_t_ha": 15.57,
-    "S5_azalim_yuzde": 77.7
+    "alan_payi": 5.6,
+    "S0_ihracat_payi": 33.5,
+    "S5_azalim_payi": 59.1,
+    "S0_ihracat_t_ha": 15.76,
+    "S5_azalim_yuzde": 77.8
    },
    {
     "no": 2,
@@ -380,8 +380,8 @@
     "renk": "#2f5d3a",
     "alan_payi": 30.9,
     "S0_ihracat_payi": 28.7,
-    "S5_azalim_payi": 14.0,
-    "S0_ihracat_t_ha": 2.41,
+    "S5_azalim_payi": 13.9,
+    "S0_ihracat_t_ha": 2.42,
     "S5_azalim_yuzde": 21.4
    },
    {
@@ -392,8 +392,8 @@
     "alan_payi": 2.6,
     "S0_ihracat_payi": 3.0,
     "S5_azalim_payi": 1.4,
-    "S0_ihracat_t_ha": 2.98,
-    "S5_azalim_yuzde": 20.6
+    "S0_ihracat_t_ha": 2.99,
+    "S5_azalim_yuzde": 20.4
    },
    {
     "no": 4,
@@ -401,20 +401,20 @@
     "kisa": "Alçak orman/maki",
     "renk": "#4f9a8a",
     "alan_payi": 26.3,
-    "S0_ihracat_payi": 15.7,
-    "S5_azalim_payi": 9.2,
+    "S0_ihracat_payi": 15.6,
+    "S5_azalim_payi": 9.1,
     "S0_ihracat_t_ha": 1.55,
-    "S5_azalim_yuzde": 25.9
+    "S5_azalim_yuzde": 25.8
    },
    {
     "no": 5,
     "ad": "Ova kenarı tepelik tarım–orman mozaiği",
     "kisa": "Etek mozaiği",
     "renk": "#d2a86a",
-    "alan_payi": 11.4,
+    "alan_payi": 11.3,
     "S0_ihracat_payi": 9.6,
-    "S5_azalim_payi": 9.1,
-    "S0_ihracat_t_ha": 2.2,
+    "S5_azalim_payi": 9.0,
+    "S0_ihracat_t_ha": 2.21,
     "S5_azalim_yuzde": 41.4
    },
    {
@@ -423,7 +423,7 @@
     "kisa": "Ova tarımı",
     "renk": "#efe0a1",
     "alan_payi": 20.8,
-    "S0_ihracat_payi": 8.2,
+    "S0_ihracat_payi": 8.1,
     "S5_azalim_payi": 7.3,
     "S0_ihracat_t_ha": 1.02,
     "S5_azalim_yuzde": 39.4
@@ -440,6 +440,6 @@
     "S5_azalim_yuzde": 7.1
    }
   ],
-  "ortalama_t_ha": 2.59
+  "ortalama_t_ha": 2.61
  }
 }

@@ -1,25 +1,24 @@
 {
  "tipler": [
   {
-   "alan_km2": 36.2,
+   "alan_km2": 37.1,
    "yukselti": [
-    1497,
-    1929,
-    2131
+    1507,
+    1934,
+    2134
    ],
-   "egim_ort": 23.9,
+   "egim_ort": 23.8,
    "ortu": {
-    "ağaç": 12.2,
-    "çayır/mera": 75.2,
+    "ağaç": 11.8,
+    "çayır/mera": 75.6,
     "tarım": 1.2,
-    "çıplak/seyrek": 11.1
+    "çıplak/seyrek": 11.2
    },
    "landform": {
-    "vadi tabanı": 2.4,
-    "yamaç": 15.8,
+    "vadi tabanı": 2.3,
+    "yamaç": 15.6,
     "yamaç içi dere": 14.5,
-    "sırt/tepe": 65.0,
-    "omuz/yerel sırt": 2.0
+    "sırt/tepe": 65.5
    },
    "no": 1,
    "ad": "Yüksek dağ sırtları ve açık çayırlar",
@@ -27,36 +26,36 @@
    "renk": "#b9a9c9",
    "nbs_ha": {
     "Riparyan": 0.2,
-    "Yamaç gençleştirme": 2086.0,
-    "Agroforestry": 42.6,
+    "Yamaç gençleştirme": 2165.7,
+    "Agroforestry": 43.9,
     "Sulak alan": 0.0
    },
    "toprak": {
-    "Kahverengi Orman": 51.3,
-    "Kireçsiz Kahverengi Orman": 27.1,
-    "Sınıflandırılmamış (kaya, çıplak)": 19.7,
-    "Kırmızı Kahverengi Akdeniz": 1.2
+    "Kahverengi Orman": 51.0,
+    "Kireçsiz Kahverengi Orman": 26.9,
+    "Sınıflandırılmamış (kaya, çıplak)": 20.1,
+    "Kırmızı Kahverengi Akdeniz": 1.3
    }
   },
   {
-   "alan_km2": 162.1,
+   "alan_km2": 163.5,
    "yukselti": [
-    797,
-    1426,
+    800,
+    1424,
     1797
    ],
    "egim_ort": 22.7,
    "ortu": {
-    "ağaç": 86.4,
+    "ağaç": 86.3,
     "çalı": 1.2,
     "çayır/mera": 11.4,
     "tarım": 0.5
    },
    "landform": {
-    "vadi tabanı": 23.8,
-    "yamaç": 32.6,
+    "vadi tabanı": 23.7,
+    "yamaç": 32.5,
     "yamaç içi dere": 11.4,
-    "sırt/tepe": 21.2,
+    "sırt/tepe": 21.3,
     "omuz/yerel sırt": 10.5
    },
    "no": 2,
@@ -64,69 +63,69 @@
    "kisa": "Dağ ormanı",
    "renk": "#2f5d3a",
    "nbs_ha": {
-    "Riparyan": 7.9,
-    "Yamaç gençleştirme": 249.7,
-    "Agroforestry": 61.6,
-    "Sulak alan": 2.1
+    "Riparyan": 8.2,
+    "Yamaç gençleştirme": 252.2,
+    "Agroforestry": 63.3,
+    "Sulak alan": 2.2
    },
    "toprak": {
     "Kahverengi Orman": 71.7,
     "Kireçsiz Kahverengi Orman": 16.6,
-    "Kırmızı Akdeniz": 10.1
+    "Kırmızı Akdeniz": 10.0
    }
   },
   {
-   "alan_km2": 38.2,
+   "alan_km2": 38.1,
    "yukselti": [
-    779,
-    1411,
-    1765
+    789,
+    1413,
+    1769
    ],
-   "egim_ort": 13.3,
+   "egim_ort": 13.2,
    "ortu": {
-    "ağaç": 40.7,
-    "çalı": 3.3,
-    "çayır/mera": 47.1,
-    "tarım": 7.5,
+    "ağaç": 40.2,
+    "çalı": 3.4,
+    "çayır/mera": 47.4,
+    "tarım": 7.6,
     "çıplak/seyrek": 1.0
    },
    "landform": {
-    "vadi tabanı": 47.3,
+    "vadi tabanı": 47.0,
     "düzlük": 3.8,
-    "yamaç": 25.3,
-    "yamaç içi dere": 8.4,
-    "sırt/tepe": 11.5,
-    "omuz/yerel sırt": 3.7
+    "yamaç": 25.2,
+    "yamaç içi dere": 8.5,
+    "sırt/tepe": 11.9,
+    "omuz/yerel sırt": 3.6
    },
    "no": 3,
    "ad": "Yüksek vadi ve yayla mozaiği",
    "kisa": "Yayla mozaiği",
    "renk": "#b5cf7f",
    "nbs_ha": {
-    "Riparyan": 8.5,
-    "Yamaç gençleştirme": 196.4,
-    "Agroforestry": 226.5,
-    "Sulak alan": 19.9
+    "Riparyan": 8.2,
+    "Yamaç gençleştirme": 200.0,
+    "Agroforestry": 227.8,
+    "Sulak alan": 19.8
    },
    "toprak": {
-    "Kahverengi Orman": 64.1,
-    "Kolüvyal": 16.9,
-    "Kireçsiz Kahverengi Orman": 8.9,
-    "Kırmızı Akdeniz": 3.8,
-    "Sınıflandırılmamış (kaya, çıplak)": 3.8,
+    "Kahverengi Orman": 63.9,
+    "Kolüvyal": 17.1,
+    "Kireçsiz Kahverengi Orman": 9.1,
+    "Sınıflandırılmamış (kaya, çıplak)": 3.7,
+    "Kırmızı Akdeniz": 3.6,
     "Kireçsiz Kahverengi": 1.4
    }
   },
   {
-   "alan_km2": 148.2,
+   "alan_km2": 148.9,
    "yukselti": [
     194,
-    375,
-    862
+    376,
+    860
    ],
-   "egim_ort": 16.6,
+   "egim_ort": 16.5,
    "ortu": {
-    "ağaç": 81.4,
+    "ağaç": 81.3,
     "çalı": 2.2,
     "çayır/mera": 9.5,
     "tarım": 5.9,
@@ -136,8 +135,8 @@
     "vadi tabanı": 13.2,
     "düzlük": 2.2,
     "yamaç": 52.7,
-    "yamaç içi dere": 13.6,
-    "sırt/tepe": 4.7,
+    "yamaç içi dere": 13.5,
+    "sırt/tepe": 4.8,
     "omuz/yerel sırt": 13.6
    },
    "no": 4,
@@ -146,34 +145,34 @@
    "renk": "#4f9a8a",
    "nbs_ha": {
     "Riparyan": 8.5,
-    "Yamaç gençleştirme": 274.4,
-    "Agroforestry": 652.2,
-    "Sulak alan": 10.6
+    "Yamaç gençleştirme": 277.1,
+    "Agroforestry": 656.8,
+    "Sulak alan": 10.9
    },
    "toprak": {
-    "Kahverengi Orman": 72.7,
-    "Kırmızı Akdeniz": 23.6,
+    "Kahverengi Orman": 72.6,
+    "Kırmızı Akdeniz": 23.7,
     "Kolüvyal": 2.5
    }
   },
   {
-   "alan_km2": 78.1,
+   "alan_km2": 77.9,
    "yukselti": [
-    116,
+    117,
     188,
     366
    ],
    "egim_ort": 8.8,
    "ortu": {
-    "ağaç": 41.0,
+    "ağaç": 40.9,
     "çalı": 1.2,
     "çayır/mera": 17.0,
-    "tarım": 37.7,
+    "tarım": 37.8,
     "yapılaşma": 2.2,
     "çıplak/seyrek": 0.9
    },
    "landform": {
-    "düzlük": 24.6,
+    "düzlük": 24.5,
     "yamaç": 67.0,
     "yamaç içi dere": 3.4,
     "omuz/yerel sırt": 4.1
@@ -183,20 +182,20 @@
    "kisa": "Etek mozaiği",
    "renk": "#d2a86a",
    "nbs_ha": {
-    "Riparyan": 41.4,
-    "Yamaç gençleştirme": 304.5,
-    "Agroforestry": 2466.5,
-    "Sulak alan": 66.3
+    "Riparyan": 40.8,
+    "Yamaç gençleştirme": 304.2,
+    "Agroforestry": 2473.9,
+    "Sulak alan": 64.4
    },
    "toprak": {
-    "Kahverengi Orman": 93.8,
+    "Kahverengi Orman": 94.1,
     "Yerleşim": 2.1,
     "Kolüvyal": 2.0,
-    "Alüvyal": 1.2
+    "Alüvyal": 1.0
    }
   },
   {
-   "alan_km2": 119.7,
+   "alan_km2": 121.1,
    "yukselti": [
     35,
     53,
@@ -212,21 +211,21 @@
    },
    "landform": {
     "düzlük": 94.4,
-    "yamaç": 5.4
+    "yamaç": 5.3
    },
    "no": 6,
    "ad": "Kadirli Ovası tarım düzlüğü",
    "kisa": "Ova tarımı",
    "renk": "#efe0a1",
    "nbs_ha": {
-    "Riparyan": 78.7,
-    "Yamaç gençleştirme": 25.1,
-    "Agroforestry": 4554.8,
-    "Sulak alan": 1131.3
+    "Riparyan": 80.0,
+    "Yamaç gençleştirme": 24.6,
+    "Agroforestry": 4604.8,
+    "Sulak alan": 1146.6
    },
    "toprak": {
-    "Alüvyal": 76.2,
-    "Kahverengi Orman": 18.1,
+    "Alüvyal": 76.3,
+    "Kahverengi Orman": 18.0,
     "Kolüvyal": 3.1,
     "Yerleşim": 1.3,
     "Sınıflandırılmamış (kaya, çıplak)": 1.1
@@ -235,59 +234,59 @@
   {
    "alan_km2": 14.6,
    "yukselti": [
-    66,
+    67,
     93,
     149
    ],
    "egim_ort": 4.5,
    "ortu": {
-    "ağaç": 11.7,
+    "ağaç": 12.0,
     "çalı": 0.9,
-    "çayır/mera": 4.4,
-    "tarım": 6.8,
-    "yapılaşma": 74.5,
+    "çayır/mera": 4.5,
+    "tarım": 6.7,
+    "yapılaşma": 74.4,
     "çıplak/seyrek": 1.5
    },
    "landform": {
-    "düzlük": 70.6,
-    "yamaç": 27.4
+    "düzlük": 70.3,
+    "yamaç": 27.6
    },
    "no": 7,
    "ad": "Kentsel yerleşim (Kadirli)",
    "kisa": "Kentsel",
    "renk": "#b2473e",
    "nbs_ha": {
-    "Riparyan": 4.0,
-    "Yamaç gençleştirme": 11.0,
-    "Agroforestry": 64.5,
-    "Sulak alan": 20.5
+    "Riparyan": 4.1,
+    "Yamaç gençleştirme": 11.2,
+    "Agroforestry": 64.2,
+    "Sulak alan": 19.9
    },
    "toprak": {
-    "Yerleşim": 86.0,
+    "Yerleşim": 86.2,
     "Kahverengi Orman": 9.9,
-    "Alüvyal": 3.9
+    "Alüvyal": 3.8
    }
   }
  ],
  "alanlar": [
   {
-   "alan_km2": 5.4,
+   "alan_km2": 5.6,
    "yukselti": [
-    1832,
-    1958,
-    2160
+    1835,
+    1961,
+    2162
    ],
    "egim_ort": 22.5,
    "ortu": {
-    "ağaç": 16.1,
-    "çayır/mera": 74.6,
+    "ağaç": 15.0,
+    "çayır/mera": 75.4,
     "tarım": 1.1,
-    "çıplak/seyrek": 8.2
+    "çıplak/seyrek": 8.5
    },
    "landform": {
-    "yamaç": 21.0,
+    "yamaç": 20.7,
     "yamaç içi dere": 10.0,
-    "sırt/tepe": 67.3
+    "sırt/tepe": 67.7
    },
    "kod": "KA-1",
    "tip": 1,
@@ -295,7 +294,7 @@
    "konum": "Kuzey",
    "s5_ha": {
     "S1 riparyan": 0,
-    "S2 yamaç gençleştirme": 284,
+    "S2 yamaç gençleştirme": 300,
     "S3 agroforestry": 5,
     "S4 sulak alan": 0
    },
@@ -306,41 +305,41 @@
    "gorunur": 0,
    "akarsu_km": 0.0,
    "merkez": [
-    36.3175,
-    37.8031
+    36.318,
+    37.8033
    ],
    "yer": "Havzanın kuzeydoğu ucu",
-   "tanim": "Havzanın en kuzeyindeki yüksek sırt (1.830–2.160 m). Dik yamaçlarda açık çayırlar (%75) ve seyrek ağaç toplulukları; yer yer kayalık. Yerleşimlerden görülmeyen, ıssız ve geniş manzaralı bir zirve peyzajı.",
-   "mudahale": "Seyrek örtülü dik çayırlarda doğal gençleştirme (≈ 280 ha).",
+   "tanim": "Havzanın en kuzeyindeki yüksek sırt (1.835–2.160 m). Dik yamaçlarda açık çayırlar (%75) ve seyrek ağaç toplulukları; yer yer kayalık. Yerleşimlerden görülmeyen, ıssız ve geniş manzaralı bir zirve peyzajı.",
+   "mudahale": "Seyrek örtülü dik çayırlarda doğal gençleştirme (≈ 300 ha).",
    "toprak": {
-    "Kireçsiz Kahverengi Orman": 89.1,
-    "Kırmızı Kahverengi Akdeniz": 7.3,
-    "Kahverengi Orman": 2.1,
-    "Sınıflandırılmamış (kaya, çıplak)": 1.5
+    "Kireçsiz Kahverengi Orman": 88.4,
+    "Kırmızı Kahverengi Akdeniz": 7.5,
+    "Kahverengi Orman": 2.6,
+    "Sınıflandırılmamış (kaya, çıplak)": 1.4
    },
-   "toprak_not": "Toprak örtüsü büyük ölçüde kireçsiz kahverengi orman toprağı (%89), yani kireçsiz bir ana madde üzerinde gelişmiş. Bu yönüyle, çoğunlukla kahverengi orman toprağı taşıyan KA-3 ve KA-4 sırtlarından ayrılır."
+   "toprak_not": "Toprak örtüsü büyük ölçüde kireçsiz kahverengi orman toprağı (%88), yani kireçsiz bir ana madde üzerinde gelişmiş. Bu yönüyle, çoğunlukla kahverengi orman toprağı taşıyan KA-3 ve KA-4 sırtlarından ayrılır."
   },
   {
-   "alan_km2": 10.7,
+   "alan_km2": 10.8,
    "yukselti": [
     1415,
     1484,
-    1588
+    1592
    ],
    "egim_ort": 12.2,
    "ortu": {
-    "ağaç": 38.8,
-    "çayır/mera": 50.2,
+    "ağaç": 39.0,
+    "çayır/mera": 50.0,
     "tarım": 9.9,
     "çıplak/seyrek": 0.9
    },
    "landform": {
-    "vadi tabanı": 57.1,
+    "vadi tabanı": 56.8,
     "düzlük": 4.8,
-    "yamaç": 28.7,
-    "yamaç içi dere": 3.7,
-    "sırt/tepe": 2.5,
-    "omuz/yerel sırt": 3.2
+    "yamaç": 28.5,
+    "yamaç içi dere": 3.9,
+    "sırt/tepe": 2.9,
+    "omuz/yerel sırt": 3.1
    },
    "kod": "KA-2",
    "tip": 3,
@@ -357,17 +356,17 @@
     0.69
    ],
    "gorunur": 1,
-   "akarsu_km": 3.4,
+   "akarsu_km": 3.5,
    "merkez": [
-    36.3042,
-    37.7625
+    36.3044,
+    37.7624
    ],
    "yer": "Kuzeydoğu",
    "tanim": "Sırtların arasına yerleşmiş yayla düzlüğü ve yüksek vadi tabanı (1.415–1.590 m). Çayır (%50), orman parçaları (%39) ve küçük tarım parselleri (%10) iç içe; yaylacılık izleri taşıyan mozaik bir peyzaj.",
    "mudahale": "Küçük parsellerde agroforestry (≈ 80 ha); çayırın korunması.",
    "toprak": {
-    "Kahverengi Orman": 65.9,
-    "Kolüvyal": 27.3,
+    "Kahverengi Orman": 66.2,
+    "Kolüvyal": 27.2,
     "Bazaltik": 1.7,
     "Kırmızı Akdeniz": 1.2,
     "Kireçsiz Kahverengi": 1.1
@@ -375,23 +374,23 @@
    "toprak_not": "Yayla tabanında yamaçlardan taşınmış gereçle oluşan kolüvyal topraklar (%27)."
   },
   {
-   "alan_km2": 16.9,
+   "alan_km2": 17.4,
    "yukselti": [
-    1748,
-    1994,
-    2124
+    1754,
+    1996,
+    2126
    ],
-   "egim_ort": 23.5,
+   "egim_ort": 23.3,
    "ortu": {
-    "ağaç": 10.4,
-    "çayır/mera": 72.9,
+    "ağaç": 9.8,
+    "çayır/mera": 73.4,
     "tarım": 2.2,
-    "çıplak/seyrek": 14.5
+    "çıplak/seyrek": 14.6
    },
    "landform": {
-    "yamaç": 10.7,
-    "yamaç içi dere": 14.6,
-    "sırt/tepe": 71.5
+    "yamaç": 10.4,
+    "yamaç içi dere": 14.7,
+    "sırt/tepe": 71.8
    },
    "kod": "KA-3",
    "tip": 1,
@@ -399,49 +398,49 @@
    "konum": "Kuzey",
    "s5_ha": {
     "S1 riparyan": 0,
-    "S2 yamaç gençleştirme": 1133,
-    "S3 agroforestry": 37,
+    "S2 yamaç gençleştirme": 1180,
+    "S3 agroforestry": 39,
     "S4 sulak alan": 0
    },
    "vq": [
     0.64,
-    0.74
+    0.73
    ],
    "gorunur": 1,
    "akarsu_km": 1.3,
    "merkez": [
-    36.2234,
-    37.7598
+    36.2235,
+    37.7602
    ],
    "yer": "Kuzeybatı sınırı",
-   "tanim": "Havzanın kuzeybatı sınırını çizen uzun, kesintisiz sırt (1.750–2.120 m). Çayır (%73) ile en yüksek kayalık–seyrek örtü payı (%15); sırt çizgisi havzanın silüetini belirler.",
-   "mudahale": "Havzadaki yamaç gençleştirme adaylarının yaklaşık üçte biri burada (≈ 1.130 ha).",
+   "tanim": "Havzanın kuzeybatı sınırını çizen uzun, kesintisiz sırt (1.750–2.130 m). Çayır (%73) ile en yüksek kayalık–seyrek örtü payı (%15); sırt çizgisi havzanın silüetini belirler.",
+   "mudahale": "Havzadaki yamaç gençleştirme adaylarının üçte birinden fazlası burada (≈ 1.180 ha).",
    "toprak": {
-    "Kahverengi Orman": 61.5,
-    "Sınıflandırılmamış (kaya, çıplak)": 25.0,
-    "Kireçsiz Kahverengi Orman": 13.1
+    "Kahverengi Orman": 61.4,
+    "Sınıflandırılmamış (kaya, çıplak)": 25.3,
+    "Kireçsiz Kahverengi Orman": 12.8
    },
    "toprak_not": "Sırtın dörtte biri TUCBS’de toprak sınıfı verilmemiş alan; büyük olasılıkla kaya ve çıplak yüzey."
   },
   {
-   "alan_km2": 10.2,
+   "alan_km2": 10.3,
    "yukselti": [
-    1544,
-    1848,
-    2146
+    1545,
+    1851,
+    2150
    ],
    "egim_ort": 25.6,
    "ortu": {
-    "ağaç": 13.0,
-    "çayır/mera": 77.1,
+    "ağaç": 12.7,
+    "çayır/mera": 77.4,
     "çıplak/seyrek": 9.7
    },
    "landform": {
-    "vadi tabanı": 5.0,
-    "yamaç": 21.5,
-    "yamaç içi dere": 17.5,
-    "sırt/tepe": 51.9,
-    "omuz/yerel sırt": 3.9
+    "vadi tabanı": 4.9,
+    "yamaç": 21.4,
+    "yamaç içi dere": 17.7,
+    "sırt/tepe": 52.3,
+    "omuz/yerel sırt": 3.7
    },
    "kod": "KA-4",
    "tip": 1,
@@ -449,27 +448,27 @@
    "konum": "Kuzey",
    "s5_ha": {
     "S1 riparyan": 0,
-    "S2 yamaç gençleştirme": 589,
-    "S3 agroforestry": 2,
+    "S2 yamaç gençleştirme": 602,
+    "S3 agroforestry": 1,
     "S4 sulak alan": 0
    },
    "vq": [
     0.6,
     0.69
    ],
-   "gorunur": 3,
+   "gorunur": 4,
    "akarsu_km": 0.0,
    "merkez": [
-    36.2767,
-    37.738
+    36.2768,
+    37.7379
    ],
    "yer": "Doğu sınırı",
-   "tanim": "Doğu sınırındaki sırt ve yamaçları (1.540–2.150 m); ortalama 26° eğimle havzanın en dik alanı. Açık çayırlar (%77) ve sırt içine oyulmuş dere başları.",
-   "mudahale": "Dik çayırlarda doğal gençleştirme (≈ 590 ha); erozyon kontrolü.",
+   "tanim": "Doğu sınırındaki sırt ve yamaçları (1.545–2.150 m); ortalama 26° eğimle havzanın en dik alanı. Açık çayırlar (%77) ve sırt içine oyulmuş dere başları.",
+   "mudahale": "Dik çayırlarda doğal gençleştirme (≈ 600 ha); erozyon kontrolü.",
    "toprak": {
-    "Kahverengi Orman": 46.9,
-    "Sınıflandırılmamış (kaya, çıplak)": 27.6,
-    "Kireçsiz Kahverengi Orman": 24.8
+    "Kahverengi Orman": 46.5,
+    "Sınıflandırılmamış (kaya, çıplak)": 28.2,
+    "Kireçsiz Kahverengi Orman": 24.6
    },
    "toprak_not": "Sırtın dörtte birinden fazlası TUCBS’de toprak sınıfı verilmemiş alan; büyük olasılıkla kaya ve çıplak yüzey."
   },
@@ -477,20 +476,20 @@
    "alan_km2": 4.9,
    "yukselti": [
     1303,
-    1349,
-    1460
+    1348,
+    1458
    ],
    "egim_ort": 13.6,
    "ortu": {
-    "ağaç": 43.4,
+    "ağaç": 43.3,
     "çayır/mera": 51.1,
     "tarım": 3.9,
     "yapılaşma": 0.7,
     "çıplak/seyrek": 1.0
    },
    "landform": {
-    "vadi tabanı": 95.6,
-    "yamaç": 2.6
+    "vadi tabanı": 96.0,
+    "yamaç": 2.4
    },
    "kod": "KA-5",
    "tip": 3,
@@ -507,43 +506,43 @@
     0.91
    ],
    "gorunur": 0,
-   "akarsu_km": 10.9,
+   "akarsu_km": 11.0,
    "merkez": [
-    36.2259,
-    37.724
+    36.226,
+    37.7241
    ],
    "yer": "Kuzey, yukarı Savrun vadisi",
    "tanim": "Savrun’un yukarı çığırı boyunca uzanan dar vadi tabanı (1.300–1.460 m). Akarsu kıyısında çayır ve ağaç şeritleri; dere, orman ve çayırın bir arada olduğu, potansiyel görsel kalitesi havzada en yüksek alan (0,88).",
    "mudahale": "Küçük ölçekli sulak alan ve riparyan iyileştirme (≈ 15 ha).",
    "toprak": {
-    "Kahverengi Orman": 68.8,
-    "Kolüvyal": 18.5,
-    "Kireçsiz Kahverengi": 6.3,
+    "Kahverengi Orman": 68.6,
+    "Kolüvyal": 18.8,
+    "Kireçsiz Kahverengi": 6.1,
     "Kırmızı Akdeniz": 3.7,
     "Sınıflandırılmamış (kaya, çıplak)": 1.3
    },
    "toprak_not": "Vadi tabanı boyunca kolüvyal topraklar (%19)."
   },
   {
-   "alan_km2": 184.4,
+   "alan_km2": 185.7,
    "yukselti": [
-    842,
-    1419,
-    1799
+    843,
+    1420,
+    1800
    ],
-   "egim_ort": 21.6,
+   "egim_ort": 21.5,
    "ortu": {
-    "ağaç": 80.0,
+    "ağaç": 79.9,
     "çalı": 1.4,
     "çayır/mera": 16.5,
     "tarım": 1.4,
     "çıplak/seyrek": 0.5
    },
    "landform": {
-    "vadi tabanı": 24.8,
+    "vadi tabanı": 24.6,
     "yamaç": 32.3,
     "yamaç içi dere": 11.5,
-    "sırt/tepe": 20.4,
+    "sırt/tepe": 20.6,
     "omuz/yerel sırt": 9.8
    },
    "kod": "KA-6",
@@ -552,8 +551,8 @@
    "konum": "Kuzey",
    "s5_ha": {
     "S1 riparyan": 13,
-    "S2 yamaç gençleştirme": 430,
-    "S3 agroforestry": 205,
+    "S2 yamaç gençleştirme": 440,
+    "S3 agroforestry": 207,
     "S4 sulak alan": 7
    },
    "vq": [
@@ -561,40 +560,40 @@
     0.67
    ],
    "gorunur": 0,
-   "akarsu_km": 43.5,
+   "akarsu_km": 43.1,
    "merkez": [
-    36.1995,
-    37.6762
+    36.1994,
+    37.6761
    ],
    "yer": "Kuzey–orta havza",
-   "tanim": "Havzanın en büyük karakter alanı (184 km²): sırt ve dar V vadilerin ardışık dizildiği kapalı dağ ormanı (%80 ağaç), 840–1.800 m. Akarsu ağının en yoğun bölümü; havzanın su üreten ve sediment kaynağını tutan kuşağı.",
-   "mudahale": "Öncelik koruma; orman açıklıklarında gençleştirme (≈ 430 ha) ve agroforestry (≈ 200 ha).",
+   "tanim": "Havzanın en büyük karakter alanı (186 km²): sırt ve dar V vadilerin ardışık dizildiği kapalı dağ ormanı (%80 ağaç), 840–1.800 m. Akarsu ağının en yoğun bölümü; havzanın su üreten ve sediment kaynağını tutan kuşağı.",
+   "mudahale": "Öncelik koruma; orman açıklıklarında gençleştirme (≈ 440 ha) ve agroforestry (≈ 210 ha).",
    "toprak": {
-    "Kahverengi Orman": 72.8,
-    "Kireçsiz Kahverengi Orman": 16.4,
+    "Kahverengi Orman": 72.7,
+    "Kireçsiz Kahverengi Orman": 16.5,
     "Kırmızı Akdeniz": 7.6,
     "Kolüvyal": 2.2
    }
   },
   {
-   "alan_km2": 5.9,
+   "alan_km2": 5.8,
    "yukselti": [
     749,
-    847,
+    846,
     970
    ],
    "egim_ort": 16.6,
    "ortu": {
-    "ağaç": 80.2,
+    "ağaç": 80.3,
     "çalı": 2.1,
-    "çayır/mera": 12.7,
+    "çayır/mera": 12.6,
     "tarım": 4.4
    },
    "landform": {
-    "vadi tabanı": 50.3,
-    "yamaç": 33.8,
-    "yamaç içi dere": 4.3,
-    "omuz/yerel sırt": 10.7
+    "vadi tabanı": 50.0,
+    "yamaç": 34.2,
+    "yamaç içi dere": 4.2,
+    "omuz/yerel sırt": 10.8
    },
    "kod": "KA-7",
    "tip": 4,
@@ -611,32 +610,32 @@
     0.72
    ],
    "gorunur": 0,
-   "akarsu_km": 2.9,
+   "akarsu_km": 3.1,
    "merkez": [
     36.1789,
-    37.6036
+    37.6035
    ],
    "yer": "Orta havza",
    "tanim": "Dağ ormanından alçak ormana geçişteki küçük vadi kesimi (750–970 m). Vadi tabanı ve yamaçlarda orman (%80); iki orman kuşağı arasında bağlantı alanı.",
    "mudahale": "Sınırlı (≈ 30 ha); geçiş kuşağının korunması.",
    "toprak": {
-    "Kahverengi Orman": 85.6,
+    "Kahverengi Orman": 85.5,
     "Kolüvyal": 8.0,
-    "Kırmızı Akdeniz": 6.4
+    "Kırmızı Akdeniz": 6.5
    }
   },
   {
-   "alan_km2": 151.6,
+   "alan_km2": 152.2,
    "yukselti": [
     189,
-    372,
-    778
+    373,
+    779
    ],
    "egim_ort": 16.6,
    "ortu": {
     "ağaç": 78.9,
     "çalı": 2.7,
-    "çayır/mera": 10.1,
+    "çayır/mera": 10.2,
     "tarım": 7.2,
     "yapılaşma": 0.8
    },
@@ -645,7 +644,7 @@
     "düzlük": 2.7,
     "yamaç": 52.4,
     "yamaç içi dere": 13.5,
-    "sırt/tepe": 6.9,
+    "sırt/tepe": 7.0,
     "omuz/yerel sırt": 13.0
    },
    "kod": "KA-8",
@@ -654,18 +653,18 @@
    "konum": "Güney",
    "s5_ha": {
     "S1 riparyan": 15,
-    "S2 yamaç gençleştirme": 345,
-    "S3 agroforestry": 818,
-    "S4 sulak alan": 17
+    "S2 yamaç gençleştirme": 347,
+    "S3 agroforestry": 822,
+    "S4 sulak alan": 18
    },
    "vq": [
     0.64,
     0.67
    ],
    "gorunur": 28,
-   "akarsu_km": 48.5,
+   "akarsu_km": 48.4,
    "merkez": [
-    36.1473,
+    36.1474,
     37.4773
    ],
    "yer": "Orta–güney havza",
@@ -675,22 +674,22 @@
     "Kahverengi Orman": 70.3,
     "Kırmızı Akdeniz": 25.2,
     "Kolüvyal": 2.5,
-    "Sınıflandırılmamış (kaya, çıplak)": 1.2
+    "Sınıflandırılmamış (kaya, çıplak)": 1.1
    },
    "toprak_not": "Dörtte biri kırmızı Akdeniz toprağı (%25): kireçtaşı üzerinde gelişen, yer yer sığ ve taşlı terra rossa. Bu kesim alan içinde ayrı bir alt karakter oluşturur."
   },
   {
-   "alan_km2": 32.8,
+   "alan_km2": 33.1,
    "yukselti": [
     127,
     212,
     325
    ],
-   "egim_ort": 8.4,
+   "egim_ort": 8.3,
    "ortu": {
     "ağaç": 47.0,
     "çayır/mera": 11.7,
-    "tarım": 37.5,
+    "tarım": 37.6,
     "yapılaşma": 2.3,
     "çıplak/seyrek": 1.2
    },
@@ -706,8 +705,8 @@
    "konum": "Güney",
    "s5_ha": {
     "S1 riparyan": 8,
-    "S2 yamaç gençleştirme": 126,
-    "S3 agroforestry": 1069,
+    "S2 yamaç gençleştirme": 125,
+    "S3 agroforestry": 1077,
     "S4 sulak alan": 10
    },
    "vq": [
@@ -717,25 +716,25 @@
    "gorunur": 55,
    "akarsu_km": 20.3,
    "merkez": [
-    36.0899,
-    37.4585
+    36.0898,
+    37.4586
    ],
    "yer": "Güneybatı, ova kenarı",
    "tanim": "Ovanın kuzey kenarındaki tepelik kuşak (130–325 m). Orman parçaları (%47) ile tarım alanlarının (%38) iç içe geçtiği etek mozaiği; ovadan ve köylerden görülür (%55).",
-   "mudahale": "Eğimli tarımda agroforestry / kontur şeritleri (≈ 1.070 ha).",
+   "mudahale": "Eğimli tarımda agroforestry / kontur şeritleri (≈ 1.080 ha).",
    "toprak": {
     "Kahverengi Orman": 95.5,
     "Yerleşim": 2.4
    }
   },
   {
-   "alan_km2": 19.9,
+   "alan_km2": 19.8,
    "yukselti": [
     123,
     179,
     313
    ],
-   "egim_ort": 9.6,
+   "egim_ort": 9.5,
    "ortu": {
     "ağaç": 41.2,
     "çalı": 1.1,
@@ -746,7 +745,7 @@
    "landform": {
     "düzlük": 19.1,
     "yamaç": 71.1,
-    "yamaç içi dere": 4.3,
+    "yamaç içi dere": 4.5,
     "omuz/yerel sırt": 5.1
    },
    "kod": "KA-10",
@@ -757,14 +756,14 @@
     "S1 riparyan": 18,
     "S2 yamaç gençleştirme": 64,
     "S3 agroforestry": 618,
-    "S4 sulak alan": 21
+    "S4 sulak alan": 20
    },
    "vq": [
     0.7,
     0.8
    ],
    "gorunur": 66,
-   "akarsu_km": 14.2,
+   "akarsu_km": 14.1,
    "merkez": [
     36.1257,
     37.4117
@@ -773,13 +772,13 @@
    "tanim": "Savrun’un ovaya çıkmadan önce aktığı vadi boyunca kentin kuzeyindeki tepelik alan (120–310 m). Orman, çayır ve tarımdan oluşan mozaik; senaryoyla potansiyel görsel kalitesi belirgin artan (0,70 → 0,80) ve çok görülen (%66) bir giriş peyzajı.",
    "mudahale": "Agroforestry (≈ 620 ha); akarsu kıyısında riparyan ve sulak alan (≈ 40 ha).",
    "toprak": {
-    "Kahverengi Orman": 94.9,
+    "Kahverengi Orman": 95.0,
     "Kolüvyal": 2.4,
     "Yerleşim": 2.1
    }
   },
   {
-   "alan_km2": 15.3,
+   "alan_km2": 15.2,
    "yukselti": [
     67,
     94,
@@ -787,16 +786,16 @@
    ],
    "egim_ort": 4.8,
    "ortu": {
-    "ağaç": 14.6,
+    "ağaç": 14.7,
     "çalı": 1.1,
     "çayır/mera": 5.2,
-    "tarım": 6.7,
-    "yapılaşma": 70.9,
+    "tarım": 6.6,
+    "yapılaşma": 71.0,
     "çıplak/seyrek": 1.5
    },
    "landform": {
-    "düzlük": 67.9,
-    "yamaç": 29.6
+    "düzlük": 67.8,
+    "yamaç": 29.7
    },
    "kod": "KA-11",
    "tip": 7,
@@ -804,16 +803,16 @@
    "konum": "Güney",
    "s5_ha": {
     "S1 riparyan": 5,
-    "S2 yamaç gençleştirme": 13,
+    "S2 yamaç gençleştirme": 14,
     "S3 agroforestry": 65,
-    "S4 sulak alan": 22
+    "S4 sulak alan": 21
    },
    "vq": [
     0.23,
-    0.27
+    0.26
    ],
    "gorunur": 91,
-   "akarsu_km": 13.8,
+   "akarsu_km": 13.9,
    "merkez": [
     36.093,
     37.3684
@@ -822,13 +821,13 @@
    "tanim": "Kadirli kenti ve yakın çevresi (70–150 m); yapılaşma %71. Savrun kentin içinden geçer (≈ 14 km akarsu); kent–akarsu ilişkisi bu alanın temel peyzaj konusudur. Çok sayıda yerleşimden görülür (%91).",
    "mudahale": "Kent kenarı akarsu koridorunda riparyan ve sulak alan (≈ 25 ha); kentsel yeşil altyapı.",
    "toprak": {
-    "Yerleşim": 82.1,
-    "Kahverengi Orman": 13.1,
-    "Alüvyal": 4.6
+    "Yerleşim": 82.5,
+    "Kahverengi Orman": 12.9,
+    "Alüvyal": 4.5
    }
   },
   {
-   "alan_km2": 124.1,
+   "alan_km2": 125.2,
    "yukselti": [
     35,
     54,
@@ -838,68 +837,68 @@
    "ortu": {
     "ağaç": 8.0,
     "çalı": 0.9,
-    "çayır/mera": 3.6,
-    "tarım": 84.4,
+    "çayır/mera": 3.5,
+    "tarım": 84.6,
     "yapılaşma": 2.4,
     "çıplak/seyrek": 0.5
    },
    "landform": {
-    "düzlük": 93.0,
-    "yamaç": 7.0
+    "düzlük": 93.1,
+    "yamaç": 6.9
    },
    "kod": "KA-12",
    "tip": 6,
    "ad": "Ova tarımı",
    "konum": "Güney",
    "s5_ha": {
-    "S1 riparyan": 79,
-    "S2 yamaç gençleştirme": 36,
-    "S3 agroforestry": 4665,
-    "S4 sulak alan": 1147
+    "S1 riparyan": 80,
+    "S2 yamaç gençleştirme": 35,
+    "S3 agroforestry": 4711,
+    "S4 sulak alan": 1162
    },
    "vq": [
     0.3,
-    0.5
+    0.49
    ],
    "gorunur": 97,
-   "akarsu_km": 61.8,
+   "akarsu_km": 62.6,
    "merkez": [
-    36.0298,
-    37.3606
+    36.0294,
+    37.3604
    ],
    "yer": "Güney, Kadirli Ovası",
-   "tanim": "Kadirli Ovası’nın düz, açık ve geniş ölçekli tarım peyzajı (35–140 m, 124 km²); tarım %84, ağaç yalnız %8. Bugün potansiyel görsel kalitesi kent dışındaki en düşük alan (0,30); neredeyse tamamı yerleşimlerden görülür (%97).",
-   "mudahale": "Agroforestry (≈ 4.670 ha), sulak alan adaylarının %91’i (≈ 1.150 ha) ve riparyan (≈ 80 ha); görsel kalite 0,30 → 0,50.",
+   "tanim": "Kadirli Ovası’nın düz, açık ve geniş ölçekli tarım peyzajı (35–140 m, 125 km²); tarım %85, ağaç yalnız %8. Bugün potansiyel görsel kalitesi kent dışındaki en düşük alan (0,30); neredeyse tamamı yerleşimlerden görülür (%97).",
+   "mudahale": "Agroforestry (≈ 4.710 ha), sulak alan adaylarının %92’si (≈ 1.160 ha) ve riparyan (≈ 80 ha); görsel kalite 0,30 → 0,49.",
    "toprak": {
-    "Alüvyal": 73.9,
-    "Kahverengi Orman": 20.2,
+    "Alüvyal": 74.1,
+    "Kahverengi Orman": 20.0,
     "Kolüvyal": 3.1,
-    "Yerleşim": 1.4,
+    "Yerleşim": 1.3,
     "Sınıflandırılmamış (kaya, çıplak)": 1.2
    },
    "toprak_not": "Ovanın büyük bölümü alüvyal topraklar (%74); tarım peyzajının toprak temeli."
   },
   {
-   "alan_km2": 14.9,
+   "alan_km2": 15.0,
    "yukselti": [
     112,
     170,
-    383
+    385
    ],
-   "egim_ort": 9.2,
+   "egim_ort": 9.3,
    "ortu": {
     "ağaç": 30.9,
     "çalı": 2.6,
-    "çayır/mera": 25.2,
-    "tarım": 37.5,
+    "çayır/mera": 25.1,
+    "tarım": 37.8,
     "yapılaşma": 2.4,
-    "çıplak/seyrek": 1.3
+    "çıplak/seyrek": 1.2
    },
    "landform": {
-    "düzlük": 23.6,
-    "yamaç": 67.5,
-    "yamaç içi dere": 2.9,
-    "omuz/yerel sırt": 5.7
+    "düzlük": 23.5,
+    "yamaç": 67.4,
+    "yamaç içi dere": 3.0,
+    "omuz/yerel sırt": 5.8
    },
    "kod": "KA-13",
    "tip": 5,
@@ -908,25 +907,25 @@
    "s5_ha": {
     "S1 riparyan": 7,
     "S2 yamaç gençleştirme": 75,
-    "S3 agroforestry": 469,
+    "S3 agroforestry": 474,
     "S4 sulak alan": 7
    },
    "vq": [
     0.63,
     0.74
    ],
-   "gorunur": 65,
-   "akarsu_km": 3.4,
+   "gorunur": 64,
+   "akarsu_km": 3.3,
    "merkez": [
-    36.1341,
+    36.1343,
     37.341
    ],
    "yer": "Güneydoğu",
-   "tanim": "Kentin güneydoğusundaki tepelik etek kuşağı (110–380 m). Etek alanları içinde en çok çayır içeren (%25) mozaik; tarım (%38) ve orman parçaları. Kentten ve ova köylerinden görülür (%65).",
+   "tanim": "Kentin güneydoğusundaki tepelik etek kuşağı (110–385 m). Etek alanları içinde en çok çayır içeren (%25) mozaik; tarım (%38) ve orman parçaları. Kentten ve ova köylerinden görülür (%64).",
    "mudahale": "Eğimli tarımda agroforestry (≈ 470 ha); yamaç gençleştirme (≈ 75 ha).",
    "toprak": {
-    "Kahverengi Orman": 97.5,
-    "Yerleşim": 1.7
+    "Kahverengi Orman": 97.6,
+    "Yerleşim": 1.6
    }
   }
  ]

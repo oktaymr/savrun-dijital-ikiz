@@ -8,7 +8,7 @@
 
   // Karakter tiplerinin kısa tanımları (istatistiklerden yorumlanmıştır)
   const TANIM = {
-    1: 'Havzayı kuzeyde çevreleyen Toros sırtları. Dik, açık çayırlar ve kayalık–seyrek örtü baskın; ağaç örtüsü dağınık. Geniş panoramik görüş sunar. Yamaçta doğal gençleştirme adaylarının büyük bölümü (yaklaşık 2.100 ha) bu seyrek örtülü dik çayırlardadır.',
+    1: 'Havzayı kuzeyde çevreleyen Toros sırtları. Dik, açık çayırlar ve kayalık–seyrek örtü baskın; ağaç örtüsü dağınık. Geniş panoramik görüş sunar. Yamaçta doğal gençleştirme adaylarının büyük bölümü (yaklaşık 2.200 ha) bu seyrek örtülü dik çayırlardadır.',
     2: 'Kapalı orman örtüsüyle kaplı, sırt–dar vadi ardışıklığından oluşan dağlık kuşak; havzanın su üreten bölümü. Örtü zaten büyük ölçüde doğal olduğundan müdahale gereksinimi düşüktür: öncelik korumadır.',
     3: 'Yüksek kotlarda vadi tabanları ve yayla düzlüklerinde çayır, orman ve küçük tarım parsellerinin oluşturduğu mozaik. Çeşitliliği nedeniyle potansiyel görsel kalitesi en yüksek tiptir; küçük ölçekli agroforestry ve gençleştirme adayları içerir.',
     4: 'Ovaya bakan alçak ve orta yükseklikteki ormanlık/makilik yamaçlar. Yamaçlar baskın, ağaç örtüsü yüksek; orman açıklıklarındaki eğimli tarım alanları agroforestry adayıdır.',

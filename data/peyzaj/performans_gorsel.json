@@ -61,11 +61,11 @@
  "tip_gorsel_kalite": [
   {
    "tip": "Yüksek sırtlar",
-   "s0": 0.628,
-   "s5": 0.721,
-   "dogallik_s0": 0.529,
-   "dogallik_s5": 0.613,
-   "gorunurluk": 1.5
+   "s0": 0.626,
+   "s5": 0.72,
+   "dogallik_s0": 0.528,
+   "dogallik_s5": 0.612,
+   "gorunurluk": 2.0
   },
   {
    "tip": "Dağ ormanı",
@@ -73,14 +73,14 @@
    "s5": 0.658,
    "dogallik_s0": 0.638,
    "dogallik_s5": 0.643,
-   "gorunurluk": 0.4
+   "gorunurluk": 0.5
   },
   {
    "tip": "Yayla mozaiği",
-   "s0": 0.702,
+   "s0": 0.701,
    "s5": 0.744,
-   "dogallik_s0": 0.575,
-   "dogallik_s5": 0.591,
+   "dogallik_s0": 0.574,
+   "dogallik_s5": 0.59,
    "gorunurluk": 1.1
   },
   {
@@ -89,7 +89,7 @@
    "s5": 0.664,
    "dogallik_s0": 0.622,
    "dogallik_s5": 0.633,
-   "gorunurluk": 27.9
+   "gorunurluk": 28.0
   },
   {
    "tip": "Etek mozaiği",
@@ -97,20 +97,20 @@
    "s5": 0.755,
    "dogallik_s0": 0.496,
    "dogallik_s5": 0.556,
-   "gorunurluk": 60.0
+   "gorunurluk": 59.9
   },
   {
    "tip": "Ova tarımı",
    "s0": 0.287,
    "s5": 0.488,
    "dogallik_s0": 0.359,
-   "dogallik_s5": 0.465,
+   "dogallik_s5": 0.464,
    "gorunurluk": 96.7
   },
   {
    "tip": "Kentsel",
    "s0": 0.207,
-   "s5": 0.242,
+   "s5": 0.241,
    "dogallik_s0": 0.162,
    "dogallik_s5": 0.182,
    "gorunurluk": 91.6
